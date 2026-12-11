@@ -28,7 +28,13 @@ abstract final class CompendioJson {
         nome: j['nome'] as String,
         tipo: enumDeJson(TipoHabilidade.values, j['tipo'] as String),
         descricaoGeral: (j['descricao_geral'] as String?) ?? '',
-        tradicao: enumDeJsonOuNulo(Tradicao.values, j['tradicao']),
+        tradicoes: [
+          for (final t in (j['tradicoes'] as List?) ?? [?j['tradicao']]) enumDeJson(Tradicao.values, t as String),
+        ],
+        restritoA: j['restrito_a'] as String?,
+        comumPara: j['comum_para'] as String?,
+        fonte: j['fonte'] as String?,
+        pagina: j['pagina'] as int?,
         concedeTradicao: enumDeJsonOuNulo(Tradicao.values, j['concede_tradicao']),
         acumulavel: (j['acumulavel'] as bool?) ?? false,
         descricoes: [
@@ -46,7 +52,11 @@ abstract final class CompendioJson {
         'nome': h.nome,
         'tipo': enumParaJson(h.tipo),
         'descricao_geral': h.descricaoGeral,
-        if (h.tradicao != null) 'tradicao': enumParaJson(h.tradicao!),
+        if (h.tradicoes.isNotEmpty) 'tradicoes': [for (final t in h.tradicoes) enumParaJson(t)],
+        if (h.restritoA != null) 'restrito_a': h.restritoA,
+        if (h.comumPara != null) 'comum_para': h.comumPara,
+        if (h.fonte != null) 'fonte': h.fonte,
+        if (h.pagina != null) 'pagina': h.pagina,
         if (h.concedeTradicao != null) 'concede_tradicao': enumParaJson(h.concedeTradicao!),
         if (h.acumulavel) 'acumulavel': true,
         'descricoes': [

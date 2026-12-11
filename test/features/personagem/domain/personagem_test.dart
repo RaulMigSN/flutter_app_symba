@@ -330,7 +330,7 @@ void main() {
 
     test('poder da raça sem corrupção não corrompe ela, mas corrompe os outros', () {
       const retribuicao = Habilidade(
-          id: 'eco_da_pedra', nome: 'Eco da Pedra', tipo: TipoHabilidade.poderMistico, tradicao: Tradicao.feiticaria);
+          id: 'eco_da_pedra', nome: 'Eco da Pedra', tipo: TipoHabilidade.poderMistico, tradicoes: [Tradicao.feiticaria]);
       final a = Personagem.criar(
         id: 'a2',
         jogadorId: 'j1',
@@ -377,6 +377,22 @@ void main() {
       expect(erro(p.aprender(asas, agora: agora)), contains('Só pela raça'));
       p = p.aprender(bestial, agora: agora).valor.aprender(sangue, agora: agora).valor;
       expect(p.aprender(asas, agora: agora), isA<Sucesso<Personagem>>());
+    });
+
+    test('habilidade exclusiva exige o arquétipo ou a ocupação', () {
+      const blindado = Habilidade(
+          id: 'escudo_de_fe', nome: 'Escudo de Fé', tipo: TipoHabilidade.habilidade, restritoA: 'Guardião');
+      const facanha = Habilidade(
+          id: 'facanha_de_forca', nome: 'Façanha de Força', tipo: TipoHabilidade.arquetipica, restritoA: 'Guerreiro');
+      final p = novoPersonagem();
+      expect(erro(p.aprender(blindado, agora: agora)), contains('Só para a ocupação Guardião'));
+      final templaria = p.editarDados(ocupacao: 'Guardiã do Templo').valor;
+      expect(templaria.aprender(blindado, agora: agora), isA<Sucesso<Personagem>>());
+      expect(erro(p.aprender(facanha, agora: agora)), contains('arquétipo Guerreiro'));
+      final guerreiro = p.editarDados(arquetipo: Arquetipo.guerreiro).valor;
+      expect(guerreiro.aprender(facanha, agora: agora), isA<Sucesso<Personagem>>());
+      expect(RegrasSymbaroum.ocupacaoConfere('Ferreiro Velho', 'Ferreira Velha'), isTrue);
+      expect(RegrasSymbaroum.ocupacaoConfere('Caçador de bruxas', 'Guardião'), isFalse);
     });
 
     test('Pária começa com 5 xelins e Privilegiado com 50 táleres', () {

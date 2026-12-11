@@ -41,15 +41,18 @@ class HabilidadesPage extends ConsumerWidget {
             detalhe: (h) {
               final custo = RegrasSymbaroum.custoParaAprender(h.tipo);
               final corrompe =
-                  h.tipo.corrompeAoAprender && !(h.tradicao != null && p.tradicoes.contains(h.tradicao));
+                  h.tipo.corrompeAoAprender && !h.daTradicao(p.tradicoes);
               return [
                 custo < 0 ? 'Dá +${-custo} XP' : 'Custa $custo XP',
                 if (corrompe) '+1 Corrupção permanente',
+                if (h.tradicoes.isNotEmpty) h.tradicoes.map((t) => t.rotulo).join('/'),
+                ?h.referencia,
               ].join(' · ');
             },
             indisponivel: (h) => p.habilidade(h.id) != null
                 ? 'Já tem'
-                : RegrasSymbaroum.impedimento(h, raca: p.raca, possui: p.idsDasHabilidades),
+                : RegrasSymbaroum.impedimento(h,
+                    raca: p.raca, possui: p.idsDasHabilidades, arquetipo: p.arquetipo, ocupacao: p.ocupacao),
           ),
         ),
       );
@@ -270,7 +273,7 @@ class HabilidadeDetalhesPage extends ConsumerWidget {
                 if (h.tipo.niveis) aprendida.nivel.rotulo,
                 if (acumula) '+${aprendida.bonus}',
                 if (aprendida.daRaca) 'da raça',
-                if (h.tradicao != null) h.tradicao!.rotulo,
+                ...h.tradicoes.map((t) => t.rotulo),
               ].join(' · '),
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
                 color: Theme.of(context).appBarTheme.foregroundColor?.withValues(alpha: .8),
@@ -281,7 +284,16 @@ class HabilidadeDetalhesPage extends ConsumerWidget {
       ),
       body: PageView(
         children: [
-          CartaoDeTexto(titulo: 'Descrição', texto: h.descricaoGeral),
+          CartaoDeTexto(
+            titulo: 'Descrição',
+            texto: [
+              h.descricaoGeral,
+              if (h.restritoA != null) 'Só para: ${h.restritoA}.',
+              if (h.comumPara != null) 'Comum para: ${h.comumPara}.',
+              if (h.referencia != null && !h.descricaoGeral.contains('p. ${h.pagina}'))
+                'Regra completa: ${h.referencia}.',
+            ].where((t) => t.isNotEmpty).join('\n\n'),
+          ),
           for (final d in niveis)
             CartaoDeTexto(
               esquerda: d.acao.rotulo,

@@ -23,10 +23,12 @@ class CompendioRepositoryImpl implements CompendioRepository {
 
   static const caminhoHabilidades = 'assets/compendio/habilidades.json';
   static const caminhoItens = 'assets/compendio/itens.json';
+  static const caminhoArtefatos = 'assets/compendio/artefatos.json';
 
   List<Habilidade>? _habilidades;
   List<Item>? _itensOficiais;
   List<Qualidade>? _qualidades;
+  List<Artefato>? _artefatosOficiais;
 
   @override
   Future<List<Habilidade>> habilidades() async =>
@@ -62,10 +64,15 @@ class CompendioRepositoryImpl implements CompendioRepository {
 
   @override
   Future<List<Artefato>> artefatos() async {
+    final oficiais = _artefatosOficiais ??= [
+      for (final a in (jsonDecode(await lerAsset(caminhoArtefatos)) as Map<String, dynamic>)['artefatos'] as List)
+        CompendioJson.artefatoDeJson(a as Map<String, dynamic>),
+    ];
     final rows = await (db.select(db.artefatosPersonalizados)
           ..where((t) => t.excluidoEm.isNull()))
         .get();
     return [
+      ...oficiais,
       for (final r in rows)
         CompendioJson.artefatoDeJson(jsonDecode(r.json) as Map<String, dynamic>),
     ];

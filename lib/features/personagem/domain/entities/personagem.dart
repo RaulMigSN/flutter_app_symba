@@ -343,7 +343,8 @@ class Personagem {
     if (opcional && !regras.dadivasEFardos) {
       return const Falha('Dádivas e Fardos estão desligados nesta campanha.');
     }
-    final impedimento = RegrasSymbaroum.impedimento(nova, raca: raca, possui: idsDasHabilidades);
+    final impedimento = RegrasSymbaroum.impedimento(nova,
+        raca: raca, possui: idsDasHabilidades, arquetipo: arquetipo, ocupacao: ocupacao);
     if (impedimento != null) return Falha('${nova.nome}: $impedimento');
 
     final custo = RegrasSymbaroum.custoParaAprender(nova.tipo);
@@ -359,7 +360,7 @@ class Personagem {
         ...p.habilidades,
         HabilidadeAprendida(nova, NivelHabilidade.novato),
       ]));
-      final daTradicao = nova.tradicao != null && tradicoes.contains(nova.tradicao);
+      final daTradicao = nova.daTradicao(tradicoes);
       if (nova.tipo.corrompeAoAprender &&
           !daTradicao &&
           !RegrasSymbaroum.aprendeSemCorrupcao(raca, nova.id)) {

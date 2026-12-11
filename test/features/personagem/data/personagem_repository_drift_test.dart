@@ -88,7 +88,7 @@ void main() {
     expect(lido.experiencia.lancamentos.map((l) => l.descricao),
         original.experiencia.lancamentos.map((l) => l.descricao));
     expect(lido.habilidade('teurgia')!.nivel, NivelHabilidade.adepto);
-    expect(lido.habilidade('mao_morna')!.habilidade.tradicao, Tradicao.teurgia);
+    expect(lido.habilidade('mao_morna')!.habilidade.tradicoes, contains(Tradicao.teurgia));
     expect(lido.inventario, hasLength(4));
     expect(lido.inventario.firstWhere((i) => i.id == 'inv4').quantidade, 3);
     expect(lido.artefatos.single.vinculo, FormaVinculo.corrupcao);

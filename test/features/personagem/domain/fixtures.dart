@@ -47,13 +47,13 @@ const metamorfose = Habilidade(
   id: 'metamorfose',
   nome: 'Metamorfose',
   tipo: TipoHabilidade.poderMistico,
-  tradicao: Tradicao.bruxaria,
+  tradicoes: [Tradicao.bruxaria],
 );
 const raioDeFogo = Habilidade(
   id: 'chama_palida',
   nome: 'Chama Pálida',
   tipo: TipoHabilidade.poderMistico,
-  tradicao: Tradicao.magismo,
+  tradicoes: [Tradicao.magismo],
 );
 const contatos = Habilidade(id: 'contatos', nome: 'Contatos', tipo: TipoHabilidade.dadiva);
 const paria = Habilidade(id: 'paria', nome: 'Pária', tipo: TipoHabilidade.fardo);

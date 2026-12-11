@@ -80,7 +80,21 @@ abstract final class RegrasSymbaroum {
   ///
   /// Traços de raça e traços monstruosos só vêm da própria raça, de
   /// Sangue Negro ou de Laço de Sangue (traço de outra raça).
-  static String? impedimento(Habilidade nova, {required Raca raca, required Set<String> possui}) {
+  static String? impedimento(
+    Habilidade nova, {
+    required Raca raca,
+    required Set<String> possui,
+    Arquetipo? arquetipo,
+    String ocupacao = '',
+  }) {
+    if (nova.restritoA case final restrito?) {
+      final porArquetipo = Arquetipo.values.where((a) => a.rotulo == restrito).firstOrNull;
+      if (porArquetipo != null) {
+        if (arquetipo != porArquetipo) return 'Só para o arquétipo $restrito.';
+      } else if (!restrito.split(' e ').any((o) => ocupacaoConfere(ocupacao, o))) {
+        return 'Só para a ocupação $restrito.';
+      }
+    }
     for (final (a, b) in incompativeis) {
       final outro = nova.id == a ? b : nova.id == b ? a : null;
       if (outro != null && possui.contains(outro)) return 'Não combina com ${_nomeDe(outro)}.';
@@ -95,6 +109,25 @@ abstract final class RegrasSymbaroum {
       if (!permitido) return 'Só pela raça, Sangue Negro ou Laço de Sangue.';
     }
     return null;
+  }
+
+  /// A ocupação é texto livre: aceita variações de gênero e acento
+  /// ("Templária" confere com "Templário", "Tecelão Verde" com "Tecelã Verde").
+  static bool ocupacaoConfere(String ocupacao, String exigida) {
+    final texto = _normalizar(ocupacao);
+    final palavras = _normalizar(exigida).split(' ').where((p) => p.length > 2);
+    return palavras.isNotEmpty && palavras.every((p) => texto.contains(p.substring(0, p.length - 1)));
+  }
+
+  static String _normalizar(String s) {
+    const de = 'áàâãäéèêëíìîïóòôõöúùûüç';
+    const para = 'aaaaaeeeeiiiiooooouuuuc';
+    final b = StringBuffer();
+    for (final c in s.toLowerCase().split('')) {
+      final i = de.indexOf(c);
+      b.write(i < 0 ? c : para[i]);
+    }
+    return b.toString();
   }
 
   static final _tracosCompraveis = {for (final r in Raca.values) ...concessoesDaRaca(r).opcionais};

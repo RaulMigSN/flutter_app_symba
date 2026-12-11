@@ -23,8 +23,8 @@ class Habilidade {
   final TipoHabilidade tipo;
   final String descricaoGeral;
 
-  /// Tradição à qual o poder ou ritual pertence, se houver.
-  final Tradicao? tradicao;
+  /// Tradições às quais o poder ou ritual pertence (alguns são de várias).
+  final List<Tradicao> tradicoes;
 
   /// Para a habilidade que *define* uma tradição (ex.: "Bruxaria"),
   /// qual tradição ela concede. Ter essa habilidade protege da corrupção.
@@ -36,16 +36,36 @@ class Habilidade {
   /// somando +1 por compra (máximo +3).
   final bool acumulavel;
 
+  /// Só para esta ocupação ou arquétipo (ex.: "Templário", "Guerreiro").
+  final String? restritoA;
+
+  /// Arquétipos para os quais a habilidade é comum (só informativo).
+  final String? comumPara;
+
+  /// Livro ("LB" ou "GAJ") e página, para o jogador conferir a regra.
+  final String? fonte;
+  final int? pagina;
+
   const Habilidade({
     required this.id,
     required this.nome,
     required this.tipo,
     this.descricaoGeral = '',
-    this.tradicao,
+    this.tradicoes = const [],
     this.acumulavel = false,
+    this.restritoA,
+    this.comumPara,
+    this.fonte,
+    this.pagina,
     this.concedeTradicao,
     this.descricoes = const [],
   });
+
+  /// Se pertence a alguma das tradições dadas.
+  bool daTradicao(Iterable<Tradicao> deQuem) => tradicoes.any(deQuem.contains);
+
+  /// "LB p. 114", "GAJ p. 62"...
+  String? get referencia => fonte == null ? null : pagina == null ? fonte : '$fonte p. $pagina';
 
   DescricaoNivel? descricaoDo(NivelHabilidade nivel) {
     for (final d in descricoes) {
