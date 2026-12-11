@@ -1,0 +1,242 @@
+import 'package:flutter_app_symba/core/dinheiro.dart';
+import 'package:flutter_app_symba/core/resultado.dart';
+import 'package:flutter_app_symba/features/compendio/domain/entities/enums.dart';
+import 'package:flutter_app_symba/features/personagem/domain/entities/personagem.dart';
+import 'package:flutter_app_symba/features/personagem/domain/entities/posses.dart';
+import 'package:flutter_app_symba/features/personagem/domain/entities/raca_e_arquetipo.dart';
+import 'package:flutter_app_symba/features/personagem/domain/rules/regras_symbaroum.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'fixtures.dart';
+
+String erro(Resultado r) => (r as Falha).mensagem;
+
+void main() {
+  group('Regras básicas', () {
+    test('vitalidade nunca abaixo de 10; limiares arredondam para cima', () {
+      expect(RegrasSymbaroum.vitalidadeMaxima(7), 10);
+      expect(RegrasSymbaroum.vitalidadeMaxima(13), 13);
+      expect(RegrasSymbaroum.limiarDeDor(7), 4); // usa o Vigoroso real
+      expect(RegrasSymbaroum.limiarDeDor(11), 6); // Vigoroso 11 → 6
+      expect(RegrasSymbaroum.limiarDeCorrupcao(15), 8);
+    });
+
+    test('custos de XP: 10, +20, +30; benefício 5; fardo dá 5', () {
+      expect(RegrasSymbaroum.custoParaAprender(TipoHabilidade.habilidade), 10);
+      expect(RegrasSymbaroum.custoParaEvoluir(NivelHabilidade.adepto), 20);
+      expect(RegrasSymbaroum.custoParaEvoluir(NivelHabilidade.mestre), 30);
+      expect(RegrasSymbaroum.custoAcumulado(NivelHabilidade.mestre), 60);
+      expect(RegrasSymbaroum.custoParaAprender(TipoHabilidade.beneficio), 5);
+      expect(RegrasSymbaroum.custoParaAprender(TipoHabilidade.fardo), -5);
+    });
+  });
+
+  group('Criação', () {
+    test('começa com vitalidade cheia, 5 táleres e 50 de Experiência', () {
+      final p = novoPersonagem();
+      expect(p.vitalidadeAtual, 10);
+      expect(p.vitalidadeMaxima, 10);
+      expect(p.limiarDeDor, 5);
+      expect(p.limiarDeCorrupcao, 8);
+      expect(p.dinheiro, Dinheiro.inicial);
+      expect(p.experiencia.disponivel, 50);
+    });
+
+    test('recusa atributos fora das regras de criação', () {
+      final r = Personagem.criar(
+        id: 'x',
+        jogadorId: 'j',
+        nome: 'Teste',
+        raca: Raca.goblin,
+        atributos: atributosTilda.copyWith(discreto: 4, rapido: 15),
+        agora: agora,
+      );
+      expect(r.ok, isFalse);
+      expect(erro(r), contains('entre 5 e 15'));
+      expect(erro(r), contains('Só um atributo'));
+      expect(erro(r), contains('soma'));
+    });
+
+    test('recusa nome vazio', () {
+      final r = Personagem.criar(
+          id: 'x', jogadorId: 'j', nome: '  ', raca: Raca.elfo, atributos: atributosTilda, agora: agora);
+      expect(erro(r), contains('nome'));
+    });
+  });
+
+  group('Vitalidade', () {
+    test('dano e cura ficam entre 0 e o máximo', () {
+      final p = novoPersonagem().sofrerDano(7);
+      expect(p.vitalidadeAtual, 3);
+      expect(p.sofrerDano(20).vitalidadeAtual, 0);
+      expect(p.sofrerDano(20).morrendo, isTrue);
+      expect(p.curar(50).vitalidadeAtual, 10);
+    });
+
+    test('mudar atributos não devolve a vitalidade perdida', () {
+      final ferido = novoPersonagem().sofrerDano(4); // 6/10
+      final maisForte = ferido.alterarAtributos(atributosTilda.copyWith(vigoroso: 13));
+      expect(maisForte.vitalidadeMaxima, 13);
+      expect(maisForte.vitalidadeAtual, 6);
+    });
+  });
+
+  group('Corrupção', () {
+    test('marcado ao atingir o limiar com corrupção permanente', () {
+      final p = novoPersonagem().sofrerCorrupcaoPermanente(7);
+      expect(p.marcado, isFalse);
+      expect(p.sofrerCorrupcaoPermanente(1).marcado, isTrue);
+    });
+
+    test('abominação quando a corrupção total passa do Resoluto', () {
+      final p = novoPersonagem().sofrerCorrupcaoPermanente(10).sofrerCorrupcaoTemporaria(5);
+      expect(p.corrupcao.total, 15);
+      expect(p.abominacao, isFalse);
+      expect(p.sofrerCorrupcaoTemporaria(1).abominacao, isTrue);
+    });
+
+    test('fim de cena limpa só a temporária', () {
+      final p = novoPersonagem().sofrerCorrupcaoPermanente(2).sofrerCorrupcaoTemporaria(3).encerrarCena();
+      expect(p.corrupcao.permanente, 2);
+      expect(p.corrupcao.temporaria, 0);
+    });
+  });
+
+  group('Habilidades', () {
+    test('aprender custa 10 e evoluir custa 20 e 30', () {
+      var p = novoPersonagem().aprender(acrobacias, agora: agora).valor;
+      expect(p.experiencia.disponivel, 40);
+      p = p.evoluir('acrobacias', agora: agora).valor;
+      expect(p.habilidade('acrobacias')!.nivel, NivelHabilidade.adepto);
+      expect(p.experiencia.disponivel, 20);
+      p = p.ganharExperiencia(10, motivo: 'Aventura', agora: agora).valor;
+      p = p.evoluir('acrobacias', agora: agora).valor;
+      expect(p.habilidade('acrobacias')!.nivel, NivelHabilidade.mestre);
+      expect(p.experiencia.disponivel, 0);
+      expect(erro(p.evoluir('acrobacias', agora: agora)), contains('Mestre'));
+    });
+
+    test('duas Novato e uma Adepto gastam exatamente os 50 iniciais', () {
+      final p = novoPersonagem()
+          .aprender(acrobacias, agora: agora)
+          .then((p) => p.aprender(bruxaria, agora: agora))
+          .then((p) => p.aprender(metamorfose, agora: agora))
+          .then((p) => p.evoluir('bruxaria', agora: agora))
+          .valor;
+      expect(p.experiencia.disponivel, 0);
+      expect(p.experiencia.totalGasto, 50);
+    });
+
+    test('recusa sem Experiência suficiente e não repete habilidade', () {
+      final p = novoPersonagem().aprender(acrobacias, agora: agora).valor;
+      expect(erro(p.aprender(acrobacias, agora: agora)), contains('já tem'));
+      final pobre = p.evoluir('acrobacias', agora: agora).then((x) => x.evoluir('acrobacias', agora: agora));
+      expect(erro(pobre), contains('Experiência insuficiente'));
+    });
+
+    test('poder fora da tradição dá 1 de corrupção permanente', () {
+      final p = novoPersonagem().aprender(raioDeFogo, agora: agora).valor;
+      expect(p.corrupcao.permanente, 1);
+    });
+
+    test('poder da própria tradição não corrompe', () {
+      final p = novoPersonagem()
+          .aprender(bruxaria, agora: agora)
+          .then((p) => p.aprender(metamorfose, agora: agora))
+          .valor;
+      expect(p.tradicoes, {Tradicao.bruxaria});
+      expect(p.corrupcao.permanente, 0);
+    });
+
+    test('benefício custa 5, fardo dá 5, e o fardo não tem níveis', () {
+      var p = novoPersonagem().aprender(contatos, agora: agora).valor;
+      expect(p.experiencia.disponivel, 45);
+      p = p.aprender(paria, agora: agora).valor;
+      expect(p.experiencia.disponivel, 50);
+      expect(p.experiencia.totalGanho, 55);
+      expect(erro(p.evoluir('paria', agora: agora)), contains('não tem níveis'));
+    });
+
+    test('benefícios e fardos podem ser desligados', () {
+      final p = novoPersonagem(regras: const RegrasDaCampanha(beneficiosEFardos: false));
+      expect(erro(p.aprender(contatos, agora: agora)), contains('desligados'));
+    });
+  });
+
+  group('Equipamento e Defesa', () {
+    Personagem comItens() => novoPersonagem()
+        .adicionarItem(espada, novoId: 'i1')
+        .adicionarItem(adaga, novoId: 'i2')
+        .adicionarItem(machadoDuplo, novoId: 'i3')
+        .adicionarItem(escudo, novoId: 'i4')
+        .adicionarItem(armaduraLeve, novoId: 'i5')
+        .adicionarItem(cotaDeMalha, novoId: 'i6');
+
+    test('Defesa = Rápido − Obstrutiva + escudo', () {
+      var p = comItens();
+      expect(p.defesa, 11);
+      p = p.equipar('i6').valor; // média, obstrutiva 3
+      expect(p.defesa, 8);
+      p = p.equipar('i4').valor; // escudo +1
+      expect(p.defesa, 9);
+    });
+
+    test('só uma armadura vestida', () {
+      final p = comItens().equipar('i5').valor;
+      expect(erro(p.equipar('i6')), contains('Já veste'));
+    });
+
+    test('mãos: duas de uma mão cabem, pesada com escudo não', () {
+      final duas = comItens().equipar('i1').then((p) => p.equipar('i2'));
+      expect(duas.ok, isTrue);
+      expect(erro(duas.valor.equipar('i4')), contains('Mãos ocupadas'));
+      final escudoEPesada = comItens().equipar('i4').then((p) => p.equipar('i3'));
+      expect(erro(escudoEPesada), contains('Mãos ocupadas'));
+    });
+
+    test('itens comuns acumulam quantidade e não são equipáveis', () {
+      final p = novoPersonagem()
+          .adicionarItem(corda, novoId: 'c1')
+          .adicionarItem(corda, novoId: 'c2', quantidade: 2);
+      expect(p.inventario, hasLength(1));
+      expect(p.inventario.single.quantidade, 3);
+      expect(erro(p.equipar('c1')), contains('não pode ser equipado'));
+      expect(p.removerItem('c1', quantidade: 1).inventario.single.quantidade, 2);
+    });
+
+    test('Sobrecarga: −1 na Defesa por item acima do Vigoroso', () {
+      final p = novoPersonagem(regras: const RegrasDaCampanha(sobrecarga: true))
+          .adicionarItem(corda, novoId: 'c', quantidade: 12);
+      expect(p.defesa, 11 - 2);
+    });
+  });
+
+  group('Artefatos e dinheiro', () {
+    test('vínculo com Experiência gasta 1 XP', () {
+      final p = novoPersonagem()
+          .adicionarArtefato(aguaDoCrepusculo, novoId: 'a1')
+          .vincularArtefato('a1', forma: FormaVinculo.experiencia, agora: agora)
+          .valor;
+      expect(p.artefatos.single.vinculado, isTrue);
+      expect(p.experiencia.disponivel, 49);
+      expect(p.corrupcao.permanente, 0);
+    });
+
+    test('vínculo com Corrupção dá 1 permanente e não repete', () {
+      final p = novoPersonagem()
+          .adicionarArtefato(aguaDoCrepusculo, novoId: 'a1')
+          .vincularArtefato('a1', forma: FormaVinculo.corrupcao, agora: agora)
+          .valor;
+      expect(p.corrupcao.permanente, 1);
+      expect(p.experiencia.disponivel, 50);
+      expect(erro(p.vincularArtefato('a1', forma: FormaVinculo.experiencia, agora: agora)),
+          contains('já está vinculado'));
+    });
+
+    test('não gasta mais do que tem', () {
+      final p = novoPersonagem();
+      expect(p.gastar(const Dinheiro.de(taleres: 3)).valor.dinheiro, const Dinheiro.de(taleres: 2));
+      expect(erro(p.gastar(const Dinheiro.de(taleres: 6))), contains('insuficiente'));
+    });
+  });
+}

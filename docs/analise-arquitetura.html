@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ficha Symbaroum: revisão</title>
+<meta name="claude:search" content="Revisão técnica de um app Flutter de ficha de personagem para o RPG Symbaroum. Mostra os problemas do código atual, um diagrama de classes revisado com base no Livro Básico e no Guia Avançado do Jogador, e uma proposta de Clean Architecture com armazenamento local pronta para uma API Django. Página escura em tons de floresta, com diagramas em SVG e tabelas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0d1912;--band:#132219;--box:#182c21;--cat:#26301c;--ink:#ece4d2;--mute:#b5ae9b;--line:#3b5245;--acc:#e5553f;--gold:#d8b25a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.band:nth-of-type(even){background:var(--band)}
+.in{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.08;margin:0 0 .5em;font-weight:700}
+h1{font-size:clamp(32px,5vw,52px)}
+h2{font-size:clamp(26px,3.4vw,36px)}
+h3{font-size:19px;margin-top:1.4em}
+p,li{max-width:70ch}
+a{color:var(--gold)}
+nav{position:sticky;top:0;z-index:5;background:#0a140ecc;backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:6px;padding:8px max(5vw,16px);white-space:nowrap}
+nav a{flex:none;padding:10px 12px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:14px}
+nav a:hover,nav a:focus-visible{background:var(--box);outline:2px solid var(--gold)}
+.hero{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.lead{font-size:18px;color:var(--ink)}
+.todo{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
+.todo li{padding:12px 14px;background:var(--box);border-radius:10px;border-left:4px solid var(--acc)}
+.todo b{color:var(--gold)}
+figure{margin:0}
+figcaption{color:var(--mute);font-size:14px;margin-top:8px;max-width:80ch}
+svg{display:block;width:100%;height:auto;color:var(--ink)}
+.wide{overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px}
+.wide svg{min-width:980px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px 36px}
+.bug{padding:14px 16px;background:var(--box);border-radius:10px}
+.bug h3{margin:0 0 6px;font-family:Inter,sans-serif;font-size:16px;font-weight:600;color:var(--gold)}
+.bug p{margin:0;font-size:15px;color:var(--ink)}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:#0a140e;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--gold);font-weight:600}
+.scroll{overflow-x:auto}
+pre{overflow-x:auto;background:#0a140e;border:1px solid var(--line);border-radius:10px;padding:14px;font-size:13.5px;line-height:1.5;margin:0}
+.copy{display:flex;justify-content:space-between;align-items:center;margin:16px 0 6px}
+button{font:inherit;font-size:14px;color:var(--bg);background:var(--gold);border:0;border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.steps{list-style:none;padding:0;display:grid;gap:12px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;padding:14px;background:var(--box);border-radius:10px;max-width:none}
+.steps li::before{counter-increment:s;content:counter(s);font-family:Cinzel,serif;font-weight:700;font-size:22px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:2px solid var(--line)}
+.steps li.now::before{border-color:var(--acc);color:var(--acc)}
+.steps b{display:block}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;background:var(--acc);color:#fff;margin-left:6px}
+.note{color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--gold)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav aria-label="Seções"><div class="scroll">
+<a href="#inicio">Resumo</a><a href="#estado">O que quebra hoje</a><a href="#diagrama">Diagrama revisado</a><a href="#livros">O que os livros pedem</a><a href="#regras">Regras do domínio</a><a href="#django">Pronto para Django</a><a href="#estrutura">Estrutura de pastas</a><a href="#roteiro">Roteiro</a>
+</div></nav>
+
+<section class="band" id="inicio"><div class="in hero">
+<div>
+<h1>Ficha Symbaroum: regras fora das telas, num domínio próprio</h1>
+<p class="lead">O app atual não compila, porque a migração para o Isar ficou pela metade, e as regras do jogo vivem dentro dos widgets. A proposta é separar um domínio em Dart puro, salvar localmente com Drift agora e deixar o repositório pronto para somar uma API Django depois, sem reescrever telas nem regras.</p>
+<ul class="todo">
+<li><b>Feito:</b> domínio com entidades, regras e use cases, ao lado do código antigo, com 38 testes passando.</li>
+<li><b>Próximo:</b> catálogo em JSON, banco local com Drift e telas ligadas a controllers.</li>
+<li><b>Quando houver servidor:</b> uma segunda fonte de dados (Django REST) atrás do mesmo repositório.</li>
+</ul>
+</div>
+<figure>
+<svg viewBox="0 0 740 300" role="img" aria-label="As telas chamam o domínio; o domínio define a interface do repositório; o banco local implementa essa interface agora e a API Django será somada depois, sincronizando pelo UUID e pela data de atualização.">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g font-family="Inter,sans-serif" font-size="14" fill="currentColor">
+<rect x="10" y="60" width="160" height="110" rx="10" fill="#182c21" stroke="#3b5245"/>
+<text x="90" y="92" text-anchor="middle" font-weight="600" font-size="15">Telas</text>
+<text x="90" y="116" text-anchor="middle">widgets Flutter</text>
+<text x="90" y="136" text-anchor="middle">controllers</text>
+<text x="90" y="156" text-anchor="middle">(Riverpod)</text>
+<rect x="225" y="30" width="230" height="200" rx="10" fill="#182c21" stroke="#e5553f" stroke-width="2"/>
+<text x="340" y="60" text-anchor="middle" font-weight="600" font-size="15">Domínio · Dart puro</text>
+<text x="340" y="86" text-anchor="middle">entidades e value objects</text>
+<text x="340" y="108" text-anchor="middle">regras do Symbaroum</text>
+<text x="340" y="130" text-anchor="middle">use cases</text>
+<rect x="245" y="160" width="190" height="52" rx="8" fill="#0d1912" stroke="#d8b25a" stroke-dasharray="5 4"/>
+<text x="340" y="182" text-anchor="middle" fill="#d8b25a">PersonagemRepository</text>
+<text x="340" y="200" text-anchor="middle" fill="#d8b25a">(interface)</text>
+<line x1="170" y1="115" x2="223" y2="115" stroke="currentColor" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="196" y="105" text-anchor="middle" font-size="12">chama</text>
+<rect x="520" y="30" width="200" height="80" rx="10" fill="#182c21" stroke="#3b5245"/>
+<text x="620" y="60" text-anchor="middle" font-weight="600" font-size="15">Banco local</text>
+<text x="620" y="82" text-anchor="middle">Drift / SQLite</text>
+<text x="620" y="100" text-anchor="middle" fill="#e5553f">agora</text>
+<rect x="520" y="160" width="200" height="80" rx="10" fill="none" stroke="#3b5245" stroke-dasharray="6 5"/>
+<text x="620" y="190" text-anchor="middle" font-weight="600" font-size="15">API Django</text>
+<text x="620" y="212" text-anchor="middle">Django REST Framework</text>
+<text x="620" y="230" text-anchor="middle" fill="#b5ae9b">depois</text>
+<path d="M520 70H488V180H437" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ar)"/>
+<path d="M520 200H488" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="478" y="138" text-anchor="end" font-size="12">implementam</text>
+<line x1="620" y1="112" x2="620" y2="158" stroke="currentColor" stroke-width="1.4" stroke-dasharray="5 4" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<text x="630" y="140" font-size="12">sincroniza</text>
+<text x="340" y="290" text-anchor="middle" font-size="12" fill="#b5ae9b">As setas de dependência apontam para o domínio: ele não conhece Flutter, Drift nem Django.</text>
+</g>
+</svg>
+<figcaption>O domínio define o que precisa (a interface do repositório) e quem guarda os dados se adapta a ele. Trocar ou somar o Django mexe só na camada de dados.</figcaption>
+</figure>
+</div></section>
+
+<section class="band" id="estado"><div class="in">
+<h2>O que quebra hoje</h2>
+<p>Situação do código no momento da revisão (branch <code>main</code> com alterações não commitadas).</p>
+<div class="grid2" id="bugs"></div>
+<p class="note">Também corretos e mantidos: Vitalidade = Vigoroso (mínimo 10) e os limiares Vigoroso/2 e Resoluto/2 arredondados para cima.</p>
+</div></section>
+
+<section class="band" id="diagrama"><div class="in">
+<h2>Diagrama revisado: catálogo de um lado, o que é do personagem do outro</h2>
+<p>A ideia certa do diagrama antigo (<code>Habilidade</code> como catálogo e <code>Aprende</code> como o que o personagem possui) passa a valer para tudo: habilidades, itens e artefatos. O personagem guarda só referências, nível, quantidade e estado.</p>
+<div class="wide"><svg id="uml" role="img" aria-label="Diagrama de classes do domínio: Personagem compõe Atributos, Corrupção, Experiência, Perfil e Dinheiro, e possui habilidades aprendidas, itens de inventário e artefatos que referenciam o catálogo de habilidades, itens e artefatos."></svg></div>
+<figcaption>Caixas douradas são catálogo (dados de referência, que mais tarde podem vir do servidor). Caixas tracejadas são value objects sem identidade própria. Losango: composição. Triângulo: herança. Campos com <code>/</code> são calculados, nunca salvos. Dinheiro, Perfil e Raça aparecem como tipos dos campos de Personagem.</figcaption>
+<h3>O que mudou em relação ao diagrama antigo</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Antes</th><th>Agora</th><th>Por quê</th></tr></thead>
+<tbody id="mud"></tbody>
+</table></div>
+</div></section>
+
+<section class="band" id="livros"><div class="in">
+<h2>O que os livros pedem e o diagrama antigo não tinha</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Conceito</th><th>Fonte</th><th>Como entra no modelo</th></tr></thead>
+<tbody id="liv"></tbody>
+</table></div>
+<p class="note">LB = Livro Básico; GAJ = Guia Avançado do Jogador. Regras opcionais do GAJ (Benefícios e Fardos, XP livre, Sobrecarga, Talentos) ficam ligadas ou desligadas em <code>RegrasDaCampanha</code>.</p>
+</div></section>
+
+<section class="band" id="regras"><div class="in">
+<h2>Regras que o domínio calcula e testa</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Regra</th><th>Fórmula ou valor</th><th>Fonte</th></tr></thead>
+<tbody id="reg"></tbody>
+</table></div>
+</div></section>
+
+<section class="band" id="django"><div class="in">
+<h2>Pronto para o Django sem depender dele agora</h2>
+<p>Faz sentido estruturar já: o custo é pequeno se algumas decisões forem tomadas desde o primeiro registro salvo. Mudar isso depois exige migrar dados de quem já usa o app.</p>
+<div class="grid2" id="dj"></div>
+<h3>Como cada entidade vira um model Django</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Dart (domínio)</th><th>Django (futuro)</th><th>Observação</th></tr></thead>
+<tbody id="map"></tbody>
+</table></div>
+</div></section>
+
+<section class="band" id="estrutura"><div class="in">
+<h2>Estrutura de pastas</h2>
+<p>Organizada por funcionalidade. O código antigo em <code>lib/models</code> e <code>lib/screens</code> continua onde está até as telas serem migradas.</p>
+<div class="copy"><span class="note">lib/</span><button type="button" id="cp">Copiar</button></div>
+<pre id="tree">lib/
+  core/
+    dado.dart                 # "1D8", subir um passo, máximo
+    resultado.dart            # Sucesso / Falha, sem exceções para regras
+  features/
+    personagem/
+      domain/                 # Dart puro: sem Flutter, Drift ou HTTP
+        entities/             # Personagem, Atributos, Corrupcao, Experiencia...
+        rules/                # RegrasSymbaroum: custos, limiares, defesa
+        repositories/         # PersonagemRepository (abstrata)
+        usecases/             # AprenderHabilidade, SofrerDano, Equipar...
+      data/                   # depois: tabelas Drift, DTOs JSON, mappers
+      presentation/           # depois: páginas, widgets, controllers
+    compendio/
+      domain/                 # Habilidade, Item, Artefato (catálogo)
+      data/                   # depois: leitura de assets/compendio/*.json
+test/
+  features/personagem/domain/ # testes unitários das regras</pre>
+</div></section>
+
+<section class="band" id="roteiro"><div class="in">
+<h2>Roteiro</h2>
+<ol class="steps" id="steps"></ol>
+</div></section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rows=(id,data)=>{document.getElementById(id).innerHTML=data.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')};
+const cards=(id,data)=>{document.getElementById(id).innerHTML=data.map(([t,p])=>'<div class="bug"><h3>'+t+'</h3><p>'+p+'</p></div>').join('')};
+
+cards('bugs',[
+['Não compila','Os models usam <code>base: EquipmentBase</code> e <code>IsarLinks</code>, mas as telas e o personagem de exemplo ainda usam o formato antigo. Os arquivos <code>.g.dart</code> nunca foram gerados e o <code>Isar.open</code> não é chamado.'],
+['Isar 3 abandonado','O autor parou de manter o Isar 3. Para um modelo relacional (catálogo + ligações), Drift sobre SQLite encaixa melhor e segue ativo.'],
+['Vitalidade atual se perde','Os derivados são <code>@ignore late</code>: ao carregar do banco, o app quebra. E recalcular atributos volta a vitalidade ao máximo, apagando o dano sofrido.'],
+['Defesa errada','Usa só Rápido. A regra é Rápido − Obstrutiva da armadura, + escudo. Na tela, Armadura, Proteção e Qualidade mostram a vitalidade máxima.'],
+['Corrupção incompleta','Falta a Corrupção Total, o Estigma ao atingir o limiar e a abominação quando a corrupção passa do Resoluto.'],
+['Uma qualidade só','Arma e armadura aceitam uma qualidade, mas o livro tem combinações como Obstrutiva (−2) e Flexível.'],
+['Regra dentro do widget','O limite de armas e armadura equipadas está no <code>setState</code>, e a mudança não é salva.'],
+['Detalhes','<code>MaterialApp</code> dentro de <code>MaterialApp</code>; teste padrão do contador quebrado; nível, tipo e raça como <code>String</code>; nomes misturando português e inglês.']
+]);
+
+rows('mud',[
+['Usuario com login e senha','Jogador simples (id, nome)','App local não precisa de senha; com Django, a autenticação fica no servidor'],
+['Personagem com ~40 campos','Personagem + Atributos, Corrupcao, Experiencia, Perfil, Dinheiro','Blocos pequenos, cada um com suas regras e testes'],
+['Vitalidade máxima, limiares e defesa salvos','Calculados (<code>/</code>)','Nunca ficam desatualizados'],
+['Equipamento, Armas e Armadura em listas separadas','ItemDoInventario único (quantidade, equipado)','Uma lista; permite a regra de Sobrecarga'],
+['Qualidade 0..1','Qualidade 0..*','Itens com várias qualidades'],
+['TipoEquipamento misturado','CategoriaArma, PesoArmadura e tipo do item','Cada enum diz uma coisa só'],
+['Poder (de artefato)','PoderDeArtefato','Não confundir com Poder Místico'],
+['Artefato sem vínculo','ArtefatoDoPersonagem com FormaVinculo','Vincular custa 1 XP ou 1 de corrupção permanente'],
+['Experiência e restante como números','Experiencia com histórico de lançamentos','Auditável: aventura +12, Adepto −20, vínculo −1'],
+['Dinheiro em três moedas','Dinheiro em ortegas','Uma conta só; formata na tela']
+]);
+
+rows('liv',[
+['Arquétipo (Guerreiro, Místico, Ladino, Caçador) e Habilidade Arquetípica','LB + GAJ','Enum Arquetipo; a habilidade exige 3 da lista do arquétipo'],
+['Profissões','GAJ','Pré-requisito: todas as habilidades listadas, uma em Mestre'],
+['Traços raciais e traços monstruosos','LB + GAJ','Tipos de habilidade; a raça traz os traços iniciais'],
+['Benefícios e Fardos','GAJ','Benefício custa 5 XP; Fardo dá +5 XP'],
+['Tradições místicas','LB + GAJ','Ter a tradição evita a corrupção permanente ao aprender poderes dela'],
+['Rituais','LB + GAJ','Tipo de habilidade; mesma regra de corrupção dos poderes'],
+['Vínculo com artefato e Artefatos Menores','LB + GAJ','ArtefatoDoPersonagem.vinculo'],
+['Estigmas','LB','Lista no Personagem; aparece ao ficar marcado'],
+['Grupo (nome e objetivo)','Ficha oficial','Entidade opcional, futura'],
+['XP livre, Sobrecarga, Talentos','GAJ','Opções em RegrasDaCampanha']
+]);
+
+rows('reg',[
+['Vitalidade máxima','Vigoroso, nunca abaixo de 10','LB'],
+['Limiar de Dor','Vigoroso ÷ 2, arredondado para cima','LB'],
+['Limiar de Corrupção','Resoluto ÷ 2, arredondado para cima','LB'],
+['Defesa','Rápido − Obstrutiva da armadura + bônus de escudo (+ Sobrecarga, se ligada)','LB + GAJ'],
+['Marcado (Estigma)','Corrupção permanente ≥ Limiar de Corrupção','LB'],
+['Abominação','Corrupção total &gt; Resoluto','LB'],
+['Custos de XP','Novato 10 · Adepto +20 · Mestre +30 · Benefício 5 · Fardo +5','LB + GAJ'],
+['Aprender poder místico ou ritual','+1 corrupção permanente, a menos que pertença a uma tradição do personagem','LB'],
+['Vincular artefato','1 XP ou 1 de corrupção permanente','LB'],
+['Atributos na criação','Entre 5 e 15, só um 15, soma 80','LB'],
+['Mãos ocupadas','Pesada, Longa e à distância: 2 · Uma mão, Curta e escudo: 1 · máximo 2','LB'],
+['Dinheiro','1 táler = 10 xelins = 100 ortegas; começa com 5 táleres','LB'],
+['Sobrecarga (opcional)','Itens acima do Vigoroso: −1 na Defesa por item','GAJ']
+]);
+
+cards('dj',[
+['IDs são UUID gerados no app','Registros criados offline não colidem quando chegarem ao servidor. No Django, <code>UUIDField(primary_key=True)</code>.'],
+['Toda entidade tem atualizadoEm','Base da sincronização: o lado mais recente vence. Exclusão vira <code>excluidoEm</code> (soft delete) para o servidor saber o que apagar.'],
+['DTOs no formato da API','Os mappers da camada de dados convertem para JSON em snake_case, igual a um serializer do DRF. O domínio não muda.'],
+['Catálogo separado do personagem','Habilidades, itens e artefatos são dados de referência: hoje vêm de JSON nos assets, depois de um endpoint só de leitura.'],
+['Regras ficam no app','O app precisa funcionar offline, então calcula tudo. O Django valida as mesmas regras ao receber; a lista ao lado vira a especificação comum.'],
+['Jogador local vira usuário','Hoje é só um perfil local. Com o Django, o id do Jogador passa a ser o do usuário autenticado.']
+]);
+
+rows('map',[
+['Personagem','Personagem(models.Model)','Atributos, Corrupcao e Dinheiro viram colunas da mesma tabela'],
+['Experiencia + LancamentoXp','LancamentoXp (FK personagem)','O total é soma, não coluna'],
+['HabilidadeAprendida','HabilidadeAprendida (FK personagem, FK habilidade)','unique_together (personagem, habilidade)'],
+['Habilidade + DescricaoNivel','Habilidade, DescricaoNivel','Catálogo; só leitura para o app'],
+['ItemDoInventario','ItemDoInventario (FK personagem, FK item)','quantidade, equipado'],
+['Item (Arma, Armadura...)','Item com campo tipo + campos opcionais','Uma tabela; evita joins de herança'],
+['ArtefatoDoPersonagem','ArtefatoDoPersonagem','vinculo como choices']
+]);
+
+document.getElementById('steps').innerHTML=[
+['now','Domínio e regras com testes','Entidades, value objects, regras e use cases em Dart puro, em lib/core e lib/features, com 38 testes passando.','feito'],
+['','Catálogo em JSON','Habilidades, itens, qualidades e artefatos em assets/compendio, com textos resumidos.'],
+['','Banco local com Drift','Tabelas, DTOs, mappers e a implementação do PersonagemRepository. Remover o Isar.'],
+['','Telas ligadas a controllers','Trocar o personagem de exemplo pelo repositório; regras saem dos widgets.'],
+['','API Django e sincronização','RemoteDataSource com DRF, autenticação e sincronização por atualizadoEm.']
+].map(([c,t,d,tag])=>'<li class="'+c+'"><div><b>'+t+(tag?'<span class="tag">'+tag+'</span>':'')+'</b>'+d+'</div></li>').join('');
+
+document.getElementById('cp').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(document.getElementById('tree').textContent);e.target.textContent='Copiado'}catch{e.target.textContent='Selecione e copie'}});
+
+/* Diagrama de classes */
+const B=[
+{id:'jog',x:316,y:20,w:250,s:'entidade',t:'Jogador',a:['id: String (UUID)','nome: String','atualizadoEm: DateTime']},
+{id:'per',x:316,y:140,w:250,s:'entidade',t:'Personagem',a:['id: String (UUID)','jogadorId: String','nome, ocupacao: String','raca: Raca · arquetipo: Arquetipo?','perfil: Perfil','atributos: Atributos','vitalidadeAtual: int','corrupcao: Corrupcao','experiencia: Experiencia','dinheiro: Dinheiro','estigmas: List<String>','regras: RegrasDaCampanha','atualizadoEm: DateTime','/vitalidadeMaxima · /limiarDeDor','/limiarCorrupcao · /defesa','/marcado · /abominacao','aprender() · sofrerDano() · curar()','equipar() · vincularArtefato()']},
+{id:'perf',x:316,y:520,w:250,s:'value object',t:'Perfil',vo:1,a:['idade: int · altura, peso: double','aparencia, historico: String','sombra, citacao: String','objetivoPessoal: String','amigosECompanheiros: String','imagem: bytes?']},
+{id:'din',x:316,y:690,w:250,s:'value object',t:'Dinheiro',vo:1,a:['ortegas: int','/taleres · /xelins','somar() · gastar() · formatar()']},
+{id:'raca',x:316,y:800,w:250,s:'enum',t:'Raca',vo:1,a:['raças jogáveis','concessoesDaRaca() → ConcessaoRacial']},
+{id:'atr',x:16,y:140,w:250,s:'value object',t:'Atributos',vo:1,a:['astuto, discreto, persuasivo, preciso','rapido, resoluto, vigilante, vigoroso','validarCriacao(): List<String>']},
+{id:'cor',x:16,y:250,w:250,s:'value object',t:'Corrupcao',vo:1,a:['permanente, temporaria: int','/total: int','limparTemporaria()']},
+{id:'exp',x:16,y:360,w:250,s:'value object',t:'Experiencia',vo:1,a:['lancamentos: List<LancamentoXp>','/totalGanho: int','/disponivel: int']},
+{id:'lxp',x:16,y:490,w:250,s:'value object',t:'LancamentoXp',vo:1,a:['descricao: String','valor: int (+ ganho, − gasto)','data: DateTime']},
+{id:'reg',x:16,y:620,w:250,s:'value object',t:'RegrasDaCampanha',vo:1,a:['beneficiosEFardos: bool','xpLivreInicial: bool','sobrecarga: bool','talentos: bool']},
+{id:'hap',x:616,y:140,w:230,s:'entidade',t:'HabilidadeAprendida',a:['habilidade: Habilidade (salva o id)','nivel: NivelHabilidade']},
+{id:'inv',x:616,y:300,w:230,s:'entidade',t:'ItemDoInventario',a:['id: String (UUID)','item: Item (salva o id)','quantidade: int','equipado: bool']},
+{id:'art',x:616,y:640,w:230,s:'entidade',t:'ArtefatoDoPersonagem',a:['id: String (UUID)','artefato: Artefato (salva o id)','vinculo: FormaVinculo']},
+{id:'hab',x:896,y:140,w:210,s:'catálogo',t:'Habilidade',c:1,a:['id, nome: String','tipo: TipoHabilidade','tradicao: Tradicao?','descricoes: List']},
+{id:'desc',x:1126,y:140,w:190,s:'catálogo',t:'DescricaoNivel',c:1,a:['nivel: NivelHabilidade','acao: TipoAcao','texto: String']},
+{id:'item',x:896,y:290,w:210,s:'catálogo, abstrata',t:'Item',c:1,a:['id, nome: String','preco: Dinheiro','qualidades: List<Qualidade>','/maos · /bonusDefesa: int']},
+{id:'qual',x:1126,y:290,w:190,s:'catálogo',t:'Qualidade',c:1,a:['nome, descricao: String','mistica: bool','bonusDefesa: int']},
+{id:'arma',x:636,y:470,w:200,s:'catálogo',t:'Arma',c:1,a:['categoria: CategoriaArma','dano: Dado']},
+{id:'armd',x:856,y:470,w:200,s:'catálogo',t:'Armadura',c:1,a:['peso: PesoArmadura','protecao: Dado','obstrutiva: int']},
+{id:'elix',x:1076,y:470,w:115,s:'catálogo',t:'Elixir',c:1,a:['efeito']},
+{id:'com',x:1201,y:470,w:115,s:'catálogo',t:'ItemComum',c:1,a:['descricao']},
+{id:'artf',x:896,y:640,w:210,s:'catálogo',t:'Artefato',c:1,a:['id, titulo: String','descricao: String','poderes: List']},
+{id:'pod',x:1126,y:640,w:190,s:'catálogo',t:'PoderDeArtefato',c:1,a:['nome, requisito: String','acao: TipoAcao','corrupcao: Dado']}
+];
+const E=[
+['jog','per','as','0..*'],['per','atr','co'],['per','cor','co'],['per','exp','co'],['exp','lxp','co','0..*'],['per','perf','co'],
+['per','hap','co','0..*'],['per','inv','co','0..*'],['per','art','co','0..*'],
+['hap','hab','as','','ref. id'],['hab','desc','co','0..3'],['inv','item','as','','ref. id'],['item','qual','as','0..*'],
+['arma','item','in'],['armd','item','in'],['elix','item','in'],['com','item','in'],
+['art','artf','as','','ref. id'],['artf','pod','co','1..*']
+];
+const L=16,H0=38,box={};
+B.forEach(b=>{b.h=H0+b.a.length*L+8;box[b.id]=b});
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+let o='<defs><marker id="ah" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10" fill="none" stroke="currentColor" stroke-width="1.5"/></marker></defs>';
+const g=[];
+const shape=(k,x,y,dx,dy)=>{ /* símbolo na ponta (x,y), apontando na direção (dx,dy) para fora do dono */
+ const px=-dy,py=dx;
+ if(k==='co'){const p=[[x,y],[x+dx*8+px*5,y+dy*8+py*5],[x+dx*16,y+dy*16],[x+dx*8-px*5,y+dy*8-py*5]];return '<polygon points="'+p.join(' ')+'" fill="currentColor"/>'}
+ const p=[[x,y],[x+dx*12+px*7,y+dy*12+py*7],[x+dx*12-px*7,y+dy*12-py*7]];return '<polygon points="'+p.join(' ')+'" fill="#0d1912" stroke="currentColor" stroke-width="1.4"/>';
+};
+E.forEach(([a,b,k,card,lab])=>{
+ const s=box[a],t=box[b];let pts,sd,td;
+ const hx=k!=='in'&&(t.x>s.x+s.w||s.x>t.x+t.w);
+ if(hx){
+  const r=t.x>s.x,x1=r?s.x+s.w:s.x,x2=r?t.x:t.x+t.w,lo=Math.max(s.y,t.y),hi=Math.min(s.y+s.h,t.y+t.h);
+  sd=[r?1:-1,0];td=[r?-1:1,0];
+  if(hi-lo>20){const y=(lo+hi)/2;pts=[[x1,y],[x2,y]]}
+  else{const y1=cl(t.y+t.h/2,s.y+16,s.y+s.h-16),y2=cl(s.y+s.h/2,t.y+16,t.y+t.h-16),mx=(x1+x2)/2;pts=[[x1,y1],[mx,y1],[mx,y2],[x2,y2]]}
+ }else{
+  const d=t.y>s.y,y1=d?s.y+s.h:s.y,y2=d?t.y:t.y+t.h,lo=Math.max(s.x,t.x),hi=Math.min(s.x+s.w,t.x+t.w);
+  sd=[0,d?1:-1];td=[0,d?-1:1];
+  if(hi-lo>20&&k!=='in'){const x=(lo+hi)/2;pts=[[x,y1],[x,y2]]}
+  else{const x1=s.x+s.w/2,x2=t.x+t.w/2,my=y2+(d?-1:1)*30;pts=[[x1,y1],[x1,my],[x2,my],[x2,y2]]}
+ }
+ g.push('<polyline points="'+pts.join(' ')+'" fill="none" stroke="currentColor" stroke-width="1.3"'+(k==='as'?' marker-end="url(#ah)"':'')+'/>');
+ const [sx,sy]=pts[0],[ex,ey]=pts[pts.length-1];
+ if(k==='co')g.push(shape('co',sx,sy,sd[0],sd[1]));
+ if(k==='in')g.push(shape('in',ex,ey,-td[0],-td[1]));
+ if(card)g.push('<text x="'+(ex+td[0]*-4+(td[1]?6:0))+'" y="'+(ey+(td[1]?td[1]*-6:-6))+'" text-anchor="'+(td[0]>0?'start':td[0]<0?'end':'start')+'" font-size="12" fill="#d8b25a">'+esc(card)+'</text>');
+ if(lab){const [ax,ay]=pts[0],[bx,by]=pts[1];g.push('<text x="'+((ax+bx)/2)+'" y="'+((ay+by)/2-6)+'" text-anchor="middle" font-size="11" fill="#b5ae9b">'+esc(lab)+'</text>')}
+});
+const bx=B.map(b=>{
+ const f=b.c?'#26301c':b.vo?'#0d1912':'#182c21',st=b.c?'#d8b25a':'#5c7a69';
+ let r='<g><rect x="'+b.x+'" y="'+b.y+'" width="'+b.w+'" height="'+b.h+'" rx="6" fill="'+f+'" stroke="'+st+'"'+(b.vo?' stroke-dasharray="5 4"':'')+'/>';
+ r+='<text x="'+(b.x+b.w/2)+'" y="'+(b.y+14)+'" text-anchor="middle" font-size="11" fill="'+(b.c?'#d8b25a':'#b5ae9b')+'">«'+esc(b.s)+'»</text>';
+ r+='<text x="'+(b.x+b.w/2)+'" y="'+(b.y+30)+'" text-anchor="middle" font-size="14" font-weight="600">'+esc(b.t)+'</text>';
+ r+='<line x1="'+b.x+'" x2="'+(b.x+b.w)+'" y1="'+(b.y+H0-2)+'" y2="'+(b.y+H0-2)+'" stroke="'+st+'" stroke-opacity=".6"/>';
+ b.a.forEach((l,i)=>{r+='<text x="'+(b.x+10)+'" y="'+(b.y+H0+12+i*L)+'" font-size="12"'+(l[0]==='/'?' fill="#e5553f"':'')+'>'+esc(l)+'</text>'});
+ return r+'</g>';
+}).join('');
+const svg=document.getElementById('uml');
+svg.setAttribute('viewBox','0 0 1330 '+(Math.max(...B.map(b=>b.y+b.h))+20));
+svg.innerHTML=o+'<g font-family="Inter,sans-serif" fill="currentColor">'+bx+g.join('')+'</g>';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+import '../../../../core/dinheiro.dart';
+import '../../../../core/relogio_e_ids.dart';
+import '../../../../core/resultado.dart';
+import '../../../compendio/domain/entities/artefato.dart';
+import '../../../compendio/domain/entities/habilidade.dart';
+import '../../../compendio/domain/entities/item.dart';
+import '../entities/personagem.dart';
+import '../entities/posses.dart';
+import '../repositories/personagem_repository.dart';
+
+/// Base dos use cases que mudam um personagem: carrega, aplica a regra,
+/// marca `atualizadoEm` e salva. Se a regra recusar, nada é salvo.
+abstract class AlterarPersonagem {
+  final PersonagemRepository repositorio;
+  final Relogio agora;
+
+  const AlterarPersonagem(this.repositorio, this.agora);
+
+  Future<Resultado<Personagem>> alterar(
+    String personagemId,
+    Resultado<Personagem> Function(Personagem p, DateTime agora) regra,
+  ) async {
+    final atual = await repositorio.obter(personagemId);
+    if (atual == null) return const Falha('Personagem não encontrado.');
+    final momento = agora();
+    final resultado = regra(atual, momento).map((p) => p.copyWith(atualizadoEm: momento));
+    if (resultado case Sucesso(:final valor)) {
+      await repositorio.salvar(valor);
+    }
+    return resultado;
+  }
+}
+
+class SofrerDano extends AlterarPersonagem {
+  const SofrerDano(super.repositorio, super.agora);
+
+  /// [dano] já descontada a Armadura.
+  Future<Resultado<Personagem>> call(String personagemId, int dano) =>
+      alterar(personagemId, (p, _) => Sucesso(p.sofrerDano(dano)));
+}
+
+class Curar extends AlterarPersonagem {
+  const Curar(super.repositorio, super.agora);
+
+  Future<Resultado<Personagem>> call(String personagemId, int pontos) =>
+      alterar(personagemId, (p, _) => Sucesso(p.curar(pontos)));
+}
+
+class SofrerCorrupcao extends AlterarPersonagem {
+  const SofrerCorrupcao(super.repositorio, super.agora);
+
+  Future<Resultado<Personagem>> call(String personagemId, int pontos,
+          {bool permanente = false}) =>
+      alterar(
+          personagemId,
+          (p, _) => Sucesso(permanente
+              ? p.sofrerCorrupcaoPermanente(pontos)
+              : p.sofrerCorrupcaoTemporaria(pontos)));
+}
+
+class EncerrarCena extends AlterarPersonagem {
+  const EncerrarCena(super.repositorio, super.agora);
+
+  Future<Resultado<Personagem>> call(String personagemId) =>
+      alterar(personagemId, (p, _) => Sucesso(p.encerrarCena()));
+}
+
+class GanharExperiencia extends AlterarPersonagem {
+  const GanharExperiencia(super.repositorio, super.agora);
+
+  Future<Resultado<Personagem>> call(String personagemId, int pontos,
+          {required String motivo}) =>
+      alterar(personagemId,
+          (p, agora) => p.ganharExperiencia(pontos, motivo: motivo, agora: agora));
+}
+
+class AprenderHabilidade extends AlterarPersonagem {
+  const AprenderHabilidade(super.repositorio, super.agora);
+
+  Future<Resultado<Personagem>> call(String personagemId, Habilidade habilidade) =>
+      alterar(personagemId, (p, agora) => p.aprender(habilidade, agora: agora));
+}
+
+class EvoluirHabilidade extends AlterarPersonagem {
+  const EvoluirHabilidade(super.repositorio, super.agora);
+
+  Future<Resultado<Personagem>> call(String personagemId, String habilidadeId) =>
+      alterar(personagemId, (p, agora) => p.evoluir(habilidadeId, agora: agora));
+}
+
+class AdicionarItem extends AlterarPersonagem {
+  final GeradorDeId ids;
+  const AdicionarItem(super.repositorio, super.agora, this.ids);
+
+  /// Adiciona o item; com [pagar], desconta o preço do dinheiro.
+  Future<Resultado<Personagem>> call(String personagemId, Item item,
+          {int quantidade = 1, bool pagar = false}) =>
+      alterar(personagemId, (p, _) {
+        final pago = pagar ? p.gastar(item.preco * quantidade) : Sucesso(p);
+        return pago.map((x) =>
+            x.adicionarItem(item, novoId: ids.novo(), quantidade: quantidade));
+      });
+}
+
+class EquiparItem extends AlterarPersonagem {
+  const EquiparItem(super.repositorio, super.agora);
+
+  Future<Resultado<Personagem>> call(String personagemId, String itemDoInventarioId,
+          {bool equipar = true}) =>
+      alterar(
+          personagemId,
+          (p, _) => equipar
+              ? p.equipar(itemDoInventarioId)
+              : Sucesso(p.desequipar(itemDoInventarioId)));
+}
+
+class AdicionarArtefato extends AlterarPersonagem {
+  final GeradorDeId ids;
+  const AdicionarArtefato(super.repositorio, super.agora, this.ids);
+
+  Future<Resultado<Personagem>> call(String personagemId, Artefato artefato) =>
+      alterar(personagemId,
+          (p, _) => Sucesso(p.adicionarArtefato(artefato, novoId: ids.novo())));
+}
+
+class VincularArtefato extends AlterarPersonagem {
+  const VincularArtefato(super.repositorio, super.agora);
+
+  Future<Resultado<Personagem>> call(String personagemId,
+          String artefatoDoPersonagemId, FormaVinculo forma) =>
+      alterar(
+          personagemId,
+          (p, agora) =>
+              p.vincularArtefato(artefatoDoPersonagemId, forma: forma, agora: agora));
+}
+
+class MovimentarDinheiro extends AlterarPersonagem {
+  const MovimentarDinheiro(super.repositorio, super.agora);
+
+  Future<Resultado<Personagem>> receber(String personagemId, Dinheiro valor) =>
+      alterar(personagemId, (p, _) => Sucesso(p.receber(valor)));
+
+  Future<Resultado<Personagem>> gastar(String personagemId, Dinheiro valor) =>
+      alterar(personagemId, (p, _) => p.gastar(valor));
+}
