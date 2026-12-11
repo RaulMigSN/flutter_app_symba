@@ -10,6 +10,7 @@ import 'package:flutter_app_symba/features/personagem/data/personagem_repository
 import 'package:flutter_app_symba/features/personagem/domain/entities/perfil.dart';
 import 'package:flutter_app_symba/features/personagem/domain/entities/personagem.dart';
 import 'package:flutter_app_symba/features/personagem/domain/entities/posses.dart';
+import 'package:flutter_app_symba/features/personagem/domain/entities/saude_e_anotacoes.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../domain/fixtures.dart';
@@ -64,8 +65,10 @@ void main() {
         .adicionarArtefato(artefatoDoMestre, novoId: 'art1')
         .vincularArtefato('art1', forma: FormaVinculo.corrupcao, agora: agora)
         .valor
-        .sofrerDano(3)
-        .sofrerCorrupcaoTemporaria(2);
+        .sofrerDano(3, motivo: 'Garras do linnorme', agora: agora)
+        .sofrerCorrupcaoTemporaria(2)
+        .salvarAnotacao(Anotacao(id: 'n1', titulo: 'Dívida', texto: 'Devo 3 táleres ao Godrik', atualizadaEm: agora))
+        .valor;
   }
 
   test('salva e lê de volta a ficha inteira', () async {
@@ -93,6 +96,18 @@ void main() {
     // Regras recalculadas a partir do que foi lido:
     expect(lido.defesa, original.defesa);
     expect(lido.defesa, 11 - 1 + 2); // média Flexível; escudo de aço
+    expect(lido.registrosDeVida.single.motivo, 'Garras do linnorme');
+    expect(lido.registrosDeVida.single.variacao, -3);
+    expect(lido.anotacoes.single.texto, 'Devo 3 táleres ao Godrik');
+    expect(lido.estado, EstadoDeSaude.consciente);
+  });
+
+  test('guarda o estado de saúde', () async {
+    final p = (await fichaCompleta()).marcarEstado(EstadoDeSaude.morto, agora: agora);
+    await repo.salvar(p);
+    final lido = (await repo.obter(p.id))!;
+    expect(lido.morto, isTrue);
+    expect(lido.registrosDeVida.last.motivo, 'Morreu');
   });
 
   test('salvar de novo substitui os filhos em vez de duplicar', () async {

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../controllers/ficha_controller.dart';
 import 'armas_armaduras_page.dart';
+import 'anotacoes_page.dart';
 import 'artefatos_page.dart';
 import 'atributos_page.dart';
 import 'habilidades_page.dart';
@@ -30,6 +31,7 @@ class _FichaPageState extends ConsumerState<FichaPage> {
     (Icons.shield_outlined, 'Armas', 'Armas e Armaduras'),
     (Icons.backpack_outlined, 'Itens', 'Equipamentos'),
     (Icons.diamond_outlined, 'Artefatos', 'Artefatos'),
+    (Icons.sticky_note_2_outlined, 'Notas', 'Anotações'),
   ];
 
   @override
@@ -68,6 +70,7 @@ class _FichaPageState extends ConsumerState<FichaPage> {
               ArmasArmadurasPage(personagem: p),
               ItensPage(personagem: p),
               ArtefatosPage(personagem: p),
+              AnotacoesPage(personagem: p),
             ],
           ),
           bottomNavigationBar: NavigationBar(

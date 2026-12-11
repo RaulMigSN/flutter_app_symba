@@ -7,6 +7,7 @@ import '../controllers/ficha_controller.dart';
 import '../widgets/componentes.dart';
 import '../widgets/dialogos.dart';
 import '../widgets/ficha_visual.dart';
+import '../widgets/secao_de_vida.dart';
 
 /// Vitalidade, Corrupção, Defesa e os oito atributos.
 class AtributosPage extends ConsumerWidget {
@@ -60,68 +61,45 @@ class AtributosPage extends ConsumerWidget {
                   destaque: p.morrendo
                       ? cores.error
                       : p.vitalidadeAtual < p.vitalidadeMaxima
-                          ? Colors.orange
-                          : null,
+                      ? Colors.orange
+                      : null,
                 ),
                 const SizedBox(width: 12),
                 MinorAttributeField(label: 'Corrupção temporária', value: '${p.corrupcao.temporaria}'),
               ],
             ),
-            if (p.morrendo)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text('Morrendo: faça um Teste de Morte por turno.',
-                    style: TextStyle(color: cores.error, fontWeight: FontWeight.bold)),
-              ),
             const SizedBox(height: 8),
-            Row(
+            SecaoDeVida(personagem: p),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Expanded(
-                  child: Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      OutlinedButton(
-                        onPressed: () =>
-                            numero('Dano sofrido', acoes.sofrerDano, ajuda: 'Já descontada a Armadura'),
-                        child: const Text('Dano'),
-                      ),
-                      OutlinedButton(
-                        onPressed: () => numero('Vitalidade curada', acoes.curar),
-                        child: const Text('Curar'),
-                      ),
-                    ],
-                  ),
+                Text('Corrupção', style: Theme.of(context).textTheme.titleSmall),
+                OutlinedButton(
+                  child: const Text('+ Temp.'),
+                  onPressed: () => numero('Corrupção temporária', (n) => acoes.sofrerCorrupcao(n)),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      OutlinedButton(
-                        child: const Text('+ Temp.'),
-                        onPressed: () => numero('Corrupção temporária', (n) => acoes.sofrerCorrupcao(n)),
-                      ),
-                      OutlinedButton(
-                        child: const Text('+ Perm.'),
-                        onPressed: () =>
-                            numero('Corrupção permanente', (n) => acoes.sofrerCorrupcao(n, permanente: true)),
-                      ),
-                    ],
-                  ),
+                OutlinedButton(
+                  child: const Text('+ Perm.'),
+                  onPressed: () =>
+                      numero('Corrupção permanente', (n) => acoes.sofrerCorrupcao(n, permanente: true)),
                 ),
               ],
             ),
             const SizedBox(height: 8),
-            Text('Total ${p.corrupcao.total} de ${a.resoluto} (Resoluto)',
-                style: Theme.of(context).textTheme.bodySmall),
+            Text(
+              'Total ${p.corrupcao.total} de ${a.resoluto} (Resoluto)',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
             if (p.abominacao)
-              Text('A corrupção total passou do Resoluto: o personagem virou uma abominação.',
-                  style: TextStyle(color: cores.error, fontWeight: FontWeight.bold))
+              Text(
+                'A corrupção total passou do Resoluto: o personagem virou uma abominação.',
+                style: TextStyle(color: cores.error, fontWeight: FontWeight.bold),
+              )
             else if (p.marcado)
-              Text('Marcado pela mácula: o personagem tem um Estigma.',
-                  style: TextStyle(color: cores.error)),
+              Text('Marcado pela mácula: o personagem tem um Estigma.', style: TextStyle(color: cores.error)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -130,25 +108,33 @@ class AtributosPage extends ConsumerWidget {
                 TextButton(
                   onPressed: p.corrupcao.temporaria == 0
                       ? null
-                      : () => mostrarResultado(context, acoes.encerrarCena(),
-                          sucesso: 'Fim de cena: corrupção temporária zerada.'),
+                      : () => mostrarResultado(
+                          context,
+                          acoes.encerrarCena(),
+                          sucesso: 'Fim de cena: corrupção temporária zerada.',
+                        ),
                   child: const Text('Encerrar cena'),
                 ),
               ],
             ),
             const TituloSecao('Atributos'),
-            LayoutBuilder(builder: (context, c) {
-              const colunas = 4, espaco = 8.0;
-              final largura = (c.maxWidth - espaco * (colunas - 1)) / colunas;
-              return Wrap(
-                spacing: espaco,
-                runSpacing: espaco,
-                children: [
-                  for (final e in atributos.entries)
-                    SizedBox(width: largura, child: CaixaDeAtributo(nome: e.key, valor: e.value)),
-                ],
-              );
-            }),
+            LayoutBuilder(
+              builder: (context, c) {
+                const colunas = 4, espaco = 8.0;
+                final largura = (c.maxWidth - espaco * (colunas - 1)) / colunas;
+                return Wrap(
+                  spacing: espaco,
+                  runSpacing: espaco,
+                  children: [
+                    for (final e in atributos.entries)
+                      SizedBox(
+                        width: largura,
+                        child: CaixaDeAtributo(nome: e.key, valor: e.value),
+                      ),
+                  ],
+                );
+              },
+            ),
             const TituloSecao('Defesa'),
             Row(
               children: [
@@ -157,7 +143,9 @@ class AtributosPage extends ConsumerWidget {
                 MinorAttributeField(label: 'Proteção', value: armadura?.protecao.toString() ?? '—'),
                 const SizedBox(width: 8),
                 MinorAttributeField(
-                    label: 'Obstrutiva', value: armadura == null ? '0' : '−${armadura.obstrutiva}'),
+                  label: 'Obstrutiva',
+                  value: armadura == null ? '0' : '−${armadura.obstrutiva}',
+                ),
               ],
             ),
             const SizedBox(height: 8),

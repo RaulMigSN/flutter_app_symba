@@ -16,6 +16,7 @@ import '../domain/entities/perfil.dart';
 import '../domain/entities/personagem.dart';
 import '../domain/entities/posses.dart';
 import '../domain/entities/raca_e_arquetipo.dart';
+import '../domain/entities/saude_e_anotacoes.dart';
 
 /// Linhas do banco que compõem um personagem.
 class PersonagemLinhas {
@@ -24,6 +25,8 @@ class PersonagemLinhas {
   final List<ItemDoInventarioRow> itens;
   final List<ArtefatoDoPersonagemRow> artefatos;
   final List<LancamentoXpRow> lancamentos;
+  final List<RegistroDeVidaRow> registrosDeVida;
+  final List<AnotacaoRow> anotacoes;
 
   const PersonagemLinhas({
     required this.personagem,
@@ -31,6 +34,8 @@ class PersonagemLinhas {
     required this.itens,
     required this.artefatos,
     required this.lancamentos,
+    this.registrosDeVida = const [],
+    this.anotacoes = const [],
   });
 }
 
@@ -74,6 +79,7 @@ abstract final class PersonagemMapper {
         imagem: Value(p.perfil.imagem),
         estigmasJson: jsonEncode(p.estigmas),
         regrasJson: jsonEncode(regrasParaJson(p.regras)),
+        estado: Value(enumParaJson(p.estado)),
         atualizadoEm: p.atualizadoEm,
         excluidoEm: const Value(null),
       );
@@ -85,6 +91,7 @@ abstract final class PersonagemMapper {
             habilidadeId: h.habilidadeId,
             nivel: enumParaJson(h.nivel),
             daRaca: Value(h.daRaca),
+            escolha: Value(h.escolha),
           ),
       ];
 
@@ -120,11 +127,35 @@ abstract final class PersonagemMapper {
           ),
       ];
 
+  static List<RegistrosDeVidaCompanion> registrosParaLinhas(Personagem p) => [
+        for (final (i, r) in p.registrosDeVida.indexed)
+          RegistrosDeVidaCompanion.insert(
+            personagemId: p.id,
+            ordem: i,
+            data: r.data,
+            variacao: r.variacao,
+            vitalidade: r.vitalidade,
+            motivo: r.motivo,
+          ),
+      ];
+
+  static List<AnotacoesCompanion> anotacoesParaLinhas(Personagem p) => [
+        for (final a in p.anotacoes)
+          AnotacoesCompanion.insert(
+            id: a.id,
+            personagemId: p.id,
+            titulo: a.titulo,
+            texto: a.texto,
+            atualizadaEm: a.atualizadaEm,
+          ),
+      ];
+
   // ===== Banco → domínio =====
 
   static Personagem paraDominio(PersonagemLinhas l, CatalogoResolvido c) {
     final r = l.personagem;
     final lancamentos = [...l.lancamentos]..sort((a, b) => a.ordem.compareTo(b.ordem));
+    final registros = [...l.registrosDeVida]..sort((a, b) => a.ordem.compareTo(b.ordem));
     return Personagem(
       id: r.id,
       jogadorId: r.jogadorId,
@@ -162,6 +193,7 @@ abstract final class PersonagemMapper {
                     tipo: TipoHabilidade.habilidade),
             enumDeJson(NivelHabilidade.values, h.nivel),
             daRaca: h.daRaca,
+            escolha: h.escolha,
           ),
       ]),
       inventario: List.unmodifiable([
@@ -182,6 +214,15 @@ abstract final class PersonagemMapper {
                 Artefato(id: a.artefatoId, titulo: '${a.artefatoId} (fora do catálogo)', poderes: const []),
             vinculo: enumDeJson(FormaVinculo.values, a.vinculo),
           ),
+      ]),
+      estado: enumDeJson(EstadoDeSaude.values, r.estado),
+      registrosDeVida: List.unmodifiable([
+        for (final x in registros)
+          RegistroDeVida(data: x.data, variacao: x.variacao, vitalidade: x.vitalidade, motivo: x.motivo),
+      ]),
+      anotacoes: List.unmodifiable([
+        for (final a in [...l.anotacoes]..sort((a, b) => b.atualizadaEm.compareTo(a.atualizadaEm)))
+          Anotacao(id: a.id, titulo: a.titulo, texto: a.texto, atualizadaEm: a.atualizadaEm),
       ]),
       atualizadoEm: r.atualizadoEm,
     );

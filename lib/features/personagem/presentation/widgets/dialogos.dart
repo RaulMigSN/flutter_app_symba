@@ -120,3 +120,56 @@ Future<bool> confirmar(
   );
   return r ?? false;
 }
+
+/// Pede um valor de Vitalidade e o motivo (ex.: "Machado do troll").
+Future<(int, String)?> pedirMudancaDeVida(
+  BuildContext context,
+  String titulo, {
+  String? ajuda,
+  int inicial = 1,
+  bool aceitaZero = false,
+}) {
+  final valor = TextEditingController(text: '$inicial');
+  final motivo = TextEditingController();
+  return showDialog<(int, String)>(
+    context: context,
+    builder: (context) {
+      void confirmar() {
+        final n = int.tryParse(valor.text);
+        if (n != null && (n > 0 || (aceitaZero && n == 0))) Navigator.pop(context, (n, motivo.text.trim()));
+      }
+
+      return AlertDialog(
+        title: Text(titulo),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: valor,
+              autofocus: true,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              decoration: InputDecoration(helperText: ajuda, border: const OutlineInputBorder()),
+              onSubmitted: (_) => confirmar(),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: motivo,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(
+                labelText: 'Motivo (opcional)',
+                hintText: 'Ex.: golpe do troll, poção de cura',
+                border: OutlineInputBorder(),
+              ),
+              onSubmitted: (_) => confirmar(),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
+          FilledButton(onPressed: confirmar, child: const Text('OK')),
+        ],
+      );
+    },
+  );
+}

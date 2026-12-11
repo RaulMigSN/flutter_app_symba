@@ -8,6 +8,7 @@ import '../entities/perfil.dart';
 import '../entities/personagem.dart';
 import '../entities/posses.dart';
 import '../entities/raca_e_arquetipo.dart';
+import '../entities/saude_e_anotacoes.dart';
 import '../repositories/personagem_repository.dart';
 
 /// Base dos use cases que mudam um personagem: carrega, aplica a regra,
@@ -37,15 +38,50 @@ class SofrerDano extends AlterarPersonagem {
   const SofrerDano(super.repositorio, super.agora);
 
   /// [dano] já descontada a Armadura.
-  Future<Resultado<Personagem>> call(String personagemId, int dano) =>
-      alterar(personagemId, (p, _) => Sucesso(p.sofrerDano(dano)));
+  Future<Resultado<Personagem>> call(String personagemId, int dano, {String motivo = 'Dano'}) =>
+      alterar(personagemId, (p, agora) => Sucesso(p.sofrerDano(dano, motivo: motivo, agora: agora)));
 }
 
 class Curar extends AlterarPersonagem {
   const Curar(super.repositorio, super.agora);
 
-  Future<Resultado<Personagem>> call(String personagemId, int pontos) =>
-      alterar(personagemId, (p, _) => Sucesso(p.curar(pontos)));
+  Future<Resultado<Personagem>> call(String personagemId, int pontos, {String motivo = 'Cura'}) =>
+      alterar(personagemId, (p, agora) => Sucesso(p.curar(pontos, motivo: motivo, agora: agora)));
+}
+
+class DefinirVitalidade extends AlterarPersonagem {
+  const DefinirVitalidade(super.repositorio, super.agora);
+
+  Future<Resultado<Personagem>> call(String personagemId, int valor, {String motivo = 'Ajuste'}) =>
+      alterar(personagemId,
+          (p, agora) => Sucesso(p.definirVitalidade(valor, motivo: motivo, agora: agora)));
+}
+
+class MarcarEstado extends AlterarPersonagem {
+  const MarcarEstado(super.repositorio, super.agora);
+
+  Future<Resultado<Personagem>> call(String personagemId, EstadoDeSaude estado) =>
+      alterar(personagemId, (p, agora) => Sucesso(p.marcarEstado(estado, agora: agora)));
+}
+
+class SalvarAnotacao extends AlterarPersonagem {
+  final GeradorDeId novoId;
+  const SalvarAnotacao(super.repositorio, super.agora, this.novoId);
+
+  /// Sem [id], cria uma anotação nova.
+  Future<Resultado<Personagem>> call(String personagemId,
+          {String? id, required String titulo, required String texto}) =>
+      alterar(
+          personagemId,
+          (p, agora) => p.salvarAnotacao(
+              Anotacao(id: id ?? novoId.novo(), titulo: titulo.trim(), texto: texto.trim(), atualizadaEm: agora)));
+}
+
+class RemoverAnotacao extends AlterarPersonagem {
+  const RemoverAnotacao(super.repositorio, super.agora);
+
+  Future<Resultado<Personagem>> call(String personagemId, String id) =>
+      alterar(personagemId, (p, _) => Sucesso(p.removerAnotacao(id)));
 }
 
 class SofrerCorrupcao extends AlterarPersonagem {

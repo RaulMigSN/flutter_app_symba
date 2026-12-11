@@ -11,6 +11,7 @@ import 'experiencia.dart';
 import 'perfil.dart';
 import 'posses.dart';
 import 'raca_e_arquetipo.dart';
+import 'saude_e_anotacoes.dart';
 
 /// O personagem jogador. Imutável: toda operação devolve uma cópia.
 ///
@@ -35,6 +36,9 @@ class Personagem {
   final List<ItemDoInventario> inventario;
   final List<ArtefatoDoPersonagem> artefatos;
   final RegrasDaCampanha regras;
+  final EstadoDeSaude estado;
+  final List<RegistroDeVida> registrosDeVida;
+  final List<Anotacao> anotacoes;
   final DateTime atualizadoEm;
 
   const Personagem({
@@ -56,6 +60,9 @@ class Personagem {
     this.inventario = const [],
     this.artefatos = const [],
     this.regras = const RegrasDaCampanha(),
+    this.estado = EstadoDeSaude.consciente,
+    this.registrosDeVida = const [],
+    this.anotacoes = const [],
   });
 
   /// Cria um personagem novo: valida os atributos de criação, começa com
@@ -152,8 +159,10 @@ class Personagem {
   int get limiarDeDor => RegrasSymbaroum.limiarDeDor(atributos.vigoroso);
   int get limiarDeCorrupcao => RegrasSymbaroum.limiarDeCorrupcao(atributos.resoluto);
 
-  /// Com Vitalidade 0 o personagem está morrendo e faz Testes de Morte.
-  bool get morrendo => vitalidadeAtual == 0;
+  /// Desmaiado com Vitalidade 0: faz Testes de Morte a cada turno (LB).
+  bool get morrendo => estado == EstadoDeSaude.desmaiado && vitalidadeAtual == 0;
+
+  bool get morto => estado == EstadoDeSaude.morto;
 
   bool get marcado => RegrasSymbaroum.marcado(
       corrupcaoPermanente: corrupcao.permanente, resoluto: atributos.resoluto);
@@ -197,16 +206,82 @@ class Personagem {
 
   // ===== Vitalidade =====
 
-  /// Dano já descontada a Armadura.
-  Personagem sofrerDano(int dano) {
-    if (dano <= 0) return this;
-    return copyWith(vitalidadeAtual: (vitalidadeAtual - dano).clamp(0, vitalidadeMaxima));
+  /// Dano já descontada a Armadura. Chegar a 0 faz o personagem desmaiar.
+  Personagem sofrerDano(int dano, {String motivo = 'Dano', DateTime? agora}) =>
+      dano <= 0 ? this : _mudarVitalidade(vitalidadeAtual - dano, motivo, agora);
+
+  /// Cura; um personagem desmaiado que recupera Vitalidade acorda.
+  Personagem curar(int pontos, {String motivo = 'Cura', DateTime? agora}) =>
+      pontos <= 0 ? this : _mudarVitalidade(vitalidadeAtual + pontos, motivo, agora);
+
+  /// Ajusta a Vitalidade atual para um valor exato.
+  Personagem definirVitalidade(int valor, {String motivo = 'Ajuste', DateTime? agora}) =>
+      _mudarVitalidade(valor, motivo, agora);
+
+  /// Morto não sofre dano nem cura: é preciso trazê-lo de volta antes.
+  Personagem _mudarVitalidade(int valor, String motivo, DateTime? agora) {
+    if (morto) return this;
+    final nova = valor.clamp(0, vitalidadeMaxima);
+    if (nova == vitalidadeAtual) return this;
+    final novoEstado = nova == 0
+        ? EstadoDeSaude.desmaiado
+        : estado == EstadoDeSaude.desmaiado
+            ? EstadoDeSaude.consciente
+            : estado;
+    return copyWith(
+      vitalidadeAtual: nova,
+      estado: novoEstado,
+      registrosDeVida: _comRegistro(nova - vitalidadeAtual, nova, motivo, agora),
+    );
   }
 
-  Personagem curar(int pontos) {
-    if (pontos <= 0) return this;
-    return copyWith(vitalidadeAtual: (vitalidadeAtual + pontos).clamp(0, vitalidadeMaxima));
+  /// Marca o estado à mão: desmaiou por outro motivo, morreu, acordou
+  /// (com pelo menos 1 de Vitalidade, como quem tira 1 no Teste de Morte)
+  /// ou voltou à vida.
+  Personagem marcarEstado(EstadoDeSaude novo, {String? motivo, DateTime? agora}) {
+    if (novo == estado) return this;
+    final vitalidade = novo == EstadoDeSaude.consciente && vitalidadeAtual == 0 ? 1 : vitalidadeAtual;
+    final texto = motivo ??
+        switch (novo) {
+          EstadoDeSaude.desmaiado => 'Desmaiou',
+          EstadoDeSaude.morto => 'Morreu',
+          EstadoDeSaude.consciente => morto ? 'Voltou à vida' : 'Acordou',
+        };
+    return copyWith(
+      estado: novo,
+      vitalidadeAtual: vitalidade,
+      registrosDeVida: _comRegistro(vitalidade - vitalidadeAtual, vitalidade, texto, agora),
+    );
   }
+
+  List<RegistroDeVida> _comRegistro(int variacao, int vitalidade, String motivo, DateTime? agora) =>
+      List.unmodifiable([
+        ...registrosDeVida,
+        RegistroDeVida(
+          data: agora ?? atualizadoEm,
+          variacao: variacao,
+          vitalidade: vitalidade,
+          motivo: motivo.trim().isEmpty ? (variacao < 0 ? 'Dano' : 'Cura') : motivo.trim(),
+        ),
+      ]);
+
+  // ===== Anotações =====
+
+  /// Cria ou atualiza a anotação com o mesmo id.
+  Resultado<Personagem> salvarAnotacao(Anotacao a) {
+    if (a.titulo.trim().isEmpty && a.texto.trim().isEmpty) {
+      return const Falha('A anotação está vazia.');
+    }
+    final existe = anotacoes.any((x) => x.id == a.id);
+    return Sucesso(copyWith(
+      anotacoes: List.unmodifiable([
+        if (existe) for (final x in anotacoes) x.id == a.id ? a : x else ...[...anotacoes, a],
+      ]),
+    ));
+  }
+
+  Personagem removerAnotacao(String id) =>
+      copyWith(anotacoes: List.unmodifiable(anotacoes.where((a) => a.id != id)));
 
   /// Muda os atributos (evolução, efeitos). A vitalidade atual nunca passa
   /// do novo máximo.
@@ -454,6 +529,9 @@ class Personagem {
       inventario: inventario,
       artefatos: artefatos,
       regras: regras,
+      estado: estado,
+      registrosDeVida: registrosDeVida,
+      anotacoes: anotacoes,
       atualizadoEm: atualizadoEm,
     ));
   }
@@ -479,6 +557,9 @@ class Personagem {
     List<ItemDoInventario>? inventario,
     List<ArtefatoDoPersonagem>? artefatos,
     RegrasDaCampanha? regras,
+    EstadoDeSaude? estado,
+    List<RegistroDeVida>? registrosDeVida,
+    List<Anotacao>? anotacoes,
     DateTime? atualizadoEm,
   }) =>
       Personagem(
@@ -499,6 +580,9 @@ class Personagem {
         inventario: inventario ?? this.inventario,
         artefatos: artefatos ?? this.artefatos,
         regras: regras ?? this.regras,
+        estado: estado ?? this.estado,
+        registrosDeVida: registrosDeVida ?? this.registrosDeVida,
+        anotacoes: anotacoes ?? this.anotacoes,
         atualizadoEm: atualizadoEm ?? this.atualizadoEm,
       );
 }

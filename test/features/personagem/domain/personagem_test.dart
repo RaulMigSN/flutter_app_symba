@@ -5,6 +5,7 @@ import 'package:flutter_app_symba/features/compendio/domain/entities/habilidade.
 import 'package:flutter_app_symba/features/personagem/domain/entities/personagem.dart';
 import 'package:flutter_app_symba/features/personagem/domain/entities/posses.dart';
 import 'package:flutter_app_symba/features/personagem/domain/entities/raca_e_arquetipo.dart';
+import 'package:flutter_app_symba/features/personagem/domain/entities/saude_e_anotacoes.dart';
 import 'package:flutter_app_symba/features/personagem/domain/rules/regras_symbaroum.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -233,6 +234,42 @@ void main() {
       final p = novoPersonagem();
       expect(p.gastar(const Dinheiro.de(taleres: 3)).valor.dinheiro, const Dinheiro.de(taleres: 2));
       expect(erro(p.gastar(const Dinheiro.de(taleres: 6))), contains('insuficiente'));
+    });
+  });
+
+  group('Vida e anotações', () {
+    test('Vitalidade 0 desmaia; cura acorda; tudo fica no histórico', () {
+      var p = novoPersonagem().sofrerDano(20, motivo: 'Queda', agora: agora);
+      expect(p.estado, EstadoDeSaude.desmaiado);
+      expect(p.morrendo, isTrue);
+      p = p.curar(2, agora: agora);
+      expect(p.estado, EstadoDeSaude.consciente);
+      expect(p.registrosDeVida.map((r) => (r.variacao, r.vitalidade, r.motivo)),
+          [(-10, 0, 'Queda'), (2, 2, 'Cura')]);
+    });
+
+    test('morto não sofre dano nem cura até voltar', () {
+      final morto = novoPersonagem().sofrerDano(20).marcarEstado(EstadoDeSaude.morto, agora: agora);
+      expect(morto.curar(5).vitalidadeAtual, 0);
+      final vivo = morto.marcarEstado(EstadoDeSaude.consciente, agora: agora);
+      expect(vivo.vitalidadeAtual, 1);
+      expect(vivo.registrosDeVida.last.motivo, 'Voltou à vida');
+    });
+
+    test('ajuste vai a um valor exato dentro do máximo', () {
+      final p = novoPersonagem().definirVitalidade(4, agora: agora);
+      expect(p.vitalidadeAtual, 4);
+      expect(p.definirVitalidade(99).vitalidadeAtual, p.vitalidadeMaxima);
+    });
+
+    test('anotações: cria, edita, remove; vazia é recusada', () {
+      final a = Anotacao(id: 'n1', titulo: 'Pista', texto: 'A chave está no poço', atualizadaEm: agora);
+      var p = novoPersonagem().salvarAnotacao(a).valor;
+      p = p.salvarAnotacao(Anotacao(id: 'n1', titulo: 'Pista', texto: 'Era no moinho', atualizadaEm: agora)).valor;
+      expect(p.anotacoes.single.texto, 'Era no moinho');
+      expect(p.removerAnotacao('n1').anotacoes, isEmpty);
+      expect(p.salvarAnotacao(Anotacao(id: 'n2', titulo: ' ', texto: '', atualizadaEm: agora)),
+          isA<Falha<Personagem>>());
     });
   });
 

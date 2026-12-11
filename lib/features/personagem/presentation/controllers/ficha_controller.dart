@@ -12,6 +12,7 @@ import '../../domain/entities/perfil.dart';
 import '../../domain/entities/personagem.dart';
 import '../../domain/entities/posses.dart';
 import '../../domain/entities/raca_e_arquetipo.dart';
+import '../../domain/entities/saude_e_anotacoes.dart';
 import '../../domain/repositories/personagem_repository.dart';
 import '../../domain/usecases/alterar_personagem.dart';
 import '../../domain/usecases/criar_personagem.dart';
@@ -67,8 +68,18 @@ class FichaAcoes {
   Relogio get _agora => _ref.read(relogioProvider);
   GeradorDeId get _ids => _ref.read(geradorDeIdProvider);
 
-  Future<Resultado<Personagem>> sofrerDano(int dano) => SofrerDano(_repo, _agora)(id, dano);
-  Future<Resultado<Personagem>> curar(int pontos) => Curar(_repo, _agora)(id, pontos);
+  Future<Resultado<Personagem>> sofrerDano(int dano, {String motivo = 'Dano'}) =>
+      SofrerDano(_repo, _agora)(id, dano, motivo: motivo);
+  Future<Resultado<Personagem>> curar(int pontos, {String motivo = 'Cura'}) =>
+      Curar(_repo, _agora)(id, pontos, motivo: motivo);
+  Future<Resultado<Personagem>> definirVitalidade(int valor, {String motivo = 'Ajuste'}) =>
+      DefinirVitalidade(_repo, _agora)(id, valor, motivo: motivo);
+  Future<Resultado<Personagem>> marcarEstado(EstadoDeSaude estado) => MarcarEstado(_repo, _agora)(id, estado);
+
+  Future<Resultado<Personagem>> salvarAnotacao({String? anotacaoId, required String titulo, required String texto}) =>
+      SalvarAnotacao(_repo, _agora, _ids)(id, id: anotacaoId, titulo: titulo, texto: texto);
+  Future<Resultado<Personagem>> removerAnotacao(String anotacaoId) =>
+      RemoverAnotacao(_repo, _agora)(id, anotacaoId);
 
   Future<Resultado<Personagem>> sofrerCorrupcao(int pontos, {bool permanente = false}) =>
       SofrerCorrupcao(_repo, _agora)(id, pontos, permanente: permanente);

@@ -49,6 +49,9 @@ class Personagens extends Table with Sincronizavel {
   TextColumn get estigmasJson => text()();
   TextColumn get regrasJson => text()();
 
+  /// Consciente, desmaiado ou morto (schema 3).
+  TextColumn get estado => text().withDefault(const Constant('consciente'))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -61,6 +64,10 @@ class HabilidadesAprendidas extends Table {
 
   /// Veio de graça com a raça (schema 2).
   BoolColumn get daRaca => boolean().withDefault(const Constant(false))();
+
+  /// Escolha feita ao aprender, ex.: o atributo do Atributo Excepcional
+  /// (schema 3).
+  TextColumn get escolha => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {personagemId, habilidadeId};
@@ -99,6 +106,31 @@ class LancamentosXp extends Table {
   DateTimeColumn get data => dateTime()();
 }
 
+/// Histórico de Vitalidade e de estado (schema 3).
+@DataClassName('RegistroDeVidaRow')
+class RegistrosDeVida extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get personagemId => text().references(Personagens, #id)();
+  IntColumn get ordem => integer()();
+  DateTimeColumn get data => dateTime()();
+  IntColumn get variacao => integer()();
+  IntColumn get vitalidade => integer()();
+  TextColumn get motivo => text()();
+}
+
+/// Anotações do jogador (schema 3).
+@DataClassName('AnotacaoRow')
+class Anotacoes extends Table {
+  TextColumn get id => text()();
+  TextColumn get personagemId => text().references(Personagens, #id)();
+  TextColumn get titulo => text()();
+  TextColumn get texto => text()();
+  DateTimeColumn get atualizadaEm => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 /// Itens criados pelo jogador, guardados no mesmo JSON do catálogo.
 @DataClassName('ItemPersonalizadoRow')
 class ItensPersonalizados extends Table with Sincronizavel {
@@ -125,6 +157,8 @@ class ArtefatosPersonalizados extends Table with Sincronizavel {
   ItensDoInventario,
   ArtefatosDoPersonagem,
   LancamentosXp,
+  RegistrosDeVida,
+  Anotacoes,
   ItensPersonalizados,
   ArtefatosPersonalizados,
 ])
@@ -135,13 +169,20 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.local() => AppDatabase(driftDatabase(name: 'symba'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onUpgrade: (m, de, para) async {
           // 1 → 2: dádivas e fardos dados pela raça.
           if (de < 2) await m.addColumn(habilidadesAprendidas, habilidadesAprendidas.daRaca);
+          // 2 → 3: estado de saúde, histórico de vida, anotações e escolhas.
+          if (de < 3) {
+            await m.addColumn(personagens, personagens.estado);
+            await m.addColumn(habilidadesAprendidas, habilidadesAprendidas.escolha);
+            await m.createTable(registrosDeVida);
+            await m.createTable(anotacoes);
+          }
         },
         beforeOpen: (_) async {
           await customStatement('PRAGMA foreign_keys = ON');

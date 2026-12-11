@@ -16,7 +16,11 @@ class HabilidadeAprendida {
   /// Veio de graça com a raça (ex.: um fardo da raça).
   final bool daRaca;
 
-  const HabilidadeAprendida(this.habilidade, this.nivel, {this.daRaca = false});
+  /// Escolha feita ao aprender, quando a habilidade pede uma (ex.: qual
+  /// atributo o Atributo Excepcional aumenta).
+  final String? escolha;
+
+  const HabilidadeAprendida(this.habilidade, this.nivel, {this.daRaca = false, this.escolha});
 
   String get habilidadeId => habilidade.id;
 
@@ -24,7 +28,7 @@ class HabilidadeAprendida {
   int get bonus => nivel.index + 1;
 
   HabilidadeAprendida comNivel(NivelHabilidade nivel) =>
-      HabilidadeAprendida(habilidade, nivel, daRaca: daRaca);
+      HabilidadeAprendida(habilidade, nivel, daRaca: daRaca, escolha: escolha);
 }
 
 /// Um item que o personagem carrega.

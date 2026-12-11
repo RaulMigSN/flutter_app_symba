@@ -26,12 +26,16 @@ class PersonagemRepositoryDrift implements PersonagemRepository {
         await (db.delete(db.itensDoInventario)..where((t) => t.personagemId.equals(p.id))).go();
         await (db.delete(db.artefatosDoPersonagem)..where((t) => t.personagemId.equals(p.id))).go();
         await (db.delete(db.lancamentosXp)..where((t) => t.personagemId.equals(p.id))).go();
+        await (db.delete(db.registrosDeVida)..where((t) => t.personagemId.equals(p.id))).go();
+        await (db.delete(db.anotacoes)..where((t) => t.personagemId.equals(p.id))).go();
 
         await db.batch((b) {
           b.insertAll(db.habilidadesAprendidas, PersonagemMapper.habilidadesParaLinhas(p));
           b.insertAll(db.itensDoInventario, PersonagemMapper.itensParaLinhas(p));
           b.insertAll(db.artefatosDoPersonagem, PersonagemMapper.artefatosParaLinhas(p));
           b.insertAll(db.lancamentosXp, PersonagemMapper.lancamentosParaLinhas(p));
+          b.insertAll(db.registrosDeVida, PersonagemMapper.registrosParaLinhas(p));
+          b.insertAll(db.anotacoes, PersonagemMapper.anotacoesParaLinhas(p));
         });
       });
 
@@ -85,6 +89,9 @@ class PersonagemRepositoryDrift implements PersonagemRepository {
       artefatos:
           await (db.select(db.artefatosDoPersonagem)..where((t) => t.personagemId.equals(id))).get(),
       lancamentos: await (db.select(db.lancamentosXp)..where((t) => t.personagemId.equals(id))).get(),
+      registrosDeVida:
+          await (db.select(db.registrosDeVida)..where((t) => t.personagemId.equals(id))).get(),
+      anotacoes: await (db.select(db.anotacoes)..where((t) => t.personagemId.equals(id))).get(),
     );
     final catalogo = CatalogoResolvido(
       habilidades: {for (final h in await compendio.habilidades()) h.id: h},
