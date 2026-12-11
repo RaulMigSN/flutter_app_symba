@@ -124,7 +124,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 <section class="band" id="diagrama"><div class="in">
 <h2>Diagrama revisado: catálogo de um lado, o que é do personagem do outro</h2>
 <p>A ideia certa do diagrama antigo (<code>Habilidade</code> como catálogo e <code>Aprende</code> como o que o personagem possui) passa a valer para tudo: habilidades, itens e artefatos. O personagem guarda só referências, nível, quantidade e estado.</p>
-<div class="wide"><svg id="uml" role="img" aria-label="Diagrama de classes do domínio: Personagem compõe Atributos, Corrupção, Experiência, Perfil e Dinheiro, e possui habilidades aprendidas (inclusive benefícios e fardos, alguns dados pela raça através de ConcessaoRacial), itens de inventário e artefatos que referenciam o catálogo de habilidades, itens e artefatos."></svg></div>
+<div class="wide"><svg id="uml" role="img" aria-label="Diagrama de classes do domínio: Personagem compõe Atributos, Corrupção, Experiência, Perfil e Dinheiro, e possui habilidades aprendidas (inclusive dádivas e fardos, alguns dados pela raça através de ConcessaoRacial), itens de inventário e artefatos que referenciam o catálogo de habilidades, itens e artefatos."></svg></div>
 <figcaption>Caixas douradas são catálogo (dados de referência, que mais tarde podem vir do servidor). Caixas tracejadas são value objects sem identidade própria. Losango: composição. Triângulo: herança. Campos com <code>/</code> são calculados, nunca salvos. Dinheiro, Perfil e Raça aparecem como tipos dos campos de Personagem.</figcaption>
 <h3>O que mudou em relação ao diagrama antigo</h3>
 <div class="scroll"><table class="stack">
@@ -139,7 +139,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 <thead><tr><th>Conceito</th><th>Fonte</th><th>Como entra no modelo</th></tr></thead>
 <tbody id="liv"></tbody>
 </table></div>
-<p class="note">LB = Livro Básico; GAJ = Guia Avançado do Jogador. Regras opcionais do GAJ (Benefícios e Fardos, XP livre, Sobrecarga, Talentos) ficam ligadas ou desligadas em <code>RegrasDaCampanha</code>.</p>
+<p class="note">LB = Livro Básico; GAJ = Guia Avançado do Jogador. Regras opcionais do GAJ (Dádivas e Fardos, XP livre, Sobrecarga, Talentos) ficam ligadas ou desligadas em <code>RegrasDaCampanha</code>.</p>
 </div></section>
 
 <section class="band" id="regras"><div class="in">
@@ -224,8 +224,8 @@ rows('liv',[
 ['Arquétipo (Guerreiro, Místico, Ladino, Caçador) e Habilidade Arquetípica','LB + GAJ','Enum Arquetipo; a habilidade exige 3 da lista do arquétipo'],
 ['Profissões','GAJ','Pré-requisito: todas as habilidades listadas, uma em Mestre'],
 ['Traços raciais e traços monstruosos','LB + GAJ','Tipos de habilidade; a raça traz os traços iniciais'],
-['Benefícios e Fardos','GAJ','Tipos beneficio e fardo de Habilidade; benefício custa 5 XP, fardo dá +5 XP; alguns benefícios acumulam até +3'],
-['Benefícios e fardos da raça','GAJ','O que a raça dá de graça, uma escolha entre dádivas e opcionais comprados na criação. Ficam marcados como daRaca'],
+['Dádivas e Fardos','GAJ','Tipos dadiva e fardo de Habilidade; dádiva custa 5 XP, fardo dá +5 XP; algumas dádivas acumulam até +3'],
+['O que a raça dá e o que pode comprar','LB + GAJ','O que a raça dá de graça, uma escolha entre dádivas e opcionais comprados na criação. Ficam marcados como daRaca'],
 ['Tradições místicas','LB + GAJ','Ter a tradição evita a corrupção permanente ao aprender poderes dela'],
 ['Rituais','LB + GAJ','Tipo de habilidade; mesma regra de corrupção dos poderes'],
 ['Vínculo com artefato e Artefatos Menores','LB + GAJ','ArtefatoDoPersonagem.vinculo'],
@@ -241,7 +241,7 @@ rows('reg',[
 ['Defesa','Rápido − Obstrutiva da armadura + bônus de escudo (+ Sobrecarga, se ligada)','LB + GAJ'],
 ['Marcado (Estigma)','Corrupção permanente ≥ Limiar de Corrupção','LB'],
 ['Abominação','Corrupção total &gt; Resoluto','LB'],
-['Custos de XP','Novato 10 · Adepto +20 · Mestre +30 · Benefício 5 · Fardo +5','LB + GAJ'],
+['Custos de XP','Novato 10 · Adepto +20 · Mestre +30 · Dádiva 5 · Fardo +5','LB + GAJ'],
 ['Aprender poder místico ou ritual','+1 corrupção permanente, a menos que pertença a uma tradição do personagem','LB'],
 ['Vincular artefato','1 XP ou 1 de corrupção permanente','LB'],
 ['Atributos na criação','Entre 5 e 15, só um 15, soma 80','LB'],
@@ -282,7 +282,7 @@ document.getElementById('cp').addEventListener('click',async e=>{try{await navig
 /* Diagrama de classes */
 const B=[
 {id:'jog',x:316,y:20,w:250,s:'entidade',t:'Jogador',a:['id: String (UUID)','nome: String','atualizadoEm: DateTime']},
-{id:'per',x:316,y:140,w:250,s:'entidade',t:'Personagem',a:['id: String (UUID)','jogadorId: String','nome, ocupacao: String','raca: Raca · arquetipo: Arquetipo?','perfil: Perfil','atributos: Atributos','vitalidadeAtual: int','corrupcao: Corrupcao','experiencia: Experiencia','dinheiro: Dinheiro','estigmas: List<String>','regras: RegrasDaCampanha','atualizadoEm: DateTime','/vitalidadeMaxima · /limiarDeDor','/limiarCorrupcao · /defesa','/marcado · /abominacao','/beneficios · /fardos (GAJ)','aprender() · sofrerDano() · curar()','equipar() · vincularArtefato()']},
+{id:'per',x:316,y:140,w:250,s:'entidade',t:'Personagem',a:['id: String (UUID)','jogadorId: String','nome, ocupacao: String','raca: Raca · arquetipo: Arquetipo?','perfil: Perfil','atributos: Atributos','vitalidadeAtual: int','corrupcao: Corrupcao','experiencia: Experiencia','dinheiro: Dinheiro','estigmas: List<String>','regras: RegrasDaCampanha','atualizadoEm: DateTime','/vitalidadeMaxima · /limiarDeDor','/limiarCorrupcao · /defesa','/marcado · /abominacao','/dadivas · /fardos (GAJ)','aprender() · sofrerDano() · curar()','equipar() · vincularArtefato()']},
 {id:'perf',x:316,y:520,w:250,s:'value object',t:'Perfil',vo:1,a:['idade: int · altura, peso: double','aparencia, historico: String','sombra, citacao: String','objetivoPessoal: String','amigosECompanheiros: String','imagem: bytes?']},
 {id:'din',x:316,y:690,w:250,s:'value object',t:'Dinheiro',vo:1,a:['ortegas: int','/taleres · /xelins','somar() · gastar() · formatar()']},
 {id:'raca',x:316,y:800,w:250,s:'enum',t:'Raca',vo:1,a:['raças jogáveis','concessoesDaRaca() → ConcessaoRacial']},
@@ -290,8 +290,8 @@ const B=[
 {id:'cor',x:16,y:250,w:250,s:'value object',t:'Corrupcao',vo:1,a:['permanente, temporaria: int','/total: int','limparTemporaria()']},
 {id:'exp',x:16,y:360,w:250,s:'value object',t:'Experiencia',vo:1,a:['lancamentos: List<LancamentoXp>','/totalGanho: int','/disponivel: int']},
 {id:'lxp',x:16,y:490,w:250,s:'value object',t:'LancamentoXp',vo:1,a:['descricao: String','valor: int (+ ganho, − gasto)','data: DateTime']},
-{id:'reg',x:16,y:620,w:250,s:'value object',t:'RegrasDaCampanha',vo:1,a:['beneficiosEFardos: bool','xpLivreInicial: bool','sobrecarga: bool','talentos: bool']},
-{id:'hap',x:616,y:140,w:230,s:'entidade',t:'HabilidadeAprendida',a:['habilidade: Habilidade (salva o id)','nivel: NivelHabilidade','daRaca: bool (dada pela raça)','/bonus: int (benefício +1 a +3)']},
+{id:'reg',x:16,y:620,w:250,s:'value object',t:'RegrasDaCampanha',vo:1,a:['dadivasEFardos: bool','xpLivreInicial: bool','sobrecarga: bool','talentos: bool']},
+{id:'hap',x:616,y:140,w:230,s:'entidade',t:'HabilidadeAprendida',a:['habilidade: Habilidade (salva o id)','nivel: NivelHabilidade','daRaca: bool (dada pela raça)','/bonus: int (dádiva +1 a +3)']},
 {id:'inv',x:616,y:300,w:230,s:'entidade',t:'ItemDoInventario',a:['id: String (UUID)','item: Item (salva o id)','quantidade: int','equipado: bool']},
 {id:'art',x:616,y:640,w:230,s:'entidade',t:'ArtefatoDoPersonagem',a:['id: String (UUID)','artefato: Artefato (salva o id)','vinculo: FormaVinculo']},
 {id:'hab',x:896,y:140,w:210,s:'catálogo',t:'Habilidade',c:1,a:['id, nome: String','tipo: TipoHabilidade','tradicao: Tradicao?','descricoes: List','acumulavel: bool (até +3)']},
@@ -303,8 +303,8 @@ const B=[
 {id:'elix',x:1076,y:470,w:115,s:'catálogo',t:'Elixir',c:1,a:['efeito']},
 {id:'com',x:1201,y:470,w:115,s:'catálogo',t:'ItemComum',c:1,a:['descricao']},
 {id:'artf',x:896,y:640,w:210,s:'catálogo',t:'Artefato',c:1,a:['id, titulo: String','descricao: String','poderes: List']},
-{id:'conc',x:616,y:800,w:230,s:'value object',t:'ConcessaoRacial',vo:1,a:['fixas: List<id de Habilidade>','escolhaEntre: List<id de Habilidade>']},
-{id:'tipo',x:896,y:800,w:420,s:'enum',t:'TipoHabilidade',vo:1,a:['habilidade, poderMistico, ritual, arquetipica, traco, tracoMonstruoso','beneficio: custa 5 XP (GAJ)','fardo: dá +5 XP (GAJ)']},
+{id:'conc',x:616,y:800,w:230,s:'value object',t:'ConcessaoRacial',vo:1,a:['fixas: List<id> (de graça)','escolhaEntre: List<id> (escolhe uma)','opcionais: List<id> (10 XP na criação)']},
+{id:'tipo',x:896,y:800,w:420,s:'enum',t:'TipoHabilidade',vo:1,a:['habilidade, poderMistico, ritual, arquetipica, traco, tracoMonstruoso','dadiva: custa 5 XP (GAJ)','fardo: dá +5 XP (GAJ)']},
 {id:'pod',x:1126,y:640,w:190,s:'catálogo',t:'PoderDeArtefato',c:1,a:['nome, requisito: String','acao: TipoAcao','corrupcao: Dado']}
 ];
 const E=[

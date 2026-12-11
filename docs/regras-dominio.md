@@ -3,6 +3,19 @@
 Fontes: **LB** = Livro Básico; **GAJ** = Guia Avançado do Jogador.
 Números de página são do PDF quando marcados "PDF".
 
+Os nomes seguem a tradução final do GAJ, que chama a regra opcional de
+**Dádivas e Fardos**. Uma versão anterior da tradução usava "Benefícios" e outros
+nomes para cinco entradas. Só os nomes mudaram; as regras são as mesmas:
+
+| Versão anterior | Versão final |
+|---|---|
+| Benefício | Dádiva |
+| Denunciante | Fofoqueiro |
+| Explorador | Desbravador |
+| Profeta | Áugure |
+| Verdenato | Dedo Verde |
+| Maníaco (fardo) | Sanguinário (fardo) |
+
 O domínio fica em `lib/features/personagem/domain` e `lib/features/compendio/domain`.
 Ele não depende de Flutter nem do banco. As fórmulas estão em
 `RegrasSymbaroum` (`domain/rules/regras_symbaroum.dart`) e as ações em
@@ -24,6 +37,7 @@ Ele não depende de Flutter nem do banco. As fórmulas estão em
 | Dinheiro inicial | 5 táleres (500 ortegas). | LB |
 | Raça e arquétipo | Enum `Raca` (10 raças do LB e do GAJ) e `Arquetipo` opcional. | LB, GAJ |
 | O que a raça dá de graça | O que a raça concede sem custo, mais uma dádiva à escolha quando houver. Fardo da raça dá +5 XP. | LB, GAJ |
+| O que a raça deixa comprar | Opcionais da raça, comprados na criação por 10 XP cada, o custo de uma habilidade. | LB, GAJ |
 
 ### Valores calculados (nunca salvos)
 
@@ -47,11 +61,11 @@ Ele não depende de Flutter nem do banco. As fórmulas estão em
 | Aprender habilidade, poder, ritual ou traço | 10 XP (Novato) | LB |
 | Evoluir | Adepto +20, Mestre +30 (acumulado: 10, 30, 60) | LB |
 | Sem XP suficiente | A ação falha e nada muda. | LB |
-| Benefício | 5 XP | GAJ p. 50 |
-| Benefício acumulável (marcado com * no livro) | Cada compra extra custa 5 XP, até +3 | GAJ p. 50–55 |
+| Dádiva | 5 XP | GAJ p. 50 |
+| Dádiva acumulável (marcada com * no livro) | Cada compra extra custa 5 XP, até +3 | GAJ p. 50–55 |
 | Fardo | Dá +5 XP | GAJ p. 56 |
-| Limite recomendado | Aviso (não bloqueia) acima de 3 benefícios ou 2 fardos | GAJ p. 50 |
-| Benefícios e Fardos desligados | Se a campanha desliga a regra opcional, não é possível adquiri-los. | GAJ |
+| Limite recomendado | Aviso (não bloqueia) acima de 3 dádivas ou 2 fardos | GAJ p. 50 |
+| Dádivas e Fardos desligados | Se a campanha desliga a regra opcional, não é possível adquiri-los. | GAJ |
 
 ### Corrupção
 
@@ -90,13 +104,13 @@ Ele não depende de Flutter nem do banco. As fórmulas estão em
 
 O catálogo está em `assets/compendio/*.json` e é carregado no banco local.
 
-- **Habilidades:** 84 entradas no total.
-  - 14 habilidades, 5 traços, 3 poderes místicos e 1 ritual.
-  - Os 44 benefícios e os 17 fardos do GAJ.
+- **Habilidades:** 93 entradas no total.
+  - 14 habilidades, 7 traços, 6 traços monstruosos, 4 poderes místicos e 1 ritual.
+  - As 44 dádivas e os 17 fardos do GAJ.
 - **Itens:** 43 itens e 10 qualidades.
   - 25 armas, 11 armaduras, 4 elixires e 3 itens comuns.
 
-Benefícios e fardos trazem só nome, tipo e referência de página. O texto completo é do livro.
+Dádivas e fardos trazem só nome, tipo e referência de página. O texto completo é do livro.
 
 ---
 
@@ -115,7 +129,7 @@ Hoje uma habilidade aprendida não altera nenhuma fórmula. Os livros pedem:
 | Homem-de-Armas | Melhora a armadura vestida (proteção e obstrução) conforme o nível. | LB |
 | Combatente de Escudo | Aumenta o bônus do escudo. | LB |
 | Acrobacias, Inabalável e similares | Efeitos situacionais: só texto, sem cálculo. | LB |
-| Benefícios acumuláveis com bônus numérico (ex.: Durável) | Somar o +N ao valor correspondente. | GAJ p. 52–55 |
+| Dádivas acumuláveis | Somar o +N ao teste correspondente (ex.: Apostador +2 em Astuto ao apostar). | GAJ p. 52–55 |
 | Fardos com efeito numérico | Aplicar a penalidade descrita. | GAJ p. 56–58 |
 
 **Sugestão de modelo:** um campo `efeitos` na `Habilidade` do catálogo, com alvo, valor por nível e condição. `Personagem` somaria esses efeitos nas fórmulas. Assim o Django pode validar com a mesma tabela.
@@ -146,9 +160,8 @@ Hoje uma habilidade aprendida não altera nenhuma fórmula. Os livros pedem:
 | Habilidades arquetípicas | Exigem três habilidades da lista do arquétipo antes de aprender. | GAJ |
 | Profissões | Exigem todas as habilidades listadas, uma delas em Mestre. | GAJ |
 | Reputação | Valor que cresce com feitos e modifica Discreto e Persuasivo em testes sociais. | LB (PDF p. 107), GAJ |
-| Novas raças do GAJ | Os traços iniciais delas ainda não estão no catálogo. | GAJ cap. 1 |
-| Benefícios com pré-requisito | Alguns benefícios do GAJ são restritos a certas raças ou origens. O app ainda não verifica isso. | GAJ p. 52–55 |
-| Combinações incompatíveis | Benefícios e fardos que o livro proíbe juntos. | GAJ p. 56–58 |
+| Dádivas com pré-requisito | Algumas dádivas do GAJ são restritas a certas raças ou origens. O app ainda não verifica isso. | GAJ p. 52–55 |
+| Combinações incompatíveis | Dádivas e fardos que o livro proíbe juntos. | GAJ p. 56–58 |
 
 ### 2.5 Combate (se o app for usado durante o jogo)
 
