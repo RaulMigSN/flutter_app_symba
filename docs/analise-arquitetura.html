@@ -272,8 +272,8 @@ document.getElementById('steps').innerHTML=[
 ['','Domínio e regras com testes','Entidades, value objects, regras e use cases em Dart puro, em lib/core e lib/features.','feito'],
 ['','Catálogo em JSON','Conjunto inicial em assets/compendio: armas e armaduras das Tabelas 9 e 10 do Livro Básico, qualidades e ~30 habilidades com textos resumidos.','feito'],
 ['','Banco local com Drift','Isar removido. Tabelas com atualizadoEm e excluidoEm, mappers e repositórios testados com SQLite em memória (49 testes).','feito'],
-['now','Telas ligadas a controllers','Trocar o personagem de exemplo pelo repositório; regras saem dos widgets. A ficha antiga estoura o layout em celular.','próximo'],
-['','API Django e sincronização','RemoteDataSource com DRF, autenticação e sincronização por atualizadoEm.']
+['','Telas ligadas ao domínio','Riverpod liga as telas aos casos de uso. Lista e criação de personagem, ficha em seis páginas, itens e artefatos personalizados. lib/models e lib/screens removidos; 50 testes, incluindo um de widget em tela de celular.','feito'],
+['now','API Django e sincronização','RemoteDataSource com DRF, autenticação e sincronização por atualizadoEm.','próximo']
 ].map(([c,t,d,tag])=>'<li class="'+c+'"><div><b>'+t+(tag?'<span class="tag">'+tag+'</span>':'')+'</b>'+d+'</div></li>').join('');
 
 document.getElementById('cp').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(document.getElementById('tree').textContent);e.target.textContent='Copiado'}catch{e.target.textContent='Selecione e copie'}});
