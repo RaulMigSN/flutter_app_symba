@@ -1,0 +1,113 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../../../core/dinheiro.dart';
+
+/// Pede um número inteiro positivo.
+Future<int?> pedirNumero(BuildContext context, String titulo, {String? ajuda, int inicial = 1}) {
+  final controle = TextEditingController(text: '$inicial');
+  return showDialog<int>(
+    context: context,
+    builder: (context) {
+      void confirmar() {
+        final n = int.tryParse(controle.text);
+        if (n != null && n > 0) Navigator.pop(context, n);
+      }
+
+      return AlertDialog(
+        title: Text(titulo),
+        content: TextField(
+          controller: controle,
+          autofocus: true,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          decoration: InputDecoration(helperText: ajuda, border: const OutlineInputBorder()),
+          onSubmitted: (_) => confirmar(),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
+          FilledButton(onPressed: confirmar, child: const Text('OK')),
+        ],
+      );
+    },
+  );
+}
+
+/// Pede um texto (uma ou várias linhas).
+Future<String?> pedirTexto(BuildContext context, String titulo,
+    {String inicial = '', String? rotulo, int linhas = 1}) {
+  final controle = TextEditingController(text: inicial);
+  return showDialog<String>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(titulo),
+      content: TextField(
+        controller: controle,
+        autofocus: true,
+        minLines: linhas,
+        maxLines: linhas == 1 ? 1 : null,
+        textCapitalization: TextCapitalization.sentences,
+        decoration: InputDecoration(labelText: rotulo, border: const OutlineInputBorder()),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
+        FilledButton(onPressed: () => Navigator.pop(context, controle.text), child: const Text('OK')),
+      ],
+    ),
+  );
+}
+
+/// Pede um valor em táleres, xelins e ortegas.
+Future<Dinheiro?> pedirDinheiro(BuildContext context, String titulo) {
+  final campos = [for (var i = 0; i < 3; i++) TextEditingController()];
+  const rotulos = ['Táleres', 'Xelins', 'Ortegas'];
+  return showDialog<Dinheiro>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(titulo),
+      content: Row(
+        children: [
+          for (var i = 0; i < 3; i++) ...[
+            if (i > 0) const SizedBox(width: 8),
+            Expanded(
+              child: TextField(
+                controller: campos[i],
+                autofocus: i == 0,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: InputDecoration(labelText: rotulos[i], border: const OutlineInputBorder()),
+              ),
+            ),
+          ],
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
+        FilledButton(
+          onPressed: () {
+            int v(int i) => int.tryParse(campos[i].text) ?? 0;
+            final valor = Dinheiro.de(taleres: v(0), xelins: v(1), ortegas: v(2));
+            if (valor.ortegas > 0) Navigator.pop(context, valor);
+          },
+          child: const Text('OK'),
+        ),
+      ],
+    ),
+  );
+}
+
+Future<bool> confirmar(BuildContext context, String titulo, String mensagem,
+    {String acao = 'Confirmar'}) async {
+  final r = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(titulo),
+      content: Text(mensagem),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
+        FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(acao)),
+      ],
+    ),
+  );
+  return r ?? false;
+}

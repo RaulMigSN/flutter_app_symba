@@ -1,40 +1,27 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_app_symba/models/chracter_exemple.dart';
-import 'screens/initial_page.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'features/personagem/presentation/pages/personagens_page.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(const ProviderScope(child: SymbaApp()));
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  // This widget is the root of your application.
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Symbaroum Ficha de Jogador',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: const MyHomePage(),
-    );
-  }
-}
-
-class MyHomePage extends StatelessWidget {
-  const MyHomePage({super.key});
+class SymbaApp extends StatelessWidget {
+  const SymbaApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Ficha Symbaroum',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.green),
-      ),
-      home: InitialPage(character: exampleCharacter),
-    );
-  }
+  Widget build(BuildContext context) => MaterialApp(
+        title: 'Symba',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF3F5A3A)),
+          useMaterial3: true,
+        ),
+        darkTheme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF3F5A3A), brightness: Brightness.dark),
+          useMaterial3: true,
+        ),
+        home: const PersonagensPage(),
+      );
 }
