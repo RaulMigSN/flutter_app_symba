@@ -4,8 +4,10 @@ import '../../../../core/resultado.dart';
 import '../../../compendio/domain/entities/artefato.dart';
 import '../../../compendio/domain/entities/habilidade.dart';
 import '../../../compendio/domain/entities/item.dart';
+import '../entities/perfil.dart';
 import '../entities/personagem.dart';
 import '../entities/posses.dart';
+import '../entities/raca_e_arquetipo.dart';
 import '../repositories/personagem_repository.dart';
 
 /// Base dos use cases que mudam um personagem: carrega, aplica a regra,
@@ -142,4 +144,47 @@ class MovimentarDinheiro extends AlterarPersonagem {
 
   Future<Resultado<Personagem>> gastar(String personagemId, Dinheiro valor) =>
       alterar(personagemId, (p, _) => p.gastar(valor));
+}
+
+class EditarDados extends AlterarPersonagem {
+  const EditarDados(super.repositorio, super.agora);
+
+  Future<Resultado<Personagem>> call(
+    String personagemId, {
+    String? nome,
+    String? ocupacao,
+    Arquetipo? arquetipo,
+    bool removerArquetipo = false,
+    Perfil? perfil,
+  }) =>
+      alterar(
+          personagemId,
+          (p, _) => p.editarDados(
+                nome: nome,
+                ocupacao: ocupacao,
+                arquetipo: arquetipo,
+                removerArquetipo: removerArquetipo,
+                perfil: perfil,
+              ));
+}
+
+class RemoverItem extends AlterarPersonagem {
+  const RemoverItem(super.repositorio, super.agora);
+
+  Future<Resultado<Personagem>> call(String personagemId, String itemDoInventarioId,
+          {int? quantidade}) =>
+      alterar(personagemId,
+          (p, _) => Sucesso(p.removerItem(itemDoInventarioId, quantidade: quantidade)));
+}
+
+class GerenciarEstigmas extends AlterarPersonagem {
+  const GerenciarEstigmas(super.repositorio, super.agora);
+
+  Future<Resultado<Personagem>> adicionar(String personagemId, String estigma) =>
+      estigma.trim().isEmpty
+          ? Future.value(const Falha('Descreva o estigma.'))
+          : alterar(personagemId, (p, _) => Sucesso(p.adicionarEstigma(estigma.trim())));
+
+  Future<Resultado<Personagem>> remover(String personagemId, String estigma) =>
+      alterar(personagemId, (p, _) => Sucesso(p.removerEstigma(estigma)));
 }

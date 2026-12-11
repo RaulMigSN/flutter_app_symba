@@ -368,6 +368,45 @@ class Personagem {
     return Sucesso(copyWith(dinheiro: dinheiro - valor));
   }
 
+  // ===== Dados descritivos =====
+
+  /// Edita nome, ocupação, arquétipo e perfil. Não mexe em regras.
+  Resultado<Personagem> editarDados({
+    String? nome,
+    String? ocupacao,
+    Arquetipo? arquetipo,
+    bool removerArquetipo = false,
+    Perfil? perfil,
+  }) {
+    if (nome != null && nome.trim().isEmpty) {
+      return const Falha('O personagem precisa de um nome.');
+    }
+    final copia = copyWith(nome: nome?.trim(), ocupacao: ocupacao, perfil: perfil);
+    if (!removerArquetipo) return Sucesso(arquetipo == null ? copia : copia.copyWith(arquetipo: arquetipo));
+    return Sucesso(Personagem(
+      id: id,
+      jogadorId: jogadorId,
+      nome: copia.nome,
+      ocupacao: copia.ocupacao,
+      raca: raca,
+      perfil: copia.perfil,
+      atributos: atributos,
+      vitalidadeAtual: vitalidadeAtual,
+      corrupcao: corrupcao,
+      experiencia: experiencia,
+      dinheiro: dinheiro,
+      estigmas: estigmas,
+      habilidades: habilidades,
+      inventario: inventario,
+      artefatos: artefatos,
+      regras: regras,
+      atualizadoEm: atualizadoEm,
+    ));
+  }
+
+  Personagem removerEstigma(String estigma) =>
+      copyWith(estigmas: List.unmodifiable(estigmas.where((e) => e != estigma)));
+
   // ===== Cópia =====
 
   Personagem copyWith({

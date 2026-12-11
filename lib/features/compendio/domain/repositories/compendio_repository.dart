@@ -8,6 +8,8 @@ abstract interface class CompendioRepository {
   Future<List<Habilidade>> habilidades();
   Future<Habilidade?> habilidade(String id);
 
+  Future<List<Qualidade>> qualidades();
+
   Future<List<Item>> itens();
   Future<Item?> item(String id);
 

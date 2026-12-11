@@ -31,6 +31,9 @@ class RepositorioEmMemoria implements PersonagemRepository {
   @override
   Stream<List<Personagem>> observar({required String jogadorId}) =>
       Stream.fromFuture(listar(jogadorId: jogadorId));
+
+  @override
+  Stream<Personagem?> observarPorId(String id) => Stream.value(dados[id]);
 }
 
 class IdsSequenciais implements GeradorDeId {

@@ -52,6 +52,12 @@ class PersonagemRepositoryDrift implements PersonagemRepository {
       _consultaDoJogador(jogadorId).watch().asyncMap(_montarTodos);
 
   @override
+  Stream<Personagem?> observarPorId(String id) => (db.select(db.personagens)
+        ..where((t) => t.id.equals(id) & t.excluidoEm.isNull()))
+      .watchSingleOrNull()
+      .asyncMap((row) => row == null ? null : _montar(row));
+
+  @override
   Future<void> excluir(String id) async {
     final momento = agora();
     await (db.update(db.personagens)..where((t) => t.id.equals(id))).write(

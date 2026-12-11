@@ -36,6 +36,7 @@ class CompendioRepositoryImpl implements CompendioRepository {
   Future<Habilidade?> habilidade(String id) async =>
       (await habilidades()).where((h) => h.id == id).firstOrNull;
 
+  @override
   Future<List<Qualidade>> qualidades() async =>
       _qualidades ??= CompendioJson.lerQualidades(await lerAsset(caminhoItens));
 

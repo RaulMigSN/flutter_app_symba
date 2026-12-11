@@ -16,4 +16,7 @@ abstract interface class PersonagemRepository {
   Future<void> excluir(String id);
 
   Stream<List<Personagem>> observar({required String jogadorId});
+
+  /// Emite o personagem a cada alteração; `null` se não existir ou for excluído.
+  Stream<Personagem?> observarPorId(String id);
 }
