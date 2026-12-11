@@ -15,6 +15,10 @@ class Qualidade {
   /// (ex.: Equilibrada, +1).
   final int bonusDefesa;
 
+  /// Ids das qualidades que o domínio interpreta (Livro Básico).
+  static const flexivel = 'flexivel';
+  static const desajeitada = 'desajeitada';
+
   const Qualidade({
     required this.id,
     required this.nome,
@@ -54,14 +58,16 @@ sealed class Item {
   /// Bônus na Defesa quando equipado.
   int get bonusDefesa =>
       qualidades.fold(0, (soma, q) => soma + q.bonusDefesa);
+
+  bool temQualidade(String qualidadeId) =>
+      qualidades.any((q) => q.id == qualidadeId);
 }
 
 class Arma extends Item {
   final CategoriaArma categoria;
   final Dado dano;
 
-  /// Substitui o número de mãos da categoria (ex.: broquel, que deixa
-  /// as duas mãos livres).
+  /// Substitui o número de mãos calculado pela categoria.
   final int? maosEspecificas;
 
   const Arma({
@@ -80,7 +86,14 @@ class Arma extends Item {
   bool get equipavel => true;
 
   @override
-  int get maos => maosEspecificas ?? categoria.maos;
+  int get maos {
+    if (maosEspecificas case final m?) return m;
+    // Escudo Flexível (broquel) fica amarrado ao braço e libera as duas mãos.
+    if (categoria == CategoriaArma.escudo && temQualidade(Qualidade.flexivel)) {
+      return 0;
+    }
+    return categoria.maos;
+  }
 
   /// Qualquer escudo dá +1 na Defesa (Livro Básico).
   @override
@@ -92,8 +105,9 @@ class Armadura extends Item {
   final PesoArmadura peso;
   final Dado protecao;
 
-  /// Penalidade em Defesa (e em Discreto e poderes místicos), já
-  /// considerando qualidades como Flexível. Ex.: leve 2, leve Flexível 0.
+  /// Penalidade em Defesa (e em Discreto e poderes místicos). Se não for
+  /// informada, sai do peso e das qualidades: Flexível tira 2 (mínimo 0) e
+  /// Desajeitada soma 1. Ex.: leve 2, leve Flexível 0, leve Desajeitada 3.
   final int obstrutiva;
 
   Armadura({
@@ -107,7 +121,15 @@ class Armadura extends Item {
     super.qualidades,
     super.personalizado,
   })  : protecao = protecao ?? Dado(1, peso.protecaoFaces),
-        obstrutiva = obstrutiva ?? peso.obstrutiva;
+        obstrutiva = obstrutiva ?? _obstrutivaPadrao(peso, qualidades);
+
+  static int _obstrutivaPadrao(PesoArmadura peso, List<Qualidade> qualidades) {
+    bool tem(String id) => qualidades.any((q) => q.id == id);
+    var valor = peso.obstrutiva;
+    if (tem(Qualidade.flexivel)) valor = valor - 2 < 0 ? 0 : valor - 2;
+    if (tem(Qualidade.desajeitada)) valor += 1;
+    return valor;
+  }
 
   @override
   bool get equipavel => true;
