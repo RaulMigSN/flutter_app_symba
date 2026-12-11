@@ -5,6 +5,7 @@ import '../../../compendio/domain/entities/enums.dart';
 import '../../../compendio/domain/entities/habilidade.dart';
 import '../../../compendio/presentation/compendio_providers.dart';
 import '../../../compendio/presentation/escolher_do_catalogo_page.dart';
+import '../../domain/entities/atributos.dart';
 import '../../domain/entities/personagem.dart';
 import '../../domain/entities/posses.dart';
 import '../../domain/rules/regras_symbaroum.dart';
@@ -57,9 +58,23 @@ class HabilidadesPage extends ConsumerWidget {
         ),
       );
       if (escolhida != null && context.mounted) {
+        String? escolha;
+        if (escolhida.id == 'atributo_excepcional') {
+          escolha = await showDialog<String>(
+            context: context,
+            builder: (context) => SimpleDialog(
+              title: const Text('Qual atributo aumenta?'),
+              children: [
+                for (final MapEntry(:key, :value) in Atributos.rotulos.entries)
+                  SimpleDialogOption(onPressed: () => Navigator.pop(context, key), child: Text(value)),
+              ],
+            ),
+          );
+          if (escolha == null || !context.mounted) return;
+        }
         await mostrarResultado(
           context,
-          acoes.aprender(escolhida),
+          acoes.aprender(escolhida, escolha: escolha),
           sucesso: escolhida.tipo == TipoHabilidade.fardo
               ? '${p.nome} recebeu o fardo ${escolhida.nome} (+5 XP).'
               : '${p.nome} aprendeu ${escolhida.nome}.',
@@ -273,6 +288,7 @@ class HabilidadeDetalhesPage extends ConsumerWidget {
                 if (h.tipo.niveis) aprendida.nivel.rotulo,
                 if (acumula) '+${aprendida.bonus}',
                 if (aprendida.daRaca) 'da raça',
+                if (Atributos.rotulos[aprendida.escolha] case final atributo?) atributo,
                 ...h.tradicoes.map((t) => t.rotulo),
               ].join(' · '),
               style: Theme.of(context).textTheme.labelSmall?.copyWith(

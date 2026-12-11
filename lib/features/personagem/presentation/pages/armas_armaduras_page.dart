@@ -25,7 +25,11 @@ class ArmasArmadurasPage extends ConsumerWidget {
 
     Widget linha(ItemDoInventario i) => ListTile(
           title: Text(i.item.nome),
-          subtitle: Text(resumoDoItem(i.item)),
+          subtitle: Text(switch (i.item) {
+            Arma a when p.danoDe(a) != a.dano =>
+              resumoDoItem(a).replaceFirst('Dano ${a.dano}', 'Dano ${p.danoDe(a)} (Combatente de Escudo)'),
+            final item => resumoDoItem(item),
+          }),
           isThreeLine: i.item.qualidades.length > 2,
           trailing: IconButton(
             tooltip: i.equipado ? 'Desequipar' : 'Equipar',

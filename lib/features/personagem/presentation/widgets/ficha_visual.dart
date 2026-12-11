@@ -21,7 +21,8 @@ abstract final class EstiloFicha {
 /// Corrupção embaixo.
 class LosangoVitalidade extends StatelessWidget {
   final int vitalidadeMaxima;
-  final int limiarDeDor;
+  /// Nulo para quem não usa Limiar de Dor (morto-vivo).
+  final int? limiarDeDor;
   final int corrupcaoPermanente;
   final int limiarDeCorrupcao;
   final bool marcado;
@@ -41,8 +42,8 @@ class LosangoVitalidade extends StatelessWidget {
     final rotulo = EstiloFicha.rotulo(context);
     const valor = EstiloFicha.valor;
 
-    Widget quadrante(String r, int v, {Color? cor, bool rotuloEmCima = false}) {
-      final textoValor = Text('$v', style: valor.copyWith(color: cor));
+    Widget quadrante(String r, int? v, {Color? cor, bool rotuloEmCima = false}) {
+      final textoValor = Text(v == null ? '—' : '$v', style: valor.copyWith(color: cor));
       final textoRotulo = Text(r, textAlign: TextAlign.center, style: rotulo);
       return Column(
         mainAxisSize: MainAxisSize.min,
@@ -52,7 +53,7 @@ class LosangoVitalidade extends StatelessWidget {
 
     return Semantics(
       label:
-          'Vitalidade máxima $vitalidadeMaxima, limiar de dor $limiarDeDor, '
+          'Vitalidade máxima $vitalidadeMaxima, limiar de dor ${limiarDeDor ?? 'nenhum'}, '
           'corrupção permanente $corrupcaoPermanente, limiar de corrupção $limiarDeCorrupcao',
       excludeSemantics: true,
       child: AspectRatio(

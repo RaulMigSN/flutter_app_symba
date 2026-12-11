@@ -89,8 +89,8 @@ class FichaAcoes {
   Future<Resultado<Personagem>> ganharExperiencia(int pontos, String motivo) =>
       GanharExperiencia(_repo, _agora)(id, pontos, motivo: motivo);
 
-  Future<Resultado<Personagem>> aprender(Habilidade h) =>
-      AprenderHabilidade(_repo, _agora)(id, h);
+  Future<Resultado<Personagem>> aprender(Habilidade h, {String? escolha}) =>
+      AprenderHabilidade(_repo, _agora)(id, h, escolha: escolha);
 
   Future<Resultado<Personagem>> evoluir(String habilidadeId) =>
       EvoluirHabilidade(_repo, _agora)(id, habilidadeId);

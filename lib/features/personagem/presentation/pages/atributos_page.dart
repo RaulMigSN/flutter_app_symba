@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/resultado.dart';
+import '../../domain/entities/atributos.dart';
 import '../../domain/entities/personagem.dart';
 import '../controllers/ficha_controller.dart';
 import '../widgets/componentes.dart';
@@ -19,7 +20,7 @@ class AtributosPage extends ConsumerWidget {
     final p = personagem;
     final acoes = ref.read(fichaAcoesProvider(p.id));
     final cores = Theme.of(context).colorScheme;
-    final a = p.atributos;
+    final a = p.atributosEfetivos;
     final atributos = {
       'ASTUTO': a.astuto,
       'DISCRETO': a.discreto,
@@ -47,7 +48,7 @@ class AtributosPage extends ConsumerWidget {
             const SizedBox(height: 8),
             LosangoVitalidade(
               vitalidadeMaxima: p.vitalidadeMaxima,
-              limiarDeDor: p.limiarDeDor,
+              limiarDeDor: p.usaLimiarDeDor ? p.limiarDeDor : null,
               corrupcaoPermanente: p.corrupcao.permanente,
               limiarDeCorrupcao: p.limiarDeCorrupcao,
               marcado: p.marcado,
@@ -140,7 +141,7 @@ class AtributosPage extends ConsumerWidget {
               children: [
                 MinorAttributeField(label: 'Defesa', value: '${p.defesa}'),
                 const SizedBox(width: 8),
-                MinorAttributeField(label: 'Proteção', value: armadura?.protecao.toString() ?? '—'),
+                MinorAttributeField(label: 'Proteção', value: '${p.protecao}'),
                 const SizedBox(width: 8),
                 MinorAttributeField(
                   label: 'Obstrutiva',
@@ -150,7 +151,16 @@ class AtributosPage extends ConsumerWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              armadura == null ? 'Sem armadura vestida.' : 'Vestindo ${armadura.nome}.',
+              [
+                'Defesa com ${p.atributoDeDefesa.nome} (${p.atributoDeDefesa.valor})'
+                    '${p.bonusDeDefesaPorHabilidades > 0 ? ', +${p.bonusDeDefesaPorHabilidades} de habilidades' : ''}.',
+                if (p.protecao.fontes.isEmpty) 'Sem armadura vestida.' else 'Proteção: ${p.protecao.fontes.join('; ')}.',
+                if (p.danoExtraDeRobusto case final d?) 'Robusto: +$d de dano em um ataque corpo a corpo por turno.',
+                if (p.atributosEfetivos != p.atributos)
+                  'Atributo Excepcional já somado: '
+                      '${Atributos.rotulos[p.habilidade('atributo_excepcional')!.escolha]} '
+                      '+${p.habilidade('atributo_excepcional')!.bonus}.',
+              ].join('\n'),
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],

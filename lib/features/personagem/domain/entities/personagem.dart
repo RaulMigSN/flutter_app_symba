@@ -1,9 +1,11 @@
+import '../../../../core/dado.dart';
 import '../../../../core/dinheiro.dart';
 import '../../../../core/resultado.dart';
 import '../../../compendio/domain/entities/artefato.dart';
 import '../../../compendio/domain/entities/enums.dart';
 import '../../../compendio/domain/entities/habilidade.dart';
 import '../../../compendio/domain/entities/item.dart';
+import '../rules/efeitos_de_habilidades.dart';
 import '../rules/regras_symbaroum.dart';
 import 'atributos.dart';
 import 'corrupcao.dart';
@@ -155,9 +157,43 @@ class Personagem {
           'O GAJ recomenda no máximo ${RegrasSymbaroum.fardosRecomendados} fardos.',
       ];
 
-  int get vitalidadeMaxima => RegrasSymbaroum.vitalidadeMaxima(atributos.vigoroso);
-  int get limiarDeDor => RegrasSymbaroum.limiarDeDor(atributos.vigoroso);
-  int get limiarDeCorrupcao => RegrasSymbaroum.limiarDeCorrupcao(atributos.resoluto);
+  // ===== Efeitos permanentes das habilidades =====
+
+  NivelHabilidade? nivelDe(String habilidadeId) => habilidade(habilidadeId)?.nivel;
+
+  bool _tem(String id, [NivelHabilidade minimo = NivelHabilidade.novato]) {
+    final n = nivelDe(id);
+    return n != null && n >= minimo;
+  }
+
+  /// Atributos com o bônus do Atributo Excepcional (+1/+2/+3 no escolhido).
+  /// Todos os valores calculados usam estes.
+  Atributos get atributosEfetivos {
+    final ae = habilidade(EfeitosDeHabilidades.atributoExcepcional);
+    final nome = ae?.escolha;
+    if (ae == null || nome == null || !Atributos.nomes.contains(nome)) return atributos;
+    return atributos.somar(nome, ae.bonus);
+  }
+
+  /// Vigoroso (mínimo 10); Façanha de Força conta como [Vigoroso +5].
+  int get vitalidadeMaxima {
+    final vigoroso = atributosEfetivos.vigoroso;
+    final base = RegrasSymbaroum.vitalidadeMaxima(vigoroso);
+    return _tem(EfeitosDeHabilidades.facanhaDeForca) && vigoroso + 5 > base ? vigoroso + 5 : base;
+  }
+
+  /// Morto-vivo não usa Limiar de Dor (dor e choque não afetam o cadáver).
+  bool get usaLimiarDeDor => !_tem(EfeitosDeHabilidades.mortoVivo);
+
+  /// Vigoroso/2; com Herança Natural cai 1 a cada 2 de corrupção permanente.
+  int get limiarDeDor {
+    final base = RegrasSymbaroum.limiarDeDor(atributosEfetivos.vigoroso);
+    if (!_tem(EfeitosDeHabilidades.herancaNatural)) return base;
+    final r = base - corrupcao.permanente ~/ 2;
+    return r < 0 ? 0 : r;
+  }
+
+  int get limiarDeCorrupcao => RegrasSymbaroum.limiarDeCorrupcao(atributosEfetivos.resoluto);
 
   /// Desmaiado com Vitalidade 0: faz Testes de Morte a cada turno (LB).
   bool get morrendo => estado == EstadoDeSaude.desmaiado && vitalidadeAtual == 0;
@@ -165,10 +201,10 @@ class Personagem {
   bool get morto => estado == EstadoDeSaude.morto;
 
   bool get marcado => RegrasSymbaroum.marcado(
-      corrupcaoPermanente: corrupcao.permanente, resoluto: atributos.resoluto);
+      corrupcaoPermanente: corrupcao.permanente, resoluto: atributosEfetivos.resoluto);
 
   bool get abominacao => RegrasSymbaroum.abominacao(
-      corrupcaoTotal: corrupcao.total, resoluto: atributos.resoluto);
+      corrupcaoTotal: corrupcao.total, resoluto: atributosEfetivos.resoluto);
 
   Iterable<ItemDoInventario> get equipados => inventario.where((i) => i.equipado);
 
@@ -181,11 +217,98 @@ class Personagem {
 
   int get maosOcupadas => equipados.fold(0, (s, i) => s + i.item.maos);
 
-  /// Defesa = Rápido − Obstrutiva da armadura + bônus de escudo e qualidades.
+  /// Atributo usado na Defesa: Rápido, ou o maior entre os que as
+  /// habilidades permitem (Sexto Sentido Adepto: Vigilante; Tático Adepto:
+  /// Astuto).
+  ({String nome, int valor}) get atributoDeDefesa {
+    final a = atributosEfetivos;
+    var melhor = (nome: 'Rápido', valor: a.rapido);
+    if (_tem(EfeitosDeHabilidades.sextoSentido, NivelHabilidade.adepto) && a.vigilante > melhor.valor) {
+      melhor = (nome: 'Vigilante', valor: a.vigilante);
+    }
+    if (_tem(EfeitosDeHabilidades.tatico, NivelHabilidade.adepto) && a.astuto > melhor.valor) {
+      melhor = (nome: 'Astuto', valor: a.astuto);
+    }
+    return melhor;
+  }
+
+  /// Defesa = atributo de Defesa − Robusto − Obstrutiva + escudo,
+  /// qualidades e habilidades. Homem-de-Armas Adepto ignora a Obstrutiva.
   int get defesa {
-    final obstrutiva = armaduraEquipada?.obstrutiva ?? 0;
-    final bonus = equipados.fold(0, (s, i) => s + i.item.bonusDefesa);
-    return atributos.rapido - obstrutiva + bonus;
+    final robusto = nivelDe(EfeitosDeHabilidades.robusto);
+    final penalidade = robusto == null ? 0 : EfeitosDeHabilidades.penalidadeRobusto[robusto.index];
+    final obstrutiva = _tem(EfeitosDeHabilidades.homemDeArmas, NivelHabilidade.adepto)
+        ? 0
+        : armaduraEquipada?.obstrutiva ?? 0;
+    final itens = equipados.fold(0, (s, i) => s + i.item.bonusDefesa);
+    return atributoDeDefesa.valor - penalidade - obstrutiva + itens + bonusDeDefesaPorHabilidades;
+  }
+
+  Iterable<Arma> get _armasEquipadas => equipados.map((i) => i.item).whereType<Arma>();
+
+  /// Escudo de verdade (o broquel é leve demais para Combatente de Escudo).
+  bool get _escudoRobusto => _armasEquipadas
+      .any((a) => a.categoria == CategoriaArma.escudo && !a.temQualidade(Qualidade.flexivel));
+
+  /// Combatente de Escudo (+1 a mais com escudo), Dança do Manto (+1 com
+  /// a mão livre) e Luta de Cajado (+1 com arma Longa, +2 com cajado).
+  int get bonusDeDefesaPorHabilidades {
+    var b = 0;
+    if (_tem(EfeitosDeHabilidades.combatenteDeEscudo) && _escudoRobusto) b += 1;
+    if (_tem(EfeitosDeHabilidades.dancaDoManto) && maosOcupadas < RegrasSymbaroum.maosDisponiveis) b += 1;
+    if (_tem(EfeitosDeHabilidades.lutaDeCajado)) {
+      if (_armasEquipadas.any((a) => EfeitosDeHabilidades.cajados.contains(a.id))) {
+        b += 2;
+      } else if (_armasEquipadas.any((a) => a.categoria == CategoriaArma.longa)) {
+        b += 1;
+      }
+    }
+    return b;
+  }
+
+  /// Armadura vestida (um passo acima com Homem-de-Armas), proteção natural
+  /// do Armadurado e os dados extras de Robusto e Instinto de Sobrevivência.
+  Protecao get protecao {
+    final dados = <Dado>[];
+    final fontes = <String>[];
+    var fixa = 0;
+    final armadurado = nivelDe(EfeitosDeHabilidades.armadurado);
+    if (armadurado != null) {
+      fixa = EfeitosDeHabilidades.protecaoArmadurado[armadurado.index];
+      fontes.add('Armadurado: $fixa');
+    }
+    if (armaduraEquipada case final a?) {
+      final homem = _tem(EfeitosDeHabilidades.homemDeArmas);
+      final d = homem ? a.protecao.subirUmPasso() : a.protecao;
+      dados.add(d);
+      fontes.add('${a.nome}: $d${homem ? ' (Homem-de-Armas)' : ''}');
+    }
+    final robusto = nivelDe(EfeitosDeHabilidades.robusto);
+    if (robusto != null) {
+      final d = EfeitosDeHabilidades.dadoRobusto[robusto.index];
+      dados.add(d);
+      fontes.add('Robusto: $d');
+    }
+    if (_tem(EfeitosDeHabilidades.instintoDeSobrevivencia, NivelHabilidade.adepto)) {
+      dados.add(const Dado.d4());
+      fontes.add('Instinto de Sobrevivência: 1D4');
+    }
+    return Protecao(dados: dados, fixa: fixa, fontes: fontes);
+  }
+
+  /// Dano da arma na ficha: Combatente de Escudo, com escudo no outro
+  /// braço, sobe um passo as armas de uma mão (1D10) e Curtas (1D8).
+  Dado danoDe(Arma arma) {
+    final sobe = _tem(EfeitosDeHabilidades.combatenteDeEscudo) &&
+        _escudoRobusto &&
+        (arma.categoria == CategoriaArma.umaMao || arma.categoria == CategoriaArma.curta);
+    return sobe ? arma.dano.subirUmPasso() : arma.dano;
+  }
+
+  /// Robusto: dano extra em um ataque corpo a corpo por turno.
+  Dado? get danoExtraDeRobusto {
+    final n = nivelDe(EfeitosDeHabilidades.robusto);
+    return n == null ? null : EfeitosDeHabilidades.dadoRobusto[n.index];
   }
 
   /// Ids de tudo o que o personagem aprendeu ou recebeu.
@@ -298,8 +421,15 @@ class Personagem {
   Personagem sofrerCorrupcaoTemporaria(int pontos) =>
       pontos <= 0 ? this : copyWith(corrupcao: corrupcao.sofrerTemporaria(pontos));
 
-  Personagem sofrerCorrupcaoPermanente(int pontos) =>
-      pontos <= 0 ? this : copyWith(corrupcao: corrupcao.sofrerPermanente(pontos));
+  /// Com Herança Natural, se o Limiar de Dor chegar a 0 o personagem morre.
+  Personagem sofrerCorrupcaoPermanente(int pontos) {
+    if (pontos <= 0) return this;
+    final r = copyWith(corrupcao: corrupcao.sofrerPermanente(pontos));
+    if (r._tem(EfeitosDeHabilidades.herancaNatural) && r.limiarDeDor == 0 && !r.morto) {
+      return r.marcarEstado(EstadoDeSaude.morto, motivo: 'Herança Natural: o Limiar de Dor chegou a 0');
+    }
+    return r;
+  }
 
   /// Fim de cena: a corrupção temporária desaparece.
   Personagem encerrarCena() => copyWith(corrupcao: corrupcao.limparTemporaria());
@@ -334,9 +464,14 @@ class Personagem {
   ///
   /// Fardos dão 5 de Experiência. Poderes e rituais fora das tradições do
   /// personagem dão 1 de Corrupção permanente.
-  Resultado<Personagem> aprender(Habilidade nova, {required DateTime agora}) {
+  /// [escolha]: o atributo do Atributo Excepcional (uma das
+  /// `Atributos.nomes`).
+  Resultado<Personagem> aprender(Habilidade nova, {required DateTime agora, String? escolha}) {
     if (habilidade(nova.id) != null) {
       return Falha('$nome já tem ${nova.nome}.');
+    }
+    if (nova.id == EfeitosDeHabilidades.atributoExcepcional && !Atributos.nomes.contains(escolha)) {
+      return const Falha('Escolha qual atributo o Atributo Excepcional aumenta.');
     }
     final opcional = nova.tipo == TipoHabilidade.dadiva ||
         nova.tipo == TipoHabilidade.fardo;
@@ -358,7 +493,7 @@ class Personagem {
     return pago.map((p) {
       var r = p.copyWith(habilidades: List.unmodifiable([
         ...p.habilidades,
-        HabilidadeAprendida(nova, NivelHabilidade.novato),
+        HabilidadeAprendida(nova, NivelHabilidade.novato, escolha: escolha),
       ]));
       final daTradicao = nova.daTradicao(tradicoes);
       if (nova.tipo.corrompeAoAprender &&
@@ -429,7 +564,13 @@ class Personagem {
     if (i.equipado) return Sucesso(this);
     if (!i.item.equipavel) return Falha('${i.item.nome} não pode ser equipado.');
 
-    if (i.item is Armadura) {
+    if (i.item case Armadura a) {
+      if (nivelDe(EfeitosDeHabilidades.armadurado) != null) {
+        return const Falha('Armadurado: não dá para vestir armadura sobre a natural.');
+      }
+      if (nivelDe(EfeitosDeHabilidades.robusto) != null && a.peso != PesoArmadura.leve) {
+        return const Falha('Robusto: só serve armadura leve feita sob medida.');
+      }
       final vestida = armaduraEquipada;
       if (vestida != null) {
         return Falha('Já veste ${vestida.nome}. Tire-a antes.');

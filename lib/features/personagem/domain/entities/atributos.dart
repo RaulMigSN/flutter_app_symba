@@ -26,6 +26,34 @@ class Atributos {
   static const maximoNaCriacao = 15;
   static const somaNaCriacao = 80;
 
+  /// Chaves usadas para guardar a escolha do Atributo Excepcional.
+  static const nomes = ['astuto', 'discreto', 'persuasivo', 'preciso', 'rapido', 'resoluto', 'vigilante', 'vigoroso'];
+  static const rotulos = {
+    'astuto': 'Astuto',
+    'discreto': 'Discreto',
+    'persuasivo': 'Persuasivo',
+    'preciso': 'Preciso',
+    'rapido': 'Rápido',
+    'resoluto': 'Resoluto',
+    'vigilante': 'Vigilante',
+    'vigoroso': 'Vigoroso',
+  };
+
+  int valor(String nome) => valores[nomes.indexOf(nome)];
+
+  /// Soma [n] a um atributo pelo nome (ex.: Atributo Excepcional).
+  Atributos somar(String nome, int n) => switch (nome) {
+        'astuto' => copyWith(astuto: astuto + n),
+        'discreto' => copyWith(discreto: discreto + n),
+        'persuasivo' => copyWith(persuasivo: persuasivo + n),
+        'preciso' => copyWith(preciso: preciso + n),
+        'rapido' => copyWith(rapido: rapido + n),
+        'resoluto' => copyWith(resoluto: resoluto + n),
+        'vigilante' => copyWith(vigilante: vigilante + n),
+        'vigoroso' => copyWith(vigoroso: vigoroso + n),
+        _ => this,
+      };
+
   List<int> get valores =>
       [astuto, discreto, persuasivo, preciso, rapido, resoluto, vigilante, vigoroso];
 
