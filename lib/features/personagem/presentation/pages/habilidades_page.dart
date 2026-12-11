@@ -47,7 +47,9 @@ class HabilidadesPage extends ConsumerWidget {
                 if (corrompe) '+1 Corrupção permanente',
               ].join(' · ');
             },
-            indisponivel: (h) => p.habilidade(h.id) != null ? 'Já tem' : null,
+            indisponivel: (h) => p.habilidade(h.id) != null
+                ? 'Já tem'
+                : RegrasSymbaroum.impedimento(h, raca: p.raca, possui: p.idsDasHabilidades),
           ),
         ),
       );

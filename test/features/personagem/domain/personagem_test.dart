@@ -205,11 +205,6 @@ void main() {
       expect(p.removerItem('c1', quantidade: 1).inventario.single.quantidade, 2);
     });
 
-    test('Sobrecarga: −1 na Defesa por item acima do Vigoroso', () {
-      final p = novoPersonagem(regras: const RegrasDaCampanha(sobrecarga: true))
-          .adicionarItem(corda, novoId: 'c', quantidade: 12);
-      expect(p.defesa, 11 - 2);
-    });
   });
 
   group('Artefatos e dinheiro', () {
@@ -325,6 +320,41 @@ void main() {
     test('dádiva comum não acumula', () {
       final p = novoPersonagem().aprender(contatos, agora: agora).valor;
       expect(erro(p.evoluir('contatos', agora: agora)), contains('não tem níveis'));
+    });
+
+    test('não deixa combinar dádivas e fardos que se contradizem', () {
+      const pesLeves = Habilidade(id: 'pes_leves', nome: 'Pés Leves', tipo: TipoHabilidade.dadiva);
+      const lento = Habilidade(id: 'lento', nome: 'Lento', tipo: TipoHabilidade.fardo);
+      final p = novoPersonagem().aprender(pesLeves, agora: agora).valor;
+      expect(erro(p.aprender(lento, agora: agora)), contains('Não combina com Pés Leves'));
+      const privilegiado = Habilidade(id: 'privilegiado', nome: 'Privilegiado', tipo: TipoHabilidade.dadiva);
+      expect(erro(anao().aprender(privilegiado, agora: agora)), contains('Pária'));
+    });
+
+    test('Sangue Negro exige Bestial e libera traços monstruosos', () {
+      const sangue = Habilidade(id: 'sangue_negro', nome: 'Sangue Negro', tipo: TipoHabilidade.dadiva);
+      const bestial = Habilidade(id: 'bestial', nome: 'Bestial', tipo: TipoHabilidade.fardo);
+      const asas = Habilidade(id: 'asas', nome: 'Asas', tipo: TipoHabilidade.tracoMonstruoso);
+      var p = novoPersonagem();
+      expect(erro(p.aprender(sangue, agora: agora)), contains('Exige o fardo Bestial'));
+      expect(erro(p.aprender(asas, agora: agora)), contains('Só pela raça'));
+      p = p.aprender(bestial, agora: agora).valor.aprender(sangue, agora: agora).valor;
+      expect(p.aprender(asas, agora: agora), isA<Sucesso<Personagem>>());
+    });
+
+    test('Pária começa com 5 xelins e Privilegiado com 50 táleres', () {
+      expect(anao().dinheiro, const Dinheiro.de(xelins: 5));
+      const privilegiado = Habilidade(id: 'privilegiado', nome: 'Privilegiado', tipo: TipoHabilidade.dadiva);
+      final rico = Personagem.criar(
+        id: 'r1',
+        jogadorId: 'j1',
+        nome: 'Odila',
+        raca: Raca.ambriano,
+        atributos: atributosTilda,
+        agora: agora,
+        concessoesRaciais: [privilegiado],
+      ).valor;
+      expect(rico.dinheiro, const Dinheiro.de(taleres: 50));
     });
 
     test('avisa acima do recomendado', () {

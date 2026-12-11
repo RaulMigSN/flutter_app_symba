@@ -1,3 +1,5 @@
+import '../../../../core/dinheiro.dart';
+import '../../../compendio/domain/entities/habilidade.dart';
 import '../entities/raca_e_arquetipo.dart';
 import '../../../compendio/domain/entities/enums.dart';
 
@@ -58,6 +60,64 @@ abstract final class RegrasSymbaroum {
         Raca.mortoVivo => const ConcessaoRacial(),
       };
 
+  /// Pares que não podem ficar juntos. O GAJ não traz uma lista; são os
+  /// pares cujas regras se contradizem: movimento rápido e lento, Testes de
+  /// Morte com o melhor e com o pior de dois dados, a classe mais alta e
+  /// a discriminada.
+  static const incompativeis = [
+    ('pes_leves', 'lento'),
+    ('duravel', 'enfermo'),
+    ('privilegiado', 'paria'),
+  ];
+
+  /// Exigências: Sangue Negro sempre vem com o fardo Bestial (GAJ p. 55).
+  static const exigencias = {'sangue_negro': 'bestial'};
+
+  /// Traços monstruosos que Sangue Negro deixa comprar (GAJ p. 55).
+  static const tracosDoSangueNegro = ['arma_natural', 'armadurado', 'asas', 'regeneracao', 'robusto'];
+
+  /// Por que o personagem não pode adquirir [nova], ou `null` se pode.
+  ///
+  /// Traços de raça e traços monstruosos só vêm da própria raça, de
+  /// Sangue Negro ou de Laço de Sangue (traço de outra raça).
+  static String? impedimento(Habilidade nova, {required Raca raca, required Set<String> possui}) {
+    for (final (a, b) in incompativeis) {
+      final outro = nova.id == a ? b : nova.id == b ? a : null;
+      if (outro != null && possui.contains(outro)) return 'Não combina com ${_nomeDe(outro)}.';
+    }
+    final exige = exigencias[nova.id];
+    if (exige != null && !possui.contains(exige)) return 'Exige o fardo ${_nomeDe(exige)}.';
+    if (nova.tipo == TipoHabilidade.traco || nova.tipo == TipoHabilidade.tracoMonstruoso) {
+      final daRaca = concessoesDaRaca(raca);
+      final permitido = daRaca.opcionais.contains(nova.id) ||
+          (possui.contains('sangue_negro') && tracosDoSangueNegro.contains(nova.id)) ||
+          (possui.contains('laco_de_sangue') && _tracosCompraveis.contains(nova.id));
+      if (!permitido) return 'Só pela raça, Sangue Negro ou Laço de Sangue.';
+    }
+    return null;
+  }
+
+  static final _tracosCompraveis = {for (final r in Raca.values) ...concessoesDaRaca(r).opcionais};
+
+  static String _nomeDe(String id) => const {
+        'pes_leves': 'Pés Leves',
+        'lento': 'Lento',
+        'duravel': 'Durável',
+        'enfermo': 'Enfermo',
+        'privilegiado': 'Privilegiado',
+        'paria': 'Pária',
+        'bestial': 'Bestial',
+      }[id] ??
+      id;
+
+  /// Dinheiro inicial: 5 táleres; Pária começa com 5 xelins e Privilegiado
+  /// com 50 táleres (LB, traços Pária e Privilegiado).
+  static Dinheiro dinheiroInicial(Iterable<String> concessoes) {
+    if (concessoes.contains('privilegiado')) return const Dinheiro.de(taleres: 50);
+    if (concessoes.contains('paria')) return const Dinheiro.de(xelins: 5);
+    return Dinheiro.inicial;
+  }
+
   /// Habilidades que a raça aprende sem corrupção.
   static bool aprendeSemCorrupcao(Raca raca, String habilidadeId) =>
       false;
@@ -84,10 +144,6 @@ abstract final class RegrasSymbaroum {
 
   /// Duas mãos: duas armas de uma mão, arma e escudo, ou uma arma pesada.
   static const maosDisponiveis = 2;
-
-  /// Sobrecarga (GAJ): cada item acima do Vigoroso dá −1 na Defesa.
-  static int penalidadeDeSobrecarga({required int itens, required int vigoroso}) =>
-      itens > vigoroso ? itens - vigoroso : 0;
 
   static int _metadeParaCima(int valor) => (valor + 1) ~/ 2;
 }

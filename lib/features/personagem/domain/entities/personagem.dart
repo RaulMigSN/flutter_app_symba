@@ -118,6 +118,7 @@ class Personagem {
           HabilidadeAprendida(h, NivelHabilidade.novato, daRaca: true),
       ]),
       regras: regras,
+      dinheiro: RegrasSymbaroum.dinheiroInicial(concessoesRaciais.map((h) => h.id)),
       atualizadoEm: agora,
     ));
     for (final h in {for (final h in opcionaisRaciais) h.id: h}.values) {
@@ -171,19 +172,15 @@ class Personagem {
 
   int get maosOcupadas => equipados.fold(0, (s, i) => s + i.item.maos);
 
-  int get itensCarregados => inventario.fold(0, (s, i) => s + i.quantidade);
-
-  /// Defesa = Rápido − Obstrutiva da armadura + bônus de escudo e qualidades,
-  /// − Sobrecarga quando a regra opcional está ligada.
+  /// Defesa = Rápido − Obstrutiva da armadura + bônus de escudo e qualidades.
   int get defesa {
     final obstrutiva = armaduraEquipada?.obstrutiva ?? 0;
     final bonus = equipados.fold(0, (s, i) => s + i.item.bonusDefesa);
-    final sobrecarga = regras.sobrecarga
-        ? RegrasSymbaroum.penalidadeDeSobrecarga(
-            itens: itensCarregados, vigoroso: atributos.vigoroso)
-        : 0;
-    return atributos.rapido - obstrutiva + bonus - sobrecarga;
+    return atributos.rapido - obstrutiva + bonus;
   }
+
+  /// Ids de tudo o que o personagem aprendeu ou recebeu.
+  Set<String> get idsDasHabilidades => {for (final h in habilidades) h.habilidadeId};
 
   /// Tradições místicas que o personagem domina.
   Set<Tradicao> get tradicoes => {
@@ -271,6 +268,8 @@ class Personagem {
     if (opcional && !regras.dadivasEFardos) {
       return const Falha('Dádivas e Fardos estão desligados nesta campanha.');
     }
+    final impedimento = RegrasSymbaroum.impedimento(nova, raca: raca, possui: idsDasHabilidades);
+    if (impedimento != null) return Falha('${nova.nome}: $impedimento');
 
     final custo = RegrasSymbaroum.custoParaAprender(nova.tipo);
     final descricao = custo < 0

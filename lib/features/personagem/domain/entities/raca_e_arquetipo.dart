@@ -26,24 +26,17 @@ enum Arquetipo {
   const Arquetipo(this.rotulo);
 }
 
-/// Regras opcionais que o grupo liga ou desliga.
+/// Regras opcionais em uso.
 ///
-/// Por enquanto ficam no personagem; quando existir Campanha (com o Django),
-/// passam para ela.
+/// Por enquanto só Dádivas e Fardos, sempre ligada. As outras regras
+/// opcionais do GAJ (Sobrecarga, Talentos...) ficam fora do app. Quando
+/// existir Campanha (com o Django), a configuração passa para ela.
 class RegrasDaCampanha {
   /// Dádivas (5 XP) e Fardos (+5 XP), do Guia Avançado.
   final bool dadivasEFardos;
 
-  /// Itens acima do Vigoroso dão −1 na Defesa cada (Guia Avançado).
-  final bool sobrecarga;
-
-  /// Ações heroicas que custam 1 XP ou 1 de corrupção (Guia Avançado).
-  final bool talentos;
-
   const RegrasDaCampanha({
     this.dadivasEFardos = true,
-    this.sobrecarga = false,
-    this.talentos = false,
   });
 
   /// Experiência para criar o personagem. Equivale às duas formas do Livro
