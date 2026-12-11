@@ -40,6 +40,7 @@ final novoPersonagemProvider = Provider((ref) => ({
       Arquetipo? arquetipo,
       RegrasDaCampanha regras = const RegrasDaCampanha(),
       List<Habilidade> concessoesRaciais = const [],
+      List<Habilidade> opcionaisRaciais = const [],
     }) =>
         ref.read(criarPersonagemProvider)(
           jogadorId: ref.read(jogadorAtualProvider),
@@ -50,6 +51,7 @@ final novoPersonagemProvider = Provider((ref) => ({
           arquetipo: arquetipo,
           regras: regras,
           concessoesRaciais: concessoesRaciais,
+          opcionaisRaciais: opcionaisRaciais,
         ));
 
 /// Ações sobre a ficha de um personagem. Cada uma chama um use case; a tela

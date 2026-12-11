@@ -11,7 +11,7 @@ class Dinheiro implements Comparable<Dinheiro> {
       : ortegas = taleres * 100 + xelins * 10 + ortegas;
 
   /// Dinheiro inicial de um personagem, salvo indicação de traços,
-  /// benefícios ou fardos.
+  /// dádivas ou fardos.
   static const inicial = Dinheiro.de(taleres: 5);
 
   int get taleres => ortegas ~/ 100;

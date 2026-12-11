@@ -5,6 +5,8 @@ import 'package:flutter_app_symba/core/json_enum.dart';
 import 'package:flutter_app_symba/features/compendio/data/compendio_json.dart';
 import 'package:flutter_app_symba/features/compendio/domain/entities/enums.dart';
 import 'package:flutter_app_symba/features/compendio/domain/entities/item.dart';
+import 'package:flutter_app_symba/features/personagem/domain/entities/raca_e_arquetipo.dart';
+import 'package:flutter_app_symba/features/personagem/domain/rules/regras_symbaroum.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

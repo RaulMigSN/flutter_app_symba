@@ -217,13 +217,13 @@ abstract final class PersonagemMapper {
       );
 
   static Map<String, dynamic> regrasParaJson(RegrasDaCampanha r) => {
-        'beneficios_e_fardos': r.beneficiosEFardos,
+        'dadivas_e_fardos': r.dadivasEFardos,
         'sobrecarga': r.sobrecarga,
         'talentos': r.talentos,
       };
 
   static RegrasDaCampanha regrasDeJson(Map<String, dynamic> j) => RegrasDaCampanha(
-        beneficiosEFardos: (j['beneficios_e_fardos'] as bool?) ?? true,
+        dadivasEFardos: (j['dadivas_e_fardos'] as bool?) ?? (j['beneficios_e_fardos'] as bool?) ?? true,
         sobrecarga: (j['sobrecarga'] as bool?) ?? false,
         talentos: (j['talentos'] as bool?) ?? false,
       );

@@ -32,13 +32,13 @@ enum TipoHabilidade {
   ritual('Ritual', niveis: false),
   traco('Traço', niveis: true),
   tracoMonstruoso('Traço monstruoso', niveis: true),
-  beneficio('Benefício', niveis: false),
+  dadiva('Dádiva', niveis: false),
   fardo('Fardo', niveis: false),
   arquetipica('Habilidade arquetípica', niveis: true);
 
   final String rotulo;
 
-  /// Se tem Novato, Adepto e Mestre. Rituais, benefícios e fardos têm um só.
+  /// Se tem Novato, Adepto e Mestre. Rituais, dádivas e fardos têm um só.
   final bool niveis;
 
   const TipoHabilidade(this.rotulo, {required this.niveis});

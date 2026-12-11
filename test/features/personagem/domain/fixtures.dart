@@ -55,7 +55,7 @@ const raioDeFogo = Habilidade(
   tipo: TipoHabilidade.poderMistico,
   tradicao: Tradicao.magismo,
 );
-const contatos = Habilidade(id: 'contatos', nome: 'Contatos', tipo: TipoHabilidade.beneficio);
+const contatos = Habilidade(id: 'contatos', nome: 'Contatos', tipo: TipoHabilidade.dadiva);
 const paria = Habilidade(id: 'paria', nome: 'Pária', tipo: TipoHabilidade.fardo);
 
 const espada = Arma(

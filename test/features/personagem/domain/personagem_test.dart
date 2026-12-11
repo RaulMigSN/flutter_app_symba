@@ -22,12 +22,12 @@ void main() {
       expect(RegrasSymbaroum.limiarDeCorrupcao(15), 8);
     });
 
-    test('custos de XP: 10, +20, +30; benefício 5; fardo dá 5', () {
+    test('custos de XP: 10, +20, +30; dádiva 5; fardo dá 5', () {
       expect(RegrasSymbaroum.custoParaAprender(TipoHabilidade.habilidade), 10);
       expect(RegrasSymbaroum.custoParaEvoluir(NivelHabilidade.adepto), 20);
       expect(RegrasSymbaroum.custoParaEvoluir(NivelHabilidade.mestre), 30);
       expect(RegrasSymbaroum.custoAcumulado(NivelHabilidade.mestre), 60);
-      expect(RegrasSymbaroum.custoParaAprender(TipoHabilidade.beneficio), 5);
+      expect(RegrasSymbaroum.custoParaAprender(TipoHabilidade.dadiva), 5);
       expect(RegrasSymbaroum.custoParaAprender(TipoHabilidade.fardo), -5);
     });
   });
@@ -149,7 +149,7 @@ void main() {
       expect(p.corrupcao.permanente, 0);
     });
 
-    test('benefício custa 5, fardo dá 5, e o fardo não tem níveis', () {
+    test('dádiva custa 5, fardo dá 5, e o fardo não tem níveis', () {
       var p = novoPersonagem().aprender(contatos, agora: agora).valor;
       expect(p.experiencia.disponivel, 45);
       p = p.aprender(paria, agora: agora).valor;
@@ -158,8 +158,8 @@ void main() {
       expect(erro(p.evoluir('paria', agora: agora)), contains('não tem níveis'));
     });
 
-    test('benefícios e fardos podem ser desligados', () {
-      final p = novoPersonagem(regras: const RegrasDaCampanha(beneficiosEFardos: false));
+    test('dádivas e fardos podem ser desligados', () {
+      final p = novoPersonagem(regras: const RegrasDaCampanha(dadivasEFardos: false));
       expect(erro(p.aprender(contatos, agora: agora)), contains('desligados'));
     });
   });
@@ -241,10 +241,10 @@ void main() {
     });
   });
 
-  group('Benefícios e Fardos', () {
+  group('Dádivas e Fardos', () {
     const apostador = Habilidade(
-        id: 'sortudo', nome: 'Sortudo', tipo: TipoHabilidade.beneficio, acumulavel: true);
-    const memoria = Habilidade(id: 'memoria_de_pedra', nome: 'Memória de Pedra', tipo: TipoHabilidade.beneficio);
+        id: 'sortudo', nome: 'Sortudo', tipo: TipoHabilidade.dadiva, acumulavel: true);
+    const memoria = Habilidade(id: 'memoria_de_pedra', nome: 'Memória de Pedra', tipo: TipoHabilidade.dadiva);
 
     Personagem anao({RegrasDaCampanha regras = const RegrasDaCampanha()}) => Personagem.criar(
           id: 'a1',
@@ -257,15 +257,15 @@ void main() {
           concessoesRaciais: [memoria, paria],
         ).valor;
 
-    test('raça concede benefício e fardo de graça; Pária dá 5 de Experiência', () {
+    test('raça concede dádiva e fardo de graça; Pária dá 5 de Experiência', () {
       final p = anao();
-      expect(p.beneficios.single.daRaca, isTrue);
+      expect(p.dadivas.single.daRaca, isTrue);
       expect(p.fardos.single.habilidade.id, 'paria');
       expect(p.experiencia.disponivel, 55);
     });
 
     test('sem a regra opcional, o fardo da raça não dá Experiência', () {
-      final p = anao(regras: const RegrasDaCampanha(beneficiosEFardos: false));
+      final p = anao(regras: const RegrasDaCampanha(dadivasEFardos: false));
       expect(p.fardos, hasLength(1));
       expect(p.experiencia.disponivel, 50);
     });
@@ -273,7 +273,46 @@ void main() {
     test('concessões de cada raça', () {
     });
 
-    test('benefício acumulável sobe de +1 a +3 por 5 de Experiência', () {
+    Resultado<Personagem> cambiante(List<Habilidade> opcionais) => Personagem.criar(
+          id: 'c1',
+          jogadorId: 'j1',
+          nome: 'Miro',
+          raca: Raca.cambiante,
+          atributos: atributosTilda,
+          agora: agora,
+          opcionaisRaciais: opcionais,
+        );
+
+    test('traço da raça é opcional e custa uma habilidade na criação', () {
+      const metamorfo = Habilidade(id: 'pele_de_casca', nome: 'Pele de Casca', tipo: TipoHabilidade.traco);
+      expect(cambiante([]).valor.habilidades, isEmpty);
+      final p = cambiante([metamorfo]).valor;
+      expect(p.habilidade('pele_de_casca')!.daRaca, isTrue);
+      expect(p.experiencia.disponivel, 40);
+    });
+
+    test('não compra traço opcional de outra raça', () {
+      const robusto = Habilidade(id: 'robusto', nome: 'Robusto', tipo: TipoHabilidade.traco);
+      expect(erro(cambiante([robusto])), contains('não pode comprar Robusto'));
+    });
+
+    test('poder da raça sem corrupção não corrompe ela, mas corrompe os outros', () {
+      const retribuicao = Habilidade(
+          id: 'eco_da_pedra', nome: 'Eco da Pedra', tipo: TipoHabilidade.poderMistico, tradicao: Tradicao.feiticaria);
+      final a = Personagem.criar(
+        id: 'a2',
+        jogadorId: 'j1',
+        nome: 'Torvi',
+        raca: Raca.anao,
+        atributos: atributosTilda,
+        agora: agora,
+        opcionaisRaciais: [retribuicao],
+      ).valor;
+      expect(a.corrupcao.permanente, 0);
+      expect(novoPersonagem().aprender(retribuicao, agora: agora).valor.corrupcao.permanente, 1);
+    });
+
+    test('dádiva acumulável sobe de +1 a +3 por 5 de Experiência', () {
       var p = novoPersonagem().aprender(apostador, agora: agora).valor;
       expect(p.experiencia.disponivel, 45);
       p = p.evoluir('sortudo', agora: agora).valor;
@@ -283,7 +322,7 @@ void main() {
       expect(erro(p.evoluir('sortudo', agora: agora)), contains('+3'));
     });
 
-    test('benefício comum não acumula', () {
+    test('dádiva comum não acumula', () {
       final p = novoPersonagem().aprender(contatos, agora: agora).valor;
       expect(erro(p.evoluir('contatos', agora: agora)), contains('não tem níveis'));
     });
@@ -291,8 +330,8 @@ void main() {
     test('avisa acima do recomendado', () {
       var p = novoPersonagem();
       for (final (i, n) in ['a', 'b', 'c', 'd'].indexed) {
-        p = p.aprender(Habilidade(id: n, nome: n, tipo: TipoHabilidade.beneficio), agora: agora).valor;
-        expect(p.avisosDeBeneficiosEFardos, i < 3 ? isEmpty : hasLength(1));
+        p = p.aprender(Habilidade(id: n, nome: n, tipo: TipoHabilidade.dadiva), agora: agora).valor;
+        expect(p.avisosDeDadivasEFardos, i < 3 ? isEmpty : hasLength(1));
       }
     });
   });

@@ -13,7 +13,7 @@ class DescricaoNivel {
   });
 }
 
-/// Entrada do catálogo: habilidade, poder, ritual, traço, benefício ou fardo.
+/// Entrada do catálogo: habilidade, poder, ritual, traço, dádiva ou fardo.
 ///
 /// Não pertence a nenhum personagem; o que o personagem possui é uma
 /// `HabilidadeAprendida` que aponta para cá.
@@ -32,7 +32,7 @@ class Habilidade {
 
   final List<DescricaoNivel> descricoes;
 
-  /// Benefícios marcados com * no GAJ podem ser comprados até três vezes,
+  /// Dádivas marcadas com * no GAJ podem ser compradas até três vezes,
   /// somando +1 por compra (máximo +3).
   final bool acumulavel;
 

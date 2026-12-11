@@ -140,7 +140,7 @@ class AppDatabase extends _$AppDatabase {
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onUpgrade: (m, de, para) async {
-          // 1 → 2: benefícios e fardos dados pela raça.
+          // 1 → 2: dádivas e fardos dados pela raça.
           if (de < 2) await m.addColumn(habilidadesAprendidas, habilidadesAprendidas.daRaca);
         },
         beforeOpen: (_) async {

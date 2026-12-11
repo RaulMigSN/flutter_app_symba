@@ -31,8 +31,8 @@ enum Arquetipo {
 /// Por enquanto ficam no personagem; quando existir Campanha (com o Django),
 /// passam para ela.
 class RegrasDaCampanha {
-  /// Benefícios (5 XP) e Fardos (+5 XP), do Guia Avançado.
-  final bool beneficiosEFardos;
+  /// Dádivas (5 XP) e Fardos (+5 XP), do Guia Avançado.
+  final bool dadivasEFardos;
 
   /// Itens acima do Vigoroso dão −1 na Defesa cada (Guia Avançado).
   final bool sobrecarga;
@@ -41,7 +41,7 @@ class RegrasDaCampanha {
   final bool talentos;
 
   const RegrasDaCampanha({
-    this.beneficiosEFardos = true,
+    this.dadivasEFardos = true,
     this.sobrecarga = false,
     this.talentos = false,
   });

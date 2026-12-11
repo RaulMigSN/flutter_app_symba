@@ -29,6 +29,9 @@ class _CriarPersonagemPageState extends ConsumerState<CriarPersonagemPage> {
   /// A dádiva escolhida, quando a raça dá uma à escolha.
   String? _escolhaRacial;
 
+  /// Traços da raça que o jogador decidiu comprar (10 XP cada).
+  final _opcionaisRaciais = <String>{};
+
   // Todos em 10 já somam 80.
   final _valores = <String, int>{
     'Astuto': 10,
@@ -77,6 +80,7 @@ class _CriarPersonagemPageState extends ConsumerState<CriarPersonagemPage> {
       ocupacao: _ocupacao.text.trim(),
       arquetipo: _arquetipo,
       concessoesRaciais: [for (final id in ids) ?catalogo[id]],
+      opcionaisRaciais: [for (final id in _opcionaisRaciais) ?catalogo[id]],
     );
     if (!mounted) return;
     setState(() => _salvando = false);
@@ -117,12 +121,17 @@ class _CriarPersonagemPageState extends ConsumerState<CriarPersonagemPage> {
             onChanged: (r) => setState(() {
               _raca = r!;
               _escolhaRacial = null;
+              _opcionaisRaciais.clear();
             }),
           ),
           _ConcessoesDaRaca(
             raca: _raca,
             escolha: _escolhaRacial,
             onEscolher: (id) => setState(() => _escolhaRacial = id),
+            opcionais: _opcionaisRaciais,
+            onAlternarOpcional: (id) => setState(
+              () => _opcionaisRaciais.contains(id) ? _opcionaisRaciais.remove(id) : _opcionaisRaciais.add(id),
+            ),
           ),
           espaco,
           TextField(
@@ -202,14 +211,22 @@ class _CriarPersonagemPageState extends ConsumerState<CriarPersonagemPage> {
   }
 }
 
-/// O que a raça dá de graça pelo GAJ (benefícios e fardos), com a
-/// dádiva à escolha.
+/// O que a raça dá de graça (traços, dádivas e fardos), a dádiva à escolha
+/// e os traços que o jogador pode comprar.
 class _ConcessoesDaRaca extends ConsumerWidget {
   final Raca raca;
   final String? escolha;
   final ValueChanged<String> onEscolher;
+  final Set<String> opcionais;
+  final ValueChanged<String> onAlternarOpcional;
 
-  const _ConcessoesDaRaca({required this.raca, required this.escolha, required this.onEscolher});
+  const _ConcessoesDaRaca({
+    required this.raca,
+    required this.escolha,
+    required this.onEscolher,
+    required this.opcionais,
+    required this.onAlternarOpcional,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -219,7 +236,17 @@ class _ConcessoesDaRaca extends ConsumerWidget {
       for (final h in ref.watch(habilidadesDoCatalogoProvider).valueOrNull ?? const []) h.id: h,
     };
     String nome(String id) => catalogo[id]?.nome ?? id;
-    String tipo(String id) => catalogo[id]?.tipo == TipoHabilidade.fardo ? 'fardo, +5 XP' : 'benefício';
+    String tipo(String id) => switch (catalogo[id]?.tipo) {
+          TipoHabilidade.fardo => 'fardo, +5 XP',
+          TipoHabilidade.dadiva => 'dádiva',
+          _ => 'traço',
+        };
+    final rotulo = Theme.of(context).textTheme.labelSmall?.copyWith(
+          letterSpacing: 1,
+          fontWeight: FontWeight.w700,
+          color: Theme.of(context).colorScheme.secondary,
+        );
+    final custoOpcionais = opcionais.length * RegrasSymbaroum.custoParaAprender(TipoHabilidade.traco);
     final selecionada = escolha ?? concessao.escolhaEntre.firstOrNull;
 
     return Padding(
@@ -228,18 +255,13 @@ class _ConcessoesDaRaca extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'A RAÇA DÁ DE GRAÇA (GAJ)',
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                letterSpacing: 1,
-                fontWeight: FontWeight.w700,
-                color: Theme.of(context).colorScheme.secondary,
-              ),
-            ),
-            const SizedBox(height: 6),
+            if (concessao.fixas.isNotEmpty || concessao.escolhaEntre.isNotEmpty) ...[
+              Text('A RAÇA DÁ DE GRAÇA', style: rotulo),
+              const SizedBox(height: 6),
+            ],
             for (final id in concessao.fixas) Text('• ${nome(id)} (${tipo(id)})'),
             if (concessao.escolhaEntre.isNotEmpty) ...[
-              const Text('Escolha um benefício:'),
+              const Text('Escolha uma dádiva:'),
               Wrap(
                 spacing: 8,
                 children: [
@@ -250,6 +272,28 @@ class _ConcessoesDaRaca extends ConsumerWidget {
                       onSelected: (_) => onEscolher(id),
                     ),
                 ],
+              ),
+            ],
+            if (concessao.opcionais.isNotEmpty) ...[
+              if (concessao.fixas.isNotEmpty || concessao.escolhaEntre.isNotEmpty) const SizedBox(height: 12),
+              Text('PODE COMPRAR COMO HABILIDADE (10 XP)', style: rotulo),
+              const SizedBox(height: 4),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final id in concessao.opcionais)
+                    FilterChip(
+                      label: Text(nome(id)),
+                      tooltip: catalogo[id]?.descricaoGeral,
+                      selected: opcionais.contains(id),
+                      onSelected: (_) => onAlternarOpcional(id),
+                    ),
+                ],
+              ),
+              Text(
+                'Experiência inicial: ${RegrasDaCampanha.xpInicial - custoOpcionais} de '
+                '${RegrasDaCampanha.xpInicial} sobram para as habilidades.',
+                style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
           ],

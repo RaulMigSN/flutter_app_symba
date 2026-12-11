@@ -13,7 +13,7 @@ import '../widgets/componentes.dart';
 import '../widgets/dialogos.dart';
 import '../widgets/ficha_visual.dart';
 
-/// Habilidades, poderes, traços, benefícios e fardos, com a Experiência.
+/// Habilidades, poderes, traços, dádivas e fardos, com a Experiência.
 class HabilidadesPage extends ConsumerWidget {
   final Personagem personagem;
   const HabilidadesPage({required this.personagem, super.key});
@@ -24,8 +24,8 @@ class HabilidadesPage extends ConsumerWidget {
     final acoes = ref.read(fichaAcoesProvider(p.id));
     final xp = p.experiencia;
 
-    bool ehBeneficioOuFardo(Habilidade h) =>
-        h.tipo == TipoHabilidade.beneficio || h.tipo == TipoHabilidade.fardo;
+    bool ehDadivaOuFardo(Habilidade h) =>
+        h.tipo == TipoHabilidade.dadiva || h.tipo == TipoHabilidade.fardo;
 
     Future<void> aprender({required String titulo, required bool Function(Habilidade) filtro}) async {
       final catalogo = (await ref.read(habilidadesDoCatalogoProvider.future)).where(filtro).toList();
@@ -84,7 +84,7 @@ class HabilidadesPage extends ConsumerWidget {
       final hab = h.habilidade;
       final Widget? fim = switch (hab.tipo) {
         _ when hab.tipo.niveis => NiveisNAM(h.nivel),
-        TipoHabilidade.beneficio when hab.acumulavel => Text('+${h.bonus}', style: EstiloFicha.valor),
+        TipoHabilidade.dadiva when hab.acumulavel => Text('+${h.bonus}', style: EstiloFicha.valor),
         _ => null,
       };
       return BotaoDeLista(
@@ -116,8 +116,8 @@ class HabilidadesPage extends ConsumerWidget {
       ],
     );
 
-    final usaGaj = p.regras.beneficiosEFardos;
-    final avisos = p.avisosDeBeneficiosEFardos;
+    final usaGaj = p.regras.dadivasEFardos;
+    final avisos = p.avisosDeDadivasEFardos;
 
     return Scaffold(
       appBar: AppBar(
@@ -132,7 +132,7 @@ class HabilidadesPage extends ConsumerWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => aprender(titulo: 'Aprender', filtro: (h) => !ehBeneficioOuFardo(h)),
+        onPressed: () => aprender(titulo: 'Aprender', filtro: (h) => !ehDadivaOuFardo(h)),
         icon: const Icon(Icons.add),
         label: const Text('Aprender'),
       ),
@@ -181,14 +181,14 @@ class HabilidadesPage extends ConsumerWidget {
             secao('Traços', doTipo({TipoHabilidade.traco, TipoHabilidade.tracoMonstruoso})),
           if (usaGaj) ...[
             secao(
-              'Benefícios',
-              doTipo({TipoHabilidade.beneficio}),
-              vazio: '5 XP cada. Alguns podem ser comprados até três vezes.',
+              'Dádivas',
+              doTipo({TipoHabilidade.dadiva}),
+              vazio: '5 XP cada. Algumas podem ser compradas até três vezes.',
               acao: IconButton(
-                tooltip: 'Adquirir benefício',
+                tooltip: 'Adquirir dádiva',
                 icon: const Icon(Icons.add),
                 onPressed: () =>
-                    aprender(titulo: 'Adquirir benefício', filtro: (h) => h.tipo == TipoHabilidade.beneficio),
+                    aprender(titulo: 'Adquirir dádiva', filtro: (h) => h.tipo == TipoHabilidade.dadiva),
               ),
             ),
             secao(
@@ -254,7 +254,7 @@ class HabilidadeDetalhesPage extends ConsumerWidget {
     }
     final h = aprendida.habilidade;
     final niveis = h.descricoesAte(aprendida.nivel);
-    final acumula = h.tipo == TipoHabilidade.beneficio && h.acumulavel;
+    final acumula = h.tipo == TipoHabilidade.dadiva && h.acumulavel;
     final proximo = h.tipo.niveis || acumula ? aprendida.nivel.proximo : null;
 
     return Scaffold(
@@ -298,7 +298,7 @@ class HabilidadeDetalhesPage extends ConsumerWidget {
                   onPressed: () => _evoluir(context, ref, p, aprendida, proximo, acumula),
                   child: Text(
                     acumula
-                        ? 'Comprar mais +1 (${RegrasSymbaroum.custoParaAcumularBeneficio} XP)'
+                        ? 'Comprar mais +1 (${RegrasSymbaroum.custoParaAcumularDadiva} XP)'
                         : 'Evoluir para ${proximo.rotulo} (${RegrasSymbaroum.custoParaEvoluir(proximo)} XP)',
                   ),
                 ),
@@ -316,7 +316,7 @@ class HabilidadeDetalhesPage extends ConsumerWidget {
     bool acumula,
   ) async {
     final custo = acumula
-        ? RegrasSymbaroum.custoParaAcumularBeneficio
+        ? RegrasSymbaroum.custoParaAcumularDadiva
         : RegrasSymbaroum.custoParaEvoluir(proximo);
     if (!await confirmar(
       context,

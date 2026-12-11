@@ -26,29 +26,41 @@ abstract final class RegrasSymbaroum {
 
   /// XP para aprender algo novo. Fardos *dão* Experiência (valor negativo).
   static int custoParaAprender(TipoHabilidade tipo) => switch (tipo) {
-        TipoHabilidade.beneficio => 5,
+        TipoHabilidade.dadiva => 5,
         TipoHabilidade.fardo => -5,
         _ => 10,
       };
 
-  /// Cada compra extra de um benefício acumulável custa o mesmo que a
+  /// Cada compra extra de uma dádiva acumulável custa o mesmo que a
   /// primeira (GAJ p. 50).
-  static const custoParaAcumularBeneficio = 5;
+  static const custoParaAcumularDadiva = 5;
 
-  /// O GAJ recomenda no máximo dois ou três benefícios e um ou dois fardos.
-  static const beneficiosRecomendados = 3;
+  /// O GAJ recomenda no máximo duas ou três dádivas e um ou dois fardos.
+  static const dadivasRecomendadas = 3;
   static const fardosRecomendados = 2;
 
-  /// O que cada raça recebe de graça quando o GAJ é usado: alguns traços
-  /// do Livro Básico viram benefícios ou fardos (GAJ p. 7, 50 e capítulo 1).
+  /// O que cada raça recebe e o que pode comprar na criação.
+  ///
+  /// [ConcessaoRacial.fixas] vêm de graça: traços como Vida Longa e, com o
+  /// GAJ, as dádivas e fardos que antes eram traços (GAJ p. 48 e 50).
+  /// [ConcessaoRacial.opcionais] são traços que "custam uma habilidade" no
+  /// Livro Básico: o jogador decide se compra com a Experiência inicial.
   static ConcessaoRacial concessoesDaRaca(Raca raca) => switch (raca) {
         Raca.ambriano => const ConcessaoRacial(),
         Raca.barbaro => const ConcessaoRacial(),
-        Raca.humanoSequestrado => const ConcessaoRacial(),
+        Raca.cambiante => const ConcessaoRacial(),
+        Raca.goblin => const ConcessaoRacial(),
+        Raca.ogro => const ConcessaoRacial(),
+        Raca.elfo => const ConcessaoRacial(),
         Raca.anao => const ConcessaoRacial(),
-        Raca.elfo || Raca.goblin || Raca.ogro || Raca.troll => const ConcessaoRacial(),
-        Raca.cambiante || Raca.mortoVivo => const ConcessaoRacial(),
+        Raca.humanoSequestrado => const ConcessaoRacial(),
+        Raca.troll => const ConcessaoRacial(),
+        Raca.mortoVivo => const ConcessaoRacial(),
       };
+
+  /// Habilidades que a raça aprende sem corrupção.
+  static bool aprendeSemCorrupcao(Raca raca, String habilidadeId) =>
+      false;
 
   /// XP para subir ao [destino]: Adepto 20, Mestre 30 (LB).
   static int custoParaEvoluir(NivelHabilidade destino) => switch (destino) {
@@ -80,13 +92,15 @@ abstract final class RegrasSymbaroum {
   static int _metadeParaCima(int valor) => (valor + 1) ~/ 2;
 }
 
-/// Benefícios e fardos que vêm com a raça: [fixas] sempre, e um entre
-/// [escolhaEntre] (escolhe uma).
+/// O que vem com a raça (ids do catálogo): [fixas] sempre, uma entre
+/// [escolhaEntre] (quando a raça dá uma à escolha) e, se o jogador quiser,
+/// [opcionais] comprados por 10 de Experiência cada na criação.
 class ConcessaoRacial {
   final List<String> fixas;
   final List<String> escolhaEntre;
+  final List<String> opcionais;
 
-  const ConcessaoRacial({this.fixas = const [], this.escolhaEntre = const []});
+  const ConcessaoRacial({this.fixas = const [], this.escolhaEntre = const [], this.opcionais = const []});
 
-  bool get vazia => fixas.isEmpty && escolhaEntre.isEmpty;
+  bool get vazia => fixas.isEmpty && escolhaEntre.isEmpty && opcionais.isEmpty;
 }

@@ -24,6 +24,7 @@ class CriarPersonagem {
     Perfil perfil = const Perfil(),
     RegrasDaCampanha regras = const RegrasDaCampanha(),
     List<Habilidade> concessoesRaciais = const [],
+    List<Habilidade> opcionaisRaciais = const [],
   }) async {
     final resultado = Personagem.criar(
       id: ids.novo(),
@@ -37,6 +38,7 @@ class CriarPersonagem {
       perfil: perfil,
       regras: regras,
       concessoesRaciais: concessoesRaciais,
+      opcionaisRaciais: opcionaisRaciais,
     );
     if (resultado case Sucesso(:final valor)) {
       await repositorio.salvar(valor);

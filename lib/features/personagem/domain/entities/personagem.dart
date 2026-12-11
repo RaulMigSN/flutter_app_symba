@@ -73,17 +73,28 @@ class Personagem {
     Perfil perfil = const Perfil(),
     RegrasDaCampanha regras = const RegrasDaCampanha(),
 
-    /// Benefícios e fardos que a raça dá de graça (veja
+    /// Dádivas e fardos que a raça dá de graça (veja
     /// `RegrasSymbaroum.concessoesDaRaca`). Fardos da raça também dão
     /// 5 de Experiência, como diz o GAJ sobre o Pária (p. 56).
     List<Habilidade> concessoesRaciais = const [],
+
+    /// Traços que a raça permite comprar na criação, se o jogador quiser
+    /// (os opcionais da raça). Cada um custa
+    /// 10 de Experiência, como uma habilidade.
+    List<Habilidade> opcionaisRaciais = const [],
   }) {
     if (nome.trim().isEmpty) return const Falha('O personagem precisa de um nome.');
     final erros = atributos.validarCriacao();
     if (erros.isNotEmpty) return Falha(erros.join(' '));
+    final permitidos = RegrasSymbaroum.concessoesDaRaca(raca).opcionais;
+    for (final h in opcionaisRaciais) {
+      if (!permitidos.contains(h.id)) {
+        return Falha('${raca.rotulo} não pode comprar ${h.nome} como traço da raça.');
+      }
+    }
     final lancamentos = [
       LancamentoXp(descricao: 'Experiência inicial', valor: RegrasDaCampanha.xpInicial, data: agora),
-      if (regras.beneficiosEFardos)
+      if (regras.dadivasEFardos)
         for (final f in concessoesRaciais.where((h) => h.tipo == TipoHabilidade.fardo))
           LancamentoXp(
             descricao: 'Fardo da raça: ${f.nome}',
@@ -91,7 +102,7 @@ class Personagem {
             data: agora,
           ),
     ];
-    return Sucesso(Personagem(
+    Resultado<Personagem> criado = Sucesso(Personagem(
       id: id,
       jogadorId: jogadorId,
       nome: nome.trim(),
@@ -109,19 +120,28 @@ class Personagem {
       regras: regras,
       atualizadoEm: agora,
     ));
+    for (final h in {for (final h in opcionaisRaciais) h.id: h}.values) {
+      criado = criado.then((p) => p.aprender(h, agora: agora)).map((p) => p.copyWith(
+            habilidades: List.unmodifiable([
+              for (final x in p.habilidades)
+                x.habilidadeId == h.id ? HabilidadeAprendida(x.habilidade, x.nivel, daRaca: true) : x,
+            ]),
+          ));
+    }
+    return criado;
   }
 
   // ===== Valores calculados =====
 
-  List<HabilidadeAprendida> get beneficios =>
-      habilidades.where((h) => h.habilidade.tipo == TipoHabilidade.beneficio).toList();
+  List<HabilidadeAprendida> get dadivas =>
+      habilidades.where((h) => h.habilidade.tipo == TipoHabilidade.dadiva).toList();
   List<HabilidadeAprendida> get fardos =>
       habilidades.where((h) => h.habilidade.tipo == TipoHabilidade.fardo).toList();
 
   /// Recomendações do GAJ (p. 50): não são regras rígidas, só avisos.
-  List<String> get avisosDeBeneficiosEFardos => [
-        if (beneficios.length > RegrasSymbaroum.beneficiosRecomendados)
-          'O GAJ recomenda no máximo ${RegrasSymbaroum.beneficiosRecomendados} benefícios; '
+  List<String> get avisosDeDadivasEFardos => [
+        if (dadivas.length > RegrasSymbaroum.dadivasRecomendadas)
+          'O GAJ recomenda no máximo ${RegrasSymbaroum.dadivasRecomendadas} dádivas; '
               'mais do que isso deixa o personagem difícil de jogar.',
         if (fardos.length > RegrasSymbaroum.fardosRecomendados)
           'O GAJ recomenda no máximo ${RegrasSymbaroum.fardosRecomendados} fardos.',
@@ -246,10 +266,10 @@ class Personagem {
     if (habilidade(nova.id) != null) {
       return Falha('$nome já tem ${nova.nome}.');
     }
-    final opcional = nova.tipo == TipoHabilidade.beneficio ||
+    final opcional = nova.tipo == TipoHabilidade.dadiva ||
         nova.tipo == TipoHabilidade.fardo;
-    if (opcional && !regras.beneficiosEFardos) {
-      return const Falha('Benefícios e Fardos estão desligados nesta campanha.');
+    if (opcional && !regras.dadivasEFardos) {
+      return const Falha('Dádivas e Fardos estão desligados nesta campanha.');
     }
 
     final custo = RegrasSymbaroum.custoParaAprender(nova.tipo);
@@ -266,7 +286,9 @@ class Personagem {
         HabilidadeAprendida(nova, NivelHabilidade.novato),
       ]));
       final daTradicao = nova.tradicao != null && tradicoes.contains(nova.tradicao);
-      if (nova.tipo.corrompeAoAprender && !daTradicao) {
+      if (nova.tipo.corrompeAoAprender &&
+          !daTradicao &&
+          !RegrasSymbaroum.aprendeSemCorrupcao(raca, nova.id)) {
         r = r.sofrerCorrupcaoPermanente(
             RegrasSymbaroum.corrupcaoAoAprenderForaDaTradicao);
       }
@@ -275,12 +297,12 @@ class Personagem {
   }
 
   /// Sobe uma habilidade já aprendida para o próximo nível. Para um
-  /// benefício acumulável, compra mais +1 (até +3) por 5 de Experiência.
+  /// dádiva acumulável, compra mais +1 (até +3) por 5 de Experiência.
   Resultado<Personagem> evoluir(String habilidadeId, {required DateTime agora}) {
     final atual = habilidade(habilidadeId);
     if (atual == null) return const Falha('Habilidade não aprendida.');
     final h = atual.habilidade;
-    final acumula = h.tipo == TipoHabilidade.beneficio && h.acumulavel;
+    final acumula = h.tipo == TipoHabilidade.dadiva && h.acumulavel;
     if (!h.tipo.niveis && !acumula) {
       return Falha('${h.nome} não tem níveis.');
     }
@@ -289,7 +311,7 @@ class Personagem {
       return Falha(acumula ? '${h.nome} já está em +3.' : '${h.nome} já está no nível Mestre.');
     }
     final custo = acumula
-        ? RegrasSymbaroum.custoParaAcumularBeneficio
+        ? RegrasSymbaroum.custoParaAcumularDadiva
         : RegrasSymbaroum.custoParaEvoluir(destino);
     final descricao = acumula ? '${h.nome}: +${destino.index + 1}' : '${h.nome}: ${destino.rotulo}';
     return _gastarXp(custo, descricao, agora)
