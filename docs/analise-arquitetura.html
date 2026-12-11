@@ -70,8 +70,8 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 <h1>Ficha Symbaroum: regras fora das telas, num domínio próprio</h1>
 <p class="lead">O app atual não compila, porque a migração para o Isar ficou pela metade, e as regras do jogo vivem dentro dos widgets. A proposta é separar um domínio em Dart puro, salvar localmente com Drift agora e deixar o repositório pronto para somar uma API Django depois, sem reescrever telas nem regras.</p>
 <ul class="todo">
-<li><b>Feito:</b> domínio com entidades, regras e use cases, ao lado do código antigo, com 38 testes passando.</li>
-<li><b>Próximo:</b> catálogo em JSON, banco local com Drift e telas ligadas a controllers.</li>
+<li><b>Feito:</b> domínio, catálogo em JSON e banco local com Drift, com 49 testes passando.</li>
+<li><b>Próximo:</b> telas ligadas a controllers, saindo do personagem de exemplo.</li>
 <li><b>Quando houver servidor:</b> uma segunda fonte de dados (Django REST) atrás do mesmo repositório.</li>
 </ul>
 </div>
@@ -269,10 +269,10 @@ rows('map',[
 ]);
 
 document.getElementById('steps').innerHTML=[
-['now','Domínio e regras com testes','Entidades, value objects, regras e use cases em Dart puro, em lib/core e lib/features, com 38 testes passando.','feito'],
-['','Catálogo em JSON','Habilidades, itens, qualidades e artefatos em assets/compendio, com textos resumidos.'],
-['','Banco local com Drift','Tabelas, DTOs, mappers e a implementação do PersonagemRepository. Remover o Isar.'],
-['','Telas ligadas a controllers','Trocar o personagem de exemplo pelo repositório; regras saem dos widgets.'],
+['','Domínio e regras com testes','Entidades, value objects, regras e use cases em Dart puro, em lib/core e lib/features.','feito'],
+['','Catálogo em JSON','Conjunto inicial em assets/compendio: armas e armaduras das Tabelas 9 e 10 do Livro Básico, qualidades e ~30 habilidades com textos resumidos.','feito'],
+['','Banco local com Drift','Isar removido. Tabelas com atualizadoEm e excluidoEm, mappers e repositórios testados com SQLite em memória (49 testes).','feito'],
+['now','Telas ligadas a controllers','Trocar o personagem de exemplo pelo repositório; regras saem dos widgets. A ficha antiga estoura o layout em celular.','próximo'],
 ['','API Django e sincronização','RemoteDataSource com DRF, autenticação e sincronização por atualizadoEm.']
 ].map(([c,t,d,tag])=>'<li class="'+c+'"><div><b>'+t+(tag?'<span class="tag">'+tag+'</span>':'')+'</b>'+d+'</div></li>').join('');
 
