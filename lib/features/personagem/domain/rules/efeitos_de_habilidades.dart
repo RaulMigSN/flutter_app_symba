@@ -9,13 +9,13 @@ abstract final class EfeitosDeHabilidades {
   // Atributos e Vitalidade
   static const atributoExcepcional = 'atributo_excepcional'; // LB p. 116
   static const facanhaDeForca = 'facanha_de_forca'; // GAJ p. 66
-  static const herancaNatural = 'heranca_natural'; // GAJ p. 49
+  static const herancaNatural = 'heranca_natural'; // GAJ p. 48
   static const mortoVivo = 'morto_vivo'; // LB p. 200
 
   // Defesa
-  static const sextoSentido = 'sexto_sentido'; // LB p. 123, Adepto: Vigilante
+  static const sextoSentido = 'sexto_sentido'; // LB p. 124, Adepto: Vigilante
   static const tatico = 'tatico'; // LB p. 124, Adepto: Astuto
-  static const robusto = 'robusto'; // LB p. 109
+  static const robusto = 'robusto'; // LB p. 111
   static const homemDeArmas = 'homem_de_armas'; // LB p. 120
   static const combatenteDeEscudo = 'combatente_de_escudo'; // LB p. 116
   static const dancaDoManto = 'danca_do_manto'; // GAJ p. 64
@@ -23,7 +23,7 @@ abstract final class EfeitosDeHabilidades {
 
   // Proteção
   static const armadurado = 'armadurado'; // LB p. 198
-  static const instintoDeSobrevivencia = 'instinto_de_sobrevivencia'; // LB p. 109
+  static const instintoDeSobrevivencia = 'instinto_de_sobrevivencia'; // LB p. 108
 
   /// Armas que contam como cajado para Luta de Cajado (+2 em vez de +1).
   static const cajados = {'bordao', 'cajado'};

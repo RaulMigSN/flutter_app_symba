@@ -1,11 +1,25 @@
-# Regras de domínio: o que o app já calcula e o que falta
+# Regras de domínio: o que o app calcula e por quê
 
-Fontes: **LB** = Livro Básico; **GAJ** = Guia Avançado do Jogador.
-Números de página são do PDF quando marcados "PDF".
+Fontes: **LB** = Livro Básico; **GAJ** = Guia Avançado do Jogador (tradução final).
+As páginas são as impressas nos livros.
+
+## Para que serve o app
+
+O app é a **ficha do jogador**: guarda os personagens e o que acontece com eles.
+Ele **não rola dados e não faz testes**; as rolagens ficam na mesa. O mestre
+escreve a história e não usa o app.
+
+Por isso, uma regra só entra no app quando muda algo que fica escrito na ficha:
+um número calculado (Defesa, Proteção, Vitalidade...), um custo (Experiência,
+corrupção, dinheiro) ou uma escolha permitida ou proibida. Regras que dependem
+de uma rolagem ou da situação do momento ficam no texto da habilidade, com a
+página do livro.
+
+## Nomes
 
 Os nomes seguem a tradução final do GAJ, que chama a regra opcional de
-**Dádivas e Fardos**. Uma versão anterior da tradução usava "Benefícios" e outros
-nomes para cinco entradas. Só os nomes mudaram; as regras são as mesmas:
+**Dádivas e Fardos**. Uma versão anterior da tradução usava outros nomes. Só os
+nomes mudaram; as regras são as mesmas:
 
 | Versão anterior | Versão final |
 |---|---|
@@ -16,179 +30,197 @@ nomes para cinco entradas. Só os nomes mudaram; as regras são as mesmas:
 | Verdenato | Dedo Verde |
 | Maníaco (fardo) | Sanguinário (fardo) |
 
+## Onde está o código
+
 O domínio fica em `lib/features/personagem/domain` e `lib/features/compendio/domain`.
-Ele não depende de Flutter nem do banco. As fórmulas estão em
-`RegrasSymbaroum` (`domain/rules/regras_symbaroum.dart`) e as ações em
-`Personagem` (`domain/entities/personagem.dart`). Cada ação devolve `Sucesso` ou
-`Falha`, e cada regra abaixo tem teste em `test/features/personagem/domain`.
+Ele não depende de Flutter nem do banco.
+
+- Fórmulas gerais: `RegrasSymbaroum` (`domain/rules/regras_symbaroum.dart`).
+- Efeitos das habilidades: `EfeitosDeHabilidades` (`domain/rules/efeitos_de_habilidades.dart`).
+- Ações e valores calculados: `Personagem` (`domain/entities/personagem.dart`).
+
+Cada ação devolve `Sucesso` ou `Falha`, com a mensagem que o jogador vê. Cada
+regra abaixo tem teste em `test/features`.
 
 ---
 
-## 1. Implementado
+## 1. Regras opcionais
+
+A campanha usa só **Dádivas e Fardos** (GAJ p. 50), sempre ligada. As outras
+regras alternativas do GAJ (Sobrecarga, Talentos e as demais) não são usadas por
+enquanto e foram tiradas do app.
+
+### Combinações proibidas
+
+O capítulo de Dádivas e Fardos não traz uma lista de combinações proibidas. O
+app bloqueia os pares em que uma regra anula a outra, para que o jogador não
+pague por algo que não funciona:
+
+| Não podem ficar juntos | Motivo |
+|---|---|
+| Pés Leves e Lento | Uma dá mais deslocamento; a outra tira. |
+| Durável e Enfermo | Uma melhora os Testes de Morte e a cura; a outra piora. |
+| Privilegiado e Pária | Uma é status e riqueza na sociedade; a outra é exclusão. |
+
+Também há exigências do próprio texto do GAJ:
+
+| Regra | Como o app aplica |
+|---|---|
+| Sangue Negro exige Bestial | "O sangue negro sempre vem com" o fardo Bestial (GAJ p. 55): sem Bestial, o app não deixa comprar. |
+| Traços monstruosos | Só pela raça, por Sangue Negro (Arma Natural, Armadurado, Asas, Regeneração, Robusto) ou por Laço de Sangue (traços de outra raça). |
+| Exclusivos de ocupação ou arquétipo | As entradas marcadas "Apenas X" nas tabelas 3, 4 e 5 do GAJ só podem ser aprendidas por quem tem aquele arquétipo ou ocupação. A ocupação é texto livre; o app aceita variações de gênero e acento ("Templária" vale para "Templário"). |
+
+No seletor, uma entrada bloqueada aparece apagada com o motivo.
+
+---
+
+## 2. Implementado
 
 ### Criação do personagem
 
 | Regra | Como funciona no app | Fonte |
 |---|---|---|
-| Atributos de criação | Oito atributos entre 5 e 15, apenas um em 15, soma exatamente 80 (`Atributos.validarCriacao`). | LB |
-| Nome obrigatório | A criação falha se o nome estiver vazio. | — |
-| Experiência inicial | 50 XP para escolher habilidades. Cobre as duas formas do LB (duas em Novato e uma em Adepto, ou cinco em Novato) e o "início com Experiência livre" do GAJ. | LB, GAJ |
-| Vitalidade inicial cheia | Começa com a Vitalidade máxima. | LB |
-| Dinheiro inicial | 5 táleres (500 ortegas). | LB |
-| Raça e arquétipo | Enum `Raca` (10 raças do LB e do GAJ) e `Arquetipo` opcional. | LB, GAJ |
+| Atributos | Oito atributos entre 5 e 15, só um em 15, soma exatamente 80. | LB |
+| Nome | Obrigatório. | — |
+| Experiência inicial | 50 XP para escolher habilidades. | LB, GAJ |
+| Vitalidade inicial | Começa cheia. | LB |
+| Dinheiro inicial | 5 táleres. Pária começa com 5 xelins e Privilegiado com 50 táleres. | LB |
+| Raça e arquétipo | 10 raças do LB e do GAJ; arquétipo opcional. | LB, GAJ |
 | O que a raça dá de graça | O que a raça concede sem custo, mais uma dádiva à escolha quando houver. Fardo da raça dá +5 XP. | LB, GAJ |
 | O que a raça deixa comprar | Opcionais da raça, comprados na criação por 10 XP cada, o custo de uma habilidade. | LB, GAJ |
 
+### Vida
+
+| Regra | Como funciona no app | Fonte |
+|---|---|---|
+| Dano, cura e ajuste | Cada mudança pede um motivo opcional ("golpe do troll") e fica no **histórico de vida**, com data e Vitalidade resultante. A Vitalidade fica entre 0 e o máximo. | LB |
+| Desmaiado | Chegar a 0 de Vitalidade desmaia o personagem; a ficha lembra do Teste de Morte. Curar acorda. O jogador também pode marcar desmaiado à mão. | LB p. 160 |
+| Morto | O jogador marca a morte (o app não rola o Teste de Morte). Morto não sofre dano nem cura; "Trazer de volta" desfaz. Com Herança Natural, o app marca sozinho quando o Limiar de Dor chega a 0. | LB, GAJ p. 48 |
+| Acordar | Volta com pelo menos 1 de Vitalidade. | LB |
+
+### Anotações
+
+Uma aba de notas livres do jogador (título, texto e data), para pistas, nomes e
+dívidas. Fica no banco local junto do personagem.
+
 ### Valores calculados (nunca salvos)
 
-| Regra | Fórmula | Fonte |
+| Valor | Fórmula | Fonte |
 |---|---|---|
-| Vitalidade máxima | Vigoroso, com mínimo de 10 | LB |
-| Limiar de Dor | Vigoroso ÷ 2, arredondado para cima (usa o Vigoroso real, mesmo abaixo de 10) | LB |
-| Limiar de Corrupção | Resoluto ÷ 2, arredondado para cima | LB |
-| Marcado (recebe Estigma) | Corrupção permanente ≥ Limiar de Corrupção | LB |
-| Abominação | Corrupção total > Resoluto | LB |
-| Morrendo | Vitalidade atual = 0 | LB |
-| Defesa | Rápido − Obstrutiva da armadura vestida + bônus de escudo e de qualidades − Sobrecarga (se ligada) | LB, GAJ |
-| Mãos ocupadas | Soma das mãos dos itens equipados (arma pesada, longa e à distância: 2; uma mão, curta e escudo: 1) | LB |
-| Tradições do personagem | Tradições concedidas pelas habilidades aprendidas (Feitiçaria, Bruxaria, Teurgia, Simbolismo, Trovadorismo, Cajado e as do GAJ) | LB, GAJ |
+| Atributos efetivos | Atributos + Atributo Excepcional. Todos os valores abaixo usam estes. | LB p. 116 |
+| Vitalidade máxima | Vigoroso, mínimo 10. Façanha de Força: [Vigoroso +5]. | LB, GAJ p. 66 |
+| Limiar de Dor | Vigoroso ÷ 2, para cima. Herança Natural: −1 a cada 2 de corrupção permanente. Morto-Vivo: não usa (a ficha mostra "—"). | LB, GAJ p. 48, LB p. 200 |
+| Limiar de Corrupção | Resoluto ÷ 2, para cima. | LB |
+| Marcado e Abominação | Corrupção permanente ≥ limiar; corrupção total > Resoluto. | LB |
+| Defesa | Atributo de Defesa − Robusto − Obstrutiva + escudo + qualidades + habilidades (detalhes na seção 3). | LB, GAJ |
+| Proteção | Armadura vestida + proteções de habilidades e traços (seção 3). | LB |
+| Mãos ocupadas | Pesada, longa e à distância: 2; uma mão, curta e escudo: 1; broquel: 0. | LB |
+| Tradições | As que as habilidades aprendidas concedem. | LB, GAJ |
 
 ### Experiência
 
 | Regra | Como funciona no app | Fonte |
 |---|---|---|
-| Livro-caixa de XP | Cada ganho ou gasto é um lançamento com descrição e data; total ganho e não gasto são somas. | — |
-| Aprender habilidade, poder, ritual ou traço | 10 XP (Novato) | LB |
-| Evoluir | Adepto +20, Mestre +30 (acumulado: 10, 30, 60) | LB |
+| Livro-caixa | Cada ganho ou gasto é um lançamento com descrição e data. | — |
+| Habilidade, poder, ritual ou traço | Novato 10, Adepto +20, Mestre +30. | LB |
+| Dádiva | 5 XP; as acumuláveis custam 5 a cada compra, até +3. | GAJ p. 50–55 |
+| Fardo | Dá +5 XP. | GAJ p. 56 |
+| Limite recomendado | Aviso (não bloqueia) acima de 3 dádivas ou 2 fardos. | GAJ p. 50 |
 | Sem XP suficiente | A ação falha e nada muda. | LB |
-| Dádiva | 5 XP | GAJ p. 50 |
-| Dádiva acumulável (marcada com * no livro) | Cada compra extra custa 5 XP, até +3 | GAJ p. 50–55 |
-| Fardo | Dá +5 XP | GAJ p. 56 |
-| Limite recomendado | Aviso (não bloqueia) acima de 3 dádivas ou 2 fardos | GAJ p. 50 |
-| Dádivas e Fardos desligados | Se a campanha desliga a regra opcional, não é possível adquiri-los. | GAJ |
 
 ### Corrupção
 
 | Regra | Como funciona no app | Fonte |
 |---|---|---|
-| Temporária e permanente | Somadas no total; a temporária é zerada ao "Encerrar cena". | LB |
-| Aprender poder místico ou ritual | +1 de Corrupção permanente, exceto quando pertence a uma tradição que o personagem já tem | LB |
-| Estigmas | Lista livre no personagem; a ficha mostra quando ele fica marcado. | LB |
+| Temporária e permanente | Somadas no total; a temporária zera ao encerrar a cena. | LB |
+| Aprender poder ou ritual | +1 permanente, exceto se for de uma tradição do personagem. Poderes de várias tradições contam todas. | LB |
+| Estigmas | Lista livre; a ficha avisa quando o personagem fica marcado. | LB |
 
-### Combate e dano (o que a ficha registra)
-
-| Regra | Como funciona no app | Fonte |
-|---|---|---|
-| Sofrer dano e curar | A Vitalidade fica entre 0 e o máximo. | LB |
-| Mudar atributos | Ajusta a Vitalidade atual se o máximo cair. | LB |
-
-### Equipamento e dinheiro
+### Equipamento, dinheiro e artefatos
 
 | Regra | Como funciona no app | Fonte |
 |---|---|---|
-| Inventário | O mesmo item soma a quantidade; remover em parte ou tudo. | — |
-| Equipar | Respeita duas mãos e uma armadura só, com mensagem de erro explicando o motivo. | LB |
-| Qualidades | Catálogo com bônus de Defesa e marcação de qualidade mística. | LB |
-| Escudo | +1 na Defesa | LB |
-| Sobrecarga (opcional) | Cada item acima do Vigoroso dá −1 na Defesa. | GAJ |
-| Dinheiro | Uma conta em ortegas: 1 táler = 10 xelins = 100 ortegas. Não deixa gastar além do que tem. | LB |
+| Equipar | Duas mãos e uma armadura só, com o motivo quando falha. Robusto só veste armadura leve; Armadurado não veste armadura. | LB p. 111, p. 198 |
+| Qualidades | Bônus de Defesa (Equilibrada), Obstrutiva pela categoria, Flexível e Desajeitada, Reforçada já somada ao dado de proteção. | LB p. 152, GAJ p. 118 |
+| Escudo | +1 na Defesa. | LB |
+| Dinheiro | 1 táler = 10 xelins = 100 ortegas; não gasta além do que tem. | LB |
+| Vínculo de artefato | 1 XP ou 1 de Corrupção permanente, à escolha. | LB |
+| Herança (dádiva) | O jogador adiciona a arma ou armadura escolhida e responde "não" à pergunta de pagar. | GAJ p. 53 |
 
-### Artefatos
+### Catálogo
 
-| Regra | Como funciona no app | Fonte |
-|---|---|---|
-| Vínculo | Custa 1 XP ou 1 de Corrupção permanente, escolhido pelo jogador; não vincula duas vezes. | LB |
-| Poderes do artefato | Catálogo com ação, requisito e corrupção de uso. | LB |
+Fica em `assets/compendio/*.json`. Os textos são resumos ou referências de
+página, para o jogador conferir no livro; o app não copia o texto dos livros.
 
-### Catálogo (compêndio)
+| Parte | Conteúdo |
+|---|---|
+| Habilidades | 67 da Tabela 3 do GAJ (LB + GAJ), cada uma com os arquétipos para os quais é comum. |
+| Poderes místicos | 49 da Tabela 4, com todas as tradições de cada poder. |
+| Rituais | 66 da Tabela 5. |
+| Dádivas e fardos | 44 dádivas e 17 fardos do GAJ. |
+| Traços | 7 traços raciais e 7 monstruosos (os que um personagem pode ter: pela raça, Sangue Negro ou Laço de Sangue). |
+| Armas | 49: todas do LB e as das tabelas 13 e 14 do GAJ. Armas de cerco ficam de fora (não são carregadas). |
+| Armaduras | 20, do LB e da Tabela 16 do GAJ. |
+| Qualidades | 30, das quais 9 místicas. |
+| Elixires | 43, do LB e da Tabela 17 do GAJ. |
+| Itens comuns | 86: equipamento, recipientes, munição especial, ferramentas e armadilhas. |
+| Artefatos menores | 31, da Tabela 18 do GAJ. |
 
-O catálogo está em `assets/compendio/*.json` e é carregado no banco local.
-
-- **Habilidades:** 93 entradas no total.
-  - 14 habilidades, 7 traços, 6 traços monstruosos, 4 poderes místicos e 1 ritual.
-  - As 44 dádivas e os 17 fardos do GAJ.
-- **Itens:** 43 itens e 10 qualidades.
-  - 25 armas, 11 armaduras, 4 elixires e 3 itens comuns.
-
-Dádivas e fardos trazem só nome, tipo e referência de página. O texto completo é do livro.
+Quando a tradução final muda o nome de uma arma do LB (Espada de Duelo →
+Espada de Esgrima, Bordão → Cajado), o item mantém o nome do LB e cita o do GAJ.
+Laço de Sangue é dádiva e também ritual; por isso o ritual tem o id
+`laco_de_sangue_ritual`.
 
 ---
 
-## 2. Falta implementar
+## 3. Efeitos das habilidades
 
-A lista está em ordem de impacto na ficha: primeiro o que muda números que o jogador vê, depois o que é só registro.
+### Aplicados pelo app
 
-### 2.1 Efeitos de habilidades e traços nos valores calculados
+| Habilidade | Nível | O que muda na ficha | Fonte |
+|---|---|---|---|
+| Atributo Excepcional | Novato a Mestre | +1/+2/+3 no atributo escolhido ao aprender. | LB p. 116 |
+| Façanha de Força | Novato | Vitalidade máxima [Vigoroso +5]; Limiar de Dor igual. | GAJ p. 66 |
+| Herança Natural | — | Limiar de Dor −1 a cada 2 de corrupção permanente; em 0 o personagem morre. | GAJ p. 48 |
+| Morto-Vivo | — | Não usa Limiar de Dor. | LB p. 200 |
+| Sexto Sentido | Adepto | Defesa com Vigilante, se for maior que Rápido. | LB p. 124 |
+| Tático | Adepto | Defesa com Astuto, se for maior. | LB p. 124 |
+| Robusto | Novato a Mestre | Defesa [Rápido −2/−3/−4]; +1D4/1D6/1D8 de Proteção; mostra o dano extra corpo a corpo; só armadura leve. | LB p. 111 |
+| Homem-de-Armas | Novato | Armadura um passo acima (leve 1D6, média 1D8, pesada 1D10). | LB p. 120 |
+| Homem-de-Armas | Adepto | A armadura não penaliza mais a Defesa. | LB p. 120 |
+| Combatente de Escudo | Novato | Escudo dá +2 em vez de +1; armas de uma mão 1D10 e Curtas 1D8. Não vale com broquel. | LB p. 116 |
+| Luta de Cajado | Novato | +1 de Defesa com arma Longa; +2 com cajado. | GAJ p. 67 |
+| Dança do Manto | Novato | +1 de Defesa com uma mão livre (o manto). | GAJ p. 64 |
+| Armadurado | Novato a Mestre | Proteção natural 2/3/4; não veste armadura. | LB p. 198 |
+| Instinto de Sobrevivência | Adepto | +1D4 permanente na Proteção. | LB p. 108 |
 
-Hoje uma habilidade aprendida não altera nenhuma fórmula. Os livros pedem:
+A tela de Atributos mostra de onde vem cada parte: o atributo usado na
+Defesa, o bônus das habilidades e as fontes da Proteção.
 
-| Regra | Efeito esperado | Fonte |
+### Não aplicados, e por quê
+
+| Tipo de efeito | Exemplos | Por que não |
 |---|---|---|
-| Atributo Excepcional | +1, +2 ou +3 em um atributo escolhido (Novato, Adepto, Mestre). Precisa guardar qual atributo. | LB (PDF p. 114) |
-| Robusto (traço) | Proteção e dano extras e penalidade na Defesa, por nível. | LB (PDF p. 109) |
-| Homem-de-Armas | Melhora a armadura vestida (proteção e obstrução) conforme o nível. | LB |
-| Combatente de Escudo | Aumenta o bônus do escudo. | LB |
-| Acrobacias, Inabalável e similares | Efeitos situacionais: só texto, sem cálculo. | LB |
-| Dádivas acumuláveis | Somar o +N ao teste correspondente (ex.: Apostador +2 em Astuto ao apostar). | GAJ p. 52–55 |
-| Fardos com efeito numérico | Aplicar a penalidade descrita. | GAJ p. 56–58 |
-
-**Sugestão de modelo:** um campo `efeitos` na `Habilidade` do catálogo, com alvo, valor por nível e condição. `Personagem` somaria esses efeitos nas fórmulas. Assim o Django pode validar com a mesma tabela.
-
-### 2.2 Morte e recuperação
-
-| Regra | O que falta | Fonte |
-|---|---|---|
-| Teste de Morte | Ao chegar a 0, rolar 1d20 a cada turno: 1 acorda com 1 de Vitalidade, 20 morre, 11 a 19 contam uma falha, e três falhas matam. Guardar as falhas na ficha. | LB (PDF p. 159) |
-| Estabilizar | Cura herbal, Médico ou cura mística param os testes. | LB |
-| Recuperação natural | Vitalidade recuperada por dia de descanso. | LB |
-| Limiar de Dor em uso | Avisar quando um golpe único ultrapassa o Limiar de Dor (o alvo cai ou é derrubado). | LB |
-
-### 2.3 Corrupção ao usar poderes
-
-| Regra | O que falta | Fonte |
-|---|---|---|
-| Usar poder místico | 1d4 de Corrupção temporária a cada uso, ou só 1 se for de uma tradição do personagem. | LB (PDF p. 117–124) |
-| Ritual | 1d4 de Corrupção temporária, ou 1 com a tradição; alguns rituais dão corrupção permanente. | LB |
-| Artefatos | A corrupção de uso do poder (já no catálogo) ainda não é aplicada pelo app. | LB |
-| Tabela de Estigmas | Sortear ou escolher um Estigma do livro em vez de texto livre. | LB, GAJ |
-
-### 2.4 Regras do GAJ ainda não ligadas
-
-| Regra | O que falta | Fonte |
-|---|---|---|
-| Talentos | A flag existe em `RegrasDaCampanha`, mas não há ação. Falta gastar 1 XP ou 1 de corrupção numa ação heroica. | GAJ |
-| Habilidades arquetípicas | Exigem três habilidades da lista do arquétipo antes de aprender. | GAJ |
-| Profissões | Exigem todas as habilidades listadas, uma delas em Mestre. | GAJ |
-| Reputação | Valor que cresce com feitos e modifica Discreto e Persuasivo em testes sociais. | LB (PDF p. 107), GAJ |
-| Dádivas com pré-requisito | Algumas dádivas do GAJ são restritas a certas raças ou origens. O app ainda não verifica isso. | GAJ p. 52–55 |
-| Combinações incompatíveis | Dádivas e fardos que o livro proíbe juntos. | GAJ p. 56–58 |
-
-### 2.5 Combate (se o app for usado durante o jogo)
-
-Hoje o app é uma ficha, e as rolagens ficam na mesa. Se ele passar a rolar dados, faltam:
-
-| Regra | O que falta | Fonte |
-|---|---|---|
-| Teste de atributo | 1d20 ≤ atributo ± modificador | LB |
-| Ataque e Defesa | Ataque com Preciso contra a Defesa do alvo; o dano é o da arma menos a proteção da armadura | LB |
-| Iniciativa | Rápido, com Vigilante para desempatar | LB |
-| Qualidades de arma | Precisa, Balanceada, Longa e as demais aplicadas no teste ou no dano | LB |
-
-### 2.6 Catálogo incompleto
-
-| O que | Hoje | Falta |
-|---|---|---|
-| Habilidades do LB e do GAJ | 14 | Dezenas, com os três níveis cada. |
-| Poderes místicos e rituais | 4 | A lista de cada tradição. |
-| Traços raciais e monstruosos | 5 | Completar. |
-| Armas, armaduras, elixires e equipamento | 43 itens | Completar. |
-| Artefatos | Só os do jogador | Catálogo do livro. |
-
-O catálogo é dado, não código: crescer o JSON não exige mudar o domínio.
+| Bônus em teste ou segunda chance | Dádivas acumuláveis (Apostador, Cartógrafo...), Inabalável, Façanha de Força Adepto, Sanguinário | O app não faz testes. O bônus está no texto da dádiva ou habilidade. |
+| Efeitos de rolagem | Durável e Enfermo (Testes de Morte), Regeneração, Recuperação, Médico | Dependem de rolagem na mesa. |
+| Ativos e reações em combate | Ataque Furtivo, Finta, Amoque, Ataque Gêmeo, Tiro Rápido, a maioria dos poderes | Acontecem num turno específico; não mudam a ficha. Ataque Gêmeo também não mexe na Defesa no LB. |
+| Condicionais à situação | Amoque (Defesa como se Rápido fosse 5 enquanto dura), Sexto Sentido no escuro, Equestre | Valem só por um tempo; anotar na aba de Anotações se preciso. |
+| Ataque e iniciativa | Sexto Sentido Novato (Vigilante para atacar), Tático (Iniciativa), Guerreiro Natural, Arma Natural | Atributo de ataque e iniciativa só servem para testes. |
+| Poderes de artefato | Corrupção de uso | O jogador registra a corrupção quando usa. |
+| Místico Blindado | Armadura não atrapalha poderes | O app não aplica penalidade de armadura em poderes, porque não faz testes de poder. |
+| Homem-de-Armas com Armadurado | "Aumenta ainda mais a proteção" | O texto não diz quanto; o mestre decide. |
+| Herança Natural com corrupção temporária | A corrupção temporária vira sangramento | Depende da cena; o jogador registra o dano. |
+| Atributo Excepcional mais de uma vez | O LB permite uma vez por atributo | O app guarda uma habilidade por id; só a primeira escolha conta. |
+| Reputação, profissões e pré-requisitos de habilidades arquetípicas | — | Ficam para depois; não são pedidas hoje. |
 
 ---
 
-## 3. Fora do escopo do domínio
+## 4. Fora do escopo
 
-- **Aventuras, NPCs e monstros:** são do mestre, não da ficha do jogador.
-- **Campanha e grupo:** ficam para quando existir o servidor Django, que vai guardar as regras opcionais por campanha em vez de por personagem.
+- **Rolagens e testes:** atributo, ataque, dano, Teste de Morte, iniciativa,
+  corrupção de uso de poderes. O app registra o resultado que o jogador informa.
+- **Aventuras, NPCs e monstros:** são do mestre.
+- **Campanha e grupo:** ficam para o servidor Django, que vai guardar as regras
+  da campanha.
+- **Regras alternativas do GAJ além de Dádivas e Fardos:** desligadas por
+  enquanto.

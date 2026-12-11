@@ -139,7 +139,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 <thead><tr><th>Conceito</th><th>Fonte</th><th>Como entra no modelo</th></tr></thead>
 <tbody id="liv"></tbody>
 </table></div>
-<p class="note">LB = Livro Básico; GAJ = Guia Avançado do Jogador. Regras opcionais do GAJ (Dádivas e Fardos, XP livre, Sobrecarga, Talentos) ficam ligadas ou desligadas em <code>RegrasDaCampanha</code>.</p>
+<p class="note">LB = Livro Básico; GAJ = Guia Avançado do Jogador. O app é a ficha do jogador: guarda os personagens e não rola dados. Das regras alternativas do GAJ, só Dádivas e Fardos é usada, sempre ligada em <code>RegrasDaCampanha</code>.</p>
 </div></section>
 
 <section class="band" id="regras"><div class="in">
@@ -211,7 +211,8 @@ rows('mud',[
 ['Usuario com login e senha','Jogador simples (id, nome)','App local não precisa de senha; com Django, a autenticação fica no servidor'],
 ['Personagem com ~40 campos','Personagem + Atributos, Corrupcao, Experiencia, Perfil, Dinheiro','Blocos pequenos, cada um com suas regras e testes'],
 ['Vitalidade máxima, limiares e defesa salvos','Calculados (<code>/</code>)','Nunca ficam desatualizados'],
-['Equipamento, Armas e Armadura em listas separadas','ItemDoInventario único (quantidade, equipado)','Uma lista; permite a regra de Sobrecarga'],
+['Equipamento, Armas e Armadura em listas separadas','ItemDoInventario único (quantidade, equipado)','Uma lista só, com o que está equipado'],
+['Vida só como número','Vitalidade + EstadoDeSaude + histórico de RegistroDeVida','Desmaiado e morto; cada dano ou cura com motivo e data'],
 ['Qualidade 0..1','Qualidade 0..*','Itens com várias qualidades'],
 ['TipoEquipamento misturado','CategoriaArma, PesoArmadura e tipo do item','Cada enum diz uma coisa só'],
 ['Poder (de artefato)','PoderDeArtefato','Não confundir com Poder Místico'],
@@ -221,24 +222,27 @@ rows('mud',[
 ]);
 
 rows('liv',[
-['Arquétipo (Guerreiro, Místico, Ladino, Caçador) e Habilidade Arquetípica','LB + GAJ','Enum Arquetipo; a habilidade exige 3 da lista do arquétipo'],
+['Arquétipo (Guerreiro, Místico, Ladino, Caçador) e exclusivos de ocupação','LB + GAJ','Enum Arquetipo; Habilidade.restritoA bloqueia quem não tem o arquétipo ou a ocupação ("Apenas Templário")'],
 ['Profissões','GAJ','Pré-requisito: todas as habilidades listadas, uma em Mestre'],
 ['Traços raciais e traços monstruosos','LB + GAJ','Tipos de habilidade; a raça traz os traços iniciais'],
-['Dádivas e Fardos','GAJ','Tipos dadiva e fardo de Habilidade; dádiva custa 5 XP, fardo dá +5 XP; algumas dádivas acumulam até +3'],
+['Dádivas e Fardos','GAJ','Tipos dadiva e fardo de Habilidade; dádiva custa 5 XP, fardo dá +5 XP; algumas dádivas acumulam até +3. Pares que se anulam não podem ser escolhidos juntos; Sangue Negro exige Bestial'],
+['Efeitos permanentes das habilidades','LB + GAJ','EfeitosDeHabilidades: Atributo Excepcional, Robusto, Homem-de-Armas, Combatente de Escudo, Tático e outros mudam Defesa, Proteção, Vitalidade e Limiar de Dor'],
 ['O que a raça dá e o que pode comprar','LB + GAJ','O que a raça dá de graça, uma escolha entre dádivas e opcionais comprados na criação. Ficam marcados como daRaca'],
-['Tradições místicas','LB + GAJ','Ter a tradição evita a corrupção permanente ao aprender poderes dela'],
+['Tradições místicas','LB + GAJ','Habilidade.tradicoes (um poder pode ser de várias); ter a tradição evita a corrupção permanente ao aprender'],
 ['Rituais','LB + GAJ','Tipo de habilidade; mesma regra de corrupção dos poderes'],
 ['Vínculo com artefato e Artefatos Menores','LB + GAJ','ArtefatoDoPersonagem.vinculo'],
 ['Estigmas','LB','Lista no Personagem; aparece ao ficar marcado'],
 ['Grupo (nome e objetivo)','Ficha oficial','Entidade opcional, futura'],
-['XP livre, Sobrecarga, Talentos','GAJ','Opções em RegrasDaCampanha']
+['Outras regras alternativas (Sobrecarga, Talentos...)','GAJ','Fora por enquanto: a campanha usa só Dádivas e Fardos']
 ]);
 
 rows('reg',[
-['Vitalidade máxima','Vigoroso, nunca abaixo de 10','LB'],
-['Limiar de Dor','Vigoroso ÷ 2, arredondado para cima','LB'],
+['Vitalidade máxima','Vigoroso, nunca abaixo de 10; Façanha de Força: Vigoroso +5','LB + GAJ'],
+['Limiar de Dor','Vigoroso ÷ 2, arredondado para cima; Herança Natural reduz com a corrupção','LB + GAJ'],
+['Vitalidade 0','Desmaia; curar acorda; o jogador marca a morte','LB'],
 ['Limiar de Corrupção','Resoluto ÷ 2, arredondado para cima','LB'],
-['Defesa','Rápido − Obstrutiva da armadura + bônus de escudo (+ Sobrecarga, se ligada)','LB + GAJ'],
+['Defesa','Rápido (ou Vigilante/Astuto com Sexto Sentido/Tático Adepto) − Robusto − Obstrutiva + escudo + habilidades','LB + GAJ'],
+['Proteção','Armadura (um passo acima com Homem-de-Armas) + Robusto, Armadurado, Instinto de Sobrevivência','LB'],
 ['Marcado (Estigma)','Corrupção permanente ≥ Limiar de Corrupção','LB'],
 ['Abominação','Corrupção total &gt; Resoluto','LB'],
 ['Custos de XP','Novato 10 · Adepto +20 · Mestre +30 · Dádiva 5 · Fardo +5','LB + GAJ'],
@@ -246,8 +250,8 @@ rows('reg',[
 ['Vincular artefato','1 XP ou 1 de corrupção permanente','LB'],
 ['Atributos na criação','Entre 5 e 15, só um 15, soma 80','LB'],
 ['Mãos ocupadas','Pesada, Longa e à distância: 2 · Uma mão, Curta e escudo: 1 · máximo 2','LB'],
-['Dinheiro','1 táler = 10 xelins = 100 ortegas; começa com 5 táleres','LB'],
-['Sobrecarga (opcional)','Itens acima do Vigoroso: −1 na Defesa por item','GAJ']
+['Dinheiro','1 táler = 10 xelins = 100 ortegas; começa com 5 táleres (Pária 5 xelins, Privilegiado 50 táleres)','LB'],
+['Combinações proibidas','Pés Leves × Lento, Durável × Enfermo, Privilegiado × Pária','GAJ']
 ]);
 
 cards('dj',[
@@ -282,22 +286,26 @@ document.getElementById('cp').addEventListener('click',async e=>{try{await navig
 /* Diagrama de classes */
 const B=[
 {id:'jog',x:316,y:20,w:250,s:'entidade',t:'Jogador',a:['id: String (UUID)','nome: String','atualizadoEm: DateTime']},
-{id:'per',x:316,y:140,w:250,s:'entidade',t:'Personagem',a:['id: String (UUID)','jogadorId: String','nome, ocupacao: String','raca: Raca · arquetipo: Arquetipo?','perfil: Perfil','atributos: Atributos','vitalidadeAtual: int','corrupcao: Corrupcao','experiencia: Experiencia','dinheiro: Dinheiro','estigmas: List<String>','regras: RegrasDaCampanha','atualizadoEm: DateTime','/vitalidadeMaxima · /limiarDeDor','/limiarCorrupcao · /defesa','/marcado · /abominacao','/dadivas · /fardos (GAJ)','aprender() · sofrerDano() · curar()','equipar() · vincularArtefato()']},
-{id:'perf',x:316,y:520,w:250,s:'value object',t:'Perfil',vo:1,a:['idade: int · altura, peso: double','aparencia, historico: String','sombra, citacao: String','objetivoPessoal: String','amigosECompanheiros: String','imagem: bytes?']},
-{id:'din',x:316,y:690,w:250,s:'value object',t:'Dinheiro',vo:1,a:['ortegas: int','/taleres · /xelins','somar() · gastar() · formatar()']},
-{id:'raca',x:316,y:800,w:250,s:'enum',t:'Raca',vo:1,a:['raças jogáveis','concessoesDaRaca() → ConcessaoRacial']},
+{id:'per',x:316,y:140,w:250,s:'entidade',t:'Personagem',a:['id: String (UUID)','jogadorId: String','nome, ocupacao: String','raca: Raca · arquetipo: Arquetipo?','perfil: Perfil','atributos: Atributos','vitalidadeAtual: int','corrupcao: Corrupcao','experiencia: Experiencia','dinheiro: Dinheiro','estigmas: List<String>','estado: EstadoDeSaude','regras: RegrasDaCampanha','atualizadoEm: DateTime','/atributosEfetivos · /vitalidadeMaxima','/limiarDeDor · /limiarCorrupcao','/defesa · /protecao: Protecao','/marcado · /abominacao','aprender() · sofrerDano() · curar()','marcarEstado() · salvarAnotacao()','equipar() · vincularArtefato()']},
+{id:'perf',x:316,y:560,w:250,s:'value object',t:'Perfil',vo:1,a:['idade: int · altura, peso: double','aparencia, historico: String','sombra, citacao: String','objetivoPessoal: String','amigosECompanheiros: String','imagem: bytes?']},
+{id:'din',x:316,y:730,w:250,s:'value object',t:'Dinheiro',vo:1,a:['ortegas: int','/taleres · /xelins','somar() · gastar() · formatar()']},
+{id:'raca',x:316,y:840,w:250,s:'enum',t:'Raca',vo:1,a:['raças jogáveis','concessoesDaRaca() → ConcessaoRacial']},
 {id:'atr',x:16,y:140,w:250,s:'value object',t:'Atributos',vo:1,a:['astuto, discreto, persuasivo, preciso','rapido, resoluto, vigilante, vigoroso','validarCriacao(): List<String>']},
 {id:'cor',x:16,y:250,w:250,s:'value object',t:'Corrupcao',vo:1,a:['permanente, temporaria: int','/total: int','limparTemporaria()']},
 {id:'exp',x:16,y:360,w:250,s:'value object',t:'Experiencia',vo:1,a:['lancamentos: List<LancamentoXp>','/totalGanho: int','/disponivel: int']},
 {id:'lxp',x:16,y:490,w:250,s:'value object',t:'LancamentoXp',vo:1,a:['descricao: String','valor: int (+ ganho, − gasto)','data: DateTime']},
-{id:'reg',x:16,y:620,w:250,s:'value object',t:'RegrasDaCampanha',vo:1,a:['dadivasEFardos: bool','xpLivreInicial: bool','sobrecarga: bool','talentos: bool']},
-{id:'hap',x:616,y:140,w:230,s:'entidade',t:'HabilidadeAprendida',a:['habilidade: Habilidade (salva o id)','nivel: NivelHabilidade','daRaca: bool (dada pela raça)','/bonus: int (dádiva +1 a +3)']},
+{id:'reg',x:16,y:620,w:250,s:'value object',t:'RegrasDaCampanha',vo:1,a:['dadivasEFardos: bool (sempre ligada)']},
+{id:'rv',x:16,y:710,w:250,s:'value object',t:'RegistroDeVida',vo:1,a:['data: DateTime','variacao: int (− dano, + cura)','vitalidade: int · motivo: String']},
+{id:'est',x:16,y:820,w:250,s:'enum',t:'EstadoDeSaude',vo:1,a:['consciente, desmaiado, morto']},
+{id:'ano',x:16,y:900,w:250,s:'entidade',t:'Anotacao',a:['id: String (UUID)','titulo, texto: String','atualizadaEm: DateTime']},
+{id:'prot',x:316,y:960,w:250,s:'value object',t:'Protecao',vo:1,a:['dados: List<Dado> · fixa: int','fontes: List<String>','calculada por EfeitosDeHabilidades']},
+{id:'hap',x:616,y:140,w:230,s:'entidade',t:'HabilidadeAprendida',a:['habilidade: Habilidade (salva o id)','nivel: NivelHabilidade','daRaca: bool (dada pela raça)','escolha: String? (Atributo Excepcional)','/bonus: int (dádiva +1 a +3)']},
 {id:'inv',x:616,y:300,w:230,s:'entidade',t:'ItemDoInventario',a:['id: String (UUID)','item: Item (salva o id)','quantidade: int','equipado: bool']},
 {id:'art',x:616,y:640,w:230,s:'entidade',t:'ArtefatoDoPersonagem',a:['id: String (UUID)','artefato: Artefato (salva o id)','vinculo: FormaVinculo']},
-{id:'hab',x:896,y:140,w:210,s:'catálogo',t:'Habilidade',c:1,a:['id, nome: String','tipo: TipoHabilidade','tradicao: Tradicao?','descricoes: List','acumulavel: bool (até +3)']},
+{id:'hab',x:896,y:140,w:210,s:'catálogo',t:'Habilidade',c:1,a:['id, nome: String','tipo: TipoHabilidade','tradicoes: List<Tradicao>','restritoA: String? (ocupação)','fonte, pagina','descricoes: List','acumulavel: bool (até +3)']},
 {id:'desc',x:1126,y:140,w:190,s:'catálogo',t:'DescricaoNivel',c:1,a:['nivel: NivelHabilidade','acao: TipoAcao','texto: String']},
-{id:'item',x:896,y:290,w:210,s:'catálogo, abstrata',t:'Item',c:1,a:['id, nome: String','preco: Dinheiro','qualidades: List<Qualidade>','/maos · /bonusDefesa: int']},
-{id:'qual',x:1126,y:290,w:190,s:'catálogo',t:'Qualidade',c:1,a:['nome, descricao: String','mistica: bool','bonusDefesa: int']},
+{id:'item',x:896,y:315,w:210,s:'catálogo, abstrata',t:'Item',c:1,a:['id, nome: String','preco: Dinheiro','qualidades: List<Qualidade>','/maos · /bonusDefesa: int']},
+{id:'qual',x:1126,y:315,w:190,s:'catálogo',t:'Qualidade',c:1,a:['nome, descricao: String','mistica: bool','bonusDefesa: int']},
 {id:'arma',x:636,y:470,w:200,s:'catálogo',t:'Arma',c:1,a:['categoria: CategoriaArma','dano: Dado']},
 {id:'armd',x:856,y:470,w:200,s:'catálogo',t:'Armadura',c:1,a:['peso: PesoArmadura','protecao: Dado','obstrutiva: int']},
 {id:'elix',x:1076,y:470,w:115,s:'catálogo',t:'Elixir',c:1,a:['efeito']},
@@ -312,7 +320,7 @@ const E=[
 ['per','hap','co','0..*'],['per','inv','co','0..*'],['per','art','co','0..*'],
 ['hap','hab','as','','ref. id'],['hab','desc','co','0..3'],['inv','item','as','','ref. id'],['item','qual','as','0..*'],
 ['arma','item','in'],['armd','item','in'],['elix','item','in'],['com','item','in'],
-['art','artf','as','','ref. id'],['raca','conc','as'],['conc','tipo','as'],['artf','pod','co','1..*']
+['art','artf','as','','ref. id'],['per','rv','co','0..*'],['per','est','as'],['per','ano','co','0..*'],['raca','conc','as'],['conc','tipo','as'],['artf','pod','co','1..*']
 ];
 const L=16,H0=38,box={};
 B.forEach(b=>{b.h=H0+b.a.length*L+8;box[b.id]=b});
