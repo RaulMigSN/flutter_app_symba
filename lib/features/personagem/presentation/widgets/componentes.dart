@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/resultado.dart';
+import 'ficha_visual.dart';
 
 /// Campo pequeno com rótulo e valor (Máxima 10). Use dentro de um Row.
 class MinorAttributeField extends StatelessWidget {
@@ -9,13 +10,7 @@ class MinorAttributeField extends StatelessWidget {
   final Color? destaque;
   final VoidCallback? onTap;
 
-  const MinorAttributeField({
-    required this.label,
-    required this.value,
-    this.destaque,
-    this.onTap,
-    super.key,
-  });
+  const MinorAttributeField({required this.label, required this.value, this.destaque, this.onTap, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -23,22 +18,20 @@ class MinorAttributeField extends StatelessWidget {
     return Expanded(
       child: Column(
         children: [
-          Text(label, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w600)),
+          Text(label.toUpperCase(), textAlign: TextAlign.center, style: EstiloFicha.rotulo(context)),
           const SizedBox(height: 4),
           Material(
-            color: destaque?.withValues(alpha: .15) ?? cores.surfaceContainerHigh,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-              side: BorderSide(color: destaque ?? cores.outlineVariant),
+            color: destaque?.withValues(alpha: .15) ?? cores.surfaceContainerHighest,
+            shape: BeveledRectangleBorder(
+              borderRadius: BorderRadius.circular(9),
+              side: BorderSide(color: destaque ?? cores.outline, width: 1.2),
             ),
             child: InkWell(
-              borderRadius: BorderRadius.circular(10),
               onTap: onTap,
               child: SizedBox(
-                height: 50,
+                height: 56,
                 child: Center(
-                  child: Text(value,
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: destaque)),
+                  child: Text(value, style: EstiloFicha.valor.copyWith(color: destaque)),
                 ),
               ),
             ),
@@ -49,27 +42,76 @@ class MinorAttributeField extends StatelessWidget {
   }
 }
 
-/// Rótulo em negrito com o texto embaixo; esconde-se se vazio e [ocultarVazio].
+/// Campo da ficha numa caixa de cantos chanfrados: rótulo pequeno em
+/// maiúsculas no topo, como na ficha impressa, e o valor embaixo.
 class CampoRotulado extends StatelessWidget {
   final String rotulo;
   final String texto;
   final bool ocultarVazio;
+  final bool direita;
 
-  const CampoRotulado(this.rotulo, this.texto, {this.ocultarVazio = false, super.key});
+  const CampoRotulado(this.rotulo, this.texto, {this.ocultarVazio = false, this.direita = false, super.key});
 
   @override
   Widget build(BuildContext context) {
     if (ocultarVazio && texto.trim().isEmpty) return const SizedBox.shrink();
+    final tema = Theme.of(context);
+    final alinhamento = direita ? CrossAxisAlignment.end : CrossAxisAlignment.start;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(rotulo, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-          const SizedBox(height: 4),
-          Text(texto.trim().isEmpty ? '—' : texto, style: const TextStyle(fontSize: 16)),
-        ],
+      padding: const EdgeInsets.only(bottom: 10),
+      child: CaixaChanfrada(
+        child: Column(
+          crossAxisAlignment: alinhamento,
+          children: [
+            Text(
+              rotulo.toUpperCase(),
+              textAlign: direita ? TextAlign.right : TextAlign.left,
+              style: tema.textTheme.labelSmall?.copyWith(
+                letterSpacing: 1,
+                color: tema.colorScheme.secondary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              texto.trim().isEmpty ? '—' : texto,
+              textAlign: direita ? TextAlign.right : TextAlign.left,
+              style: tema.textTheme.bodyLarge,
+            ),
+          ],
+        ),
       ),
+    );
+  }
+}
+
+/// Moldura de cantos cortados usada nos campos da ficha.
+class CaixaChanfrada extends StatelessWidget {
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final Color? cor;
+
+  const CaixaChanfrada({
+    required this.child,
+    this.padding = const EdgeInsets.fromLTRB(12, 8, 12, 10),
+    this.cor,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cores = Theme.of(context).colorScheme;
+    return Container(
+      width: double.infinity,
+      padding: padding,
+      decoration: ShapeDecoration(
+        color: cor ?? cores.surfaceContainerLowest,
+        shape: BeveledRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: BorderSide(color: cores.outline, width: 1),
+        ),
+      ),
+      child: child,
     );
   }
 }
@@ -81,16 +123,16 @@ class TituloSecao extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 24, bottom: 8),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(texto, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            ),
-            ?acao,
-          ],
+    padding: const EdgeInsets.only(top: 24, bottom: 8),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(texto, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         ),
-      );
+        ?acao,
+      ],
+    ),
+  );
 }
 
 /// Botão de lista no estilo das telas originais: nome à esquerda, detalhe à direita.
@@ -112,32 +154,30 @@ class BotaoDeLista extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-        child: ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-            alignment: Alignment.centerLeft,
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+    child: ElevatedButton(
+      style: ElevatedButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        alignment: Alignment.centerLeft,
+      ),
+      onPressed: onPressed,
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(titulo, style: const TextStyle(fontSize: 16)),
+                if (subtitulo != null) Text(subtitulo!, style: Theme.of(context).textTheme.bodySmall),
+              ],
+            ),
           ),
-          onPressed: onPressed,
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(titulo, style: const TextStyle(fontSize: 16)),
-                    if (subtitulo != null)
-                      Text(subtitulo!, style: Theme.of(context).textTheme.bodySmall),
-                  ],
-                ),
-              ),
-              if (detalhe != null)
-                Text(detalhe!, style: const TextStyle(fontWeight: FontWeight.bold)),
-              ?fim,
-            ],
-          ),
-        ),
-      );
+          if (detalhe != null) Text(detalhe!, style: const TextStyle(fontWeight: FontWeight.bold)),
+          ?fim,
+        ],
+      ),
+    ),
+  );
 }
 
 /// Cartão de texto rolável usado nos detalhes (descrição, níveis, poderes).
@@ -147,13 +187,7 @@ class CartaoDeTexto extends StatelessWidget {
   final String titulo;
   final String texto;
 
-  const CartaoDeTexto({
-    required this.titulo,
-    required this.texto,
-    this.esquerda,
-    this.direita,
-    super.key,
-  });
+  const CartaoDeTexto({required this.titulo, required this.texto, this.esquerda, this.direita, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -174,15 +208,20 @@ class CartaoDeTexto extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [Text(esquerda ?? '', style: rotulo), Text(direita ?? '', style: rotulo)],
+                    children: [
+                      Text(esquerda ?? '', style: rotulo),
+                      Text(direita ?? '', style: rotulo),
+                    ],
                   ),
                 ),
               Text(titulo, style: tema.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
               Expanded(
                 child: SingleChildScrollView(
-                  child: Text(texto.trim().isEmpty ? 'Sem descrição. Consulte o livro.' : texto,
-                      style: tema.bodyLarge),
+                  child: Text(
+                    texto.trim().isEmpty ? 'Sem descrição. Consulte o livro.' : texto,
+                    style: tema.bodyLarge,
+                  ),
                 ),
               ),
             ],

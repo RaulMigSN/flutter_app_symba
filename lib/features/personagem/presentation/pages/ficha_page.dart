@@ -70,24 +70,15 @@ class _FichaPageState extends ConsumerState<FichaPage> {
               ArtefatosPage(personagem: p),
             ],
           ),
-          bottomNavigationBar: NavigationBarTheme(
-            // Seis abas em 360 dp: rótulo menor para "Habilidades" caber numa linha.
-            data: NavigationBarThemeData(
-              labelTextStyle: WidgetStatePropertyAll(Theme.of(context).textTheme.labelSmall),
-            ),
-            child: NavigationBar(
-              selectedIndex: _atual,
-              labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
-              onDestinationSelected: (i) => _paginas.animateToPage(
-                i,
-                duration: const Duration(milliseconds: 250),
-                curve: Curves.easeOut,
-              ),
-              destinations: [
-                for (final (icone, rotulo, nome) in _abas)
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: _atual,
+            labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
+            onDestinationSelected: (i) =>
+                _paginas.animateToPage(i, duration: const Duration(milliseconds: 250), curve: Curves.easeOut),
+            destinations: [
+              for (final (icone, rotulo, nome) in _abas)
                 NavigationDestination(icon: Icon(icone), label: rotulo, tooltip: nome),
-              ],
-            ),
+            ],
           ),
         );
       },

@@ -34,8 +34,13 @@ Future<int?> pedirNumero(BuildContext context, String titulo, {String? ajuda, in
 }
 
 /// Pede um texto (uma ou várias linhas).
-Future<String?> pedirTexto(BuildContext context, String titulo,
-    {String inicial = '', String? rotulo, int linhas = 1}) {
+Future<String?> pedirTexto(
+  BuildContext context,
+  String titulo, {
+  String inicial = '',
+  String? rotulo,
+  int linhas = 1,
+}) {
   final controle = TextEditingController(text: inicial);
   return showDialog<String>(
     context: context,
@@ -96,8 +101,12 @@ Future<Dinheiro?> pedirDinheiro(BuildContext context, String titulo) {
   );
 }
 
-Future<bool> confirmar(BuildContext context, String titulo, String mensagem,
-    {String acao = 'Confirmar'}) async {
+Future<bool> confirmar(
+  BuildContext context,
+  String titulo,
+  String mensagem, {
+  String acao = 'Confirmar',
+}) async {
   final r = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(

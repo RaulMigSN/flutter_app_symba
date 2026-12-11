@@ -2,6 +2,20 @@ import 'package:flutter/material.dart';
 
 import '../../../compendio/domain/entities/enums.dart';
 
+/// Tipografia única dos números e rótulos da ficha, para que o losango,
+/// os atributos e os campos menores tenham o mesmo tamanho.
+abstract final class EstiloFicha {
+  static const valor = TextStyle(fontSize: 24, fontWeight: FontWeight.bold, height: 1.1);
+
+  static TextStyle rotulo(BuildContext context) => TextStyle(
+    fontSize: 9.5,
+    fontWeight: FontWeight.w700,
+    letterSpacing: .6,
+    height: 1.15,
+    color: Theme.of(context).colorScheme.onSurfaceVariant,
+  );
+}
+
 /// O losango em X da ficha oficial: Limiar de Dor em cima, Vitalidade
 /// Máxima à esquerda, Corrupção Permanente à direita e Limiar de
 /// Corrupção embaixo.
@@ -24,8 +38,8 @@ class LosangoVitalidade extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cores = Theme.of(context).colorScheme;
-    final rotulo = Theme.of(context).textTheme.labelSmall?.copyWith(fontSize: 9, letterSpacing: .3, height: 1.1);
-    const valor = TextStyle(fontSize: 22, fontWeight: FontWeight.bold);
+    final rotulo = EstiloFicha.rotulo(context);
+    const valor = EstiloFicha.valor;
 
     Widget quadrante(String r, int v, {Color? cor, bool rotuloEmCima = false}) {
       final textoValor = Text('$v', style: valor.copyWith(color: cor));
@@ -37,34 +51,46 @@ class LosangoVitalidade extends StatelessWidget {
     }
 
     return Semantics(
-      label: 'Vitalidade máxima $vitalidadeMaxima, limiar de dor $limiarDeDor, '
+      label:
+          'Vitalidade máxima $vitalidadeMaxima, limiar de dor $limiarDeDor, '
           'corrupção permanente $corrupcaoPermanente, limiar de corrupção $limiarDeCorrupcao',
       excludeSemantics: true,
       child: AspectRatio(
         aspectRatio: 1.35,
         child: CustomPaint(
           painter: _LosangoPainter(linha: cores.onSurface, fundo: cores.surfaceContainerHighest),
-          child: LayoutBuilder(builder: (context, c) {
-            final w = c.maxWidth, h = c.maxHeight;
-            // O X divide o losango em quatro losangos menores; cada valor vai
-            // no centro do seu, numa caixa que cabe dentro dele.
-            Widget em(double cx, double cy, Widget filho) => Positioned(
-                  left: cx - w / 8,
-                  width: w / 4,
-                  top: cy - h / 8,
-                  height: h / 4,
-                  child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: filho)),
-                );
-            return Stack(
-              children: [
-                em(w / 2, h / 4, quadrante('LIMIAR\nDE DOR', limiarDeDor, rotuloEmCima: true)),
-                em(w / 4, h / 2, quadrante('VITALIDADE\nMÁXIMA', vitalidadeMaxima)),
-                em(w * 3 / 4, h / 2,
-                    quadrante('CORRUPÇÃO\nPERMANENTE', corrupcaoPermanente, cor: marcado ? cores.error : null)),
-                em(w / 2, h * 3 / 4, quadrante('LIMIAR DE\nCORRUPÇÃO', limiarDeCorrupcao)),
-              ],
-            );
-          }),
+          child: LayoutBuilder(
+            builder: (context, c) {
+              final w = c.maxWidth, h = c.maxHeight;
+              // O X divide o losango em quatro losangos menores; cada valor vai
+              // no centro do seu, numa caixa que cabe dentro dele.
+              Widget em(double cx, double cy, Widget filho) => Positioned(
+                left: cx - w / 8,
+                width: w / 4,
+                top: cy - h / 8,
+                height: h / 4,
+                child: Center(
+                  child: FittedBox(fit: BoxFit.scaleDown, child: filho),
+                ),
+              );
+              return Stack(
+                children: [
+                  em(w / 2, h / 4, quadrante('LIMIAR\nDE DOR', limiarDeDor, rotuloEmCima: true)),
+                  em(w / 4, h / 2, quadrante('VITALIDADE\nMÁXIMA', vitalidadeMaxima)),
+                  em(
+                    w * 3 / 4,
+                    h / 2,
+                    quadrante(
+                      'CORRUPÇÃO\nPERMANENTE',
+                      corrupcaoPermanente,
+                      cor: marcado ? cores.error : null,
+                    ),
+                  ),
+                  em(w / 2, h * 3 / 4, quadrante('LIMIAR DE\nCORRUPÇÃO', limiarDeCorrupcao)),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
@@ -92,8 +118,11 @@ class _LosangoPainter extends CustomPainter {
     canvas.drawPath(losango, traco);
     // O X: cada diagonal liga o meio de um lado ao meio do lado oposto.
     canvas.drawLine(Offset(s.width * .25, s.height * .25), Offset(s.width * .75, s.height * .75), traco);
-    canvas.drawLine(Offset(s.width * .75, s.height * .25), Offset(s.width * .25, s.height * .75),
-        traco..strokeWidth = 3);
+    canvas.drawLine(
+      Offset(s.width * .75, s.height * .25),
+      Offset(s.width * .25, s.height * .75),
+      traco..strokeWidth = 3,
+    );
   }
 
   @override
@@ -111,9 +140,9 @@ class CaixaDeAtributo extends StatelessWidget {
   Widget build(BuildContext context) {
     final cores = Theme.of(context).colorScheme;
     BeveledRectangleBorder borda(double raio, double largura) => BeveledRectangleBorder(
-          borderRadius: BorderRadius.circular(raio),
-          side: BorderSide(color: cores.onSurface, width: largura),
-        );
+      borderRadius: BorderRadius.circular(raio),
+      side: BorderSide(color: cores.onSurface, width: largura),
+    );
     return Semantics(
       label: '$nome $valor',
       excludeSemantics: true,
@@ -126,16 +155,12 @@ class CaixaDeAtributo extends StatelessWidget {
           child: Column(
             children: [
               Expanded(
-                child: Center(
-                  child: Text('$valor', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
-                ),
+                child: Center(child: Text('$valor', style: EstiloFicha.valor)),
               ),
               Padding(
                 padding: const EdgeInsets.only(bottom: 8, left: 2, right: 2),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(nome, style: Theme.of(context).textTheme.labelSmall),
-                ),
+                // Tamanho fixo: o mesmo para os oito nomes (PERSUASIVO é o maior).
+                child: Text(nome, maxLines: 1, softWrap: false, style: EstiloFicha.rotulo(context)),
               ),
             ],
           ),
@@ -176,8 +201,10 @@ class NiveisNAM extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(n.rotulo[0],
-                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: cor)),
+                  Text(
+                    n.rotulo[0],
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: cor),
+                  ),
                 ],
               ),
             ),

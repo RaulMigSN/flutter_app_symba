@@ -42,8 +42,8 @@ class ResumoPage extends ConsumerWidget {
           IconButton(
             tooltip: 'Editar dados',
             icon: const Icon(Icons.edit_outlined),
-            onPressed: () => Navigator.push(
-                context, MaterialPageRoute(builder: (_) => EditarDadosPage(personagem: p))),
+            onPressed: () =>
+                Navigator.push(context, MaterialPageRoute(builder: (_) => EditarDadosPage(personagem: p))),
           ),
         ],
       ),
@@ -64,15 +64,22 @@ class ResumoPage extends ConsumerWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      _CampoDireita('Experiência / Não gasto', '${xp.totalGanho} / ${xp.disponivel}'),
-                      _CampoDireita('Idade · Altura · Peso',
-                          '${f.idade == null ? '—' : '${f.idade} anos'} · ${n(f.altura, 'm')} · ${n(f.peso, 'kg')}'),
-                      _CampoDireita('Citação', f.citacao),
+                      CampoRotulado(
+                        'Experiência / Não gasto',
+                        '${xp.totalGanho} / ${xp.disponivel}',
+                        direita: true,
+                      ),
+                      CampoRotulado(
+                        'Idade · Altura · Peso',
+                        '${f.idade == null ? '—' : '${f.idade} anos'} · ${n(f.altura, 'm')} · ${n(f.peso, 'kg')}',
+                        direita: true,
+                      ),
+                      CampoRotulado('Citação', f.citacao, direita: true),
                     ],
                   ),
                 ),
@@ -81,53 +88,28 @@ class ResumoPage extends ConsumerWidget {
             const SizedBox(height: 8),
             RetratoEmLosango(personagem: p, tamanho: 190, onLongPress: abrirPerfil),
             const SizedBox(height: 8),
-            Text('Toque no losango para escolher a imagem',
-                style: Theme.of(context).textTheme.bodySmall),
+            Text('Toque no losango para escolher a imagem', style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 24),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: CampoRotulado('Sombra', f.sombra)),
-                const SizedBox(width: 16),
-                Expanded(child: _CampoDireita('Aparência', f.aparencia)),
-              ],
-            ),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: CampoRotulado('Histórico', f.historico)),
-                const SizedBox(width: 16),
-                Expanded(child: _CampoDireita('Objetivo pessoal', f.objetivoPessoal)),
-              ],
-            ),
+            // Pares lado a lado com a mesma altura, como as linhas da ficha.
+            for (final (esq, dir) in [
+              (('Sombra', f.sombra), ('Aparência', f.aparencia)),
+              (('Histórico', f.historico), ('Objetivo pessoal', f.objetivoPessoal)),
+            ])
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: CampoRotulado(esq.$1, esq.$2)),
+                    const SizedBox(width: 10),
+                    Expanded(child: CampoRotulado(dir.$1, dir.$2, direita: true)),
+                  ],
+                ),
+              ),
           ],
         ),
       ),
     );
   }
-}
-
-/// Campo alinhado à direita, como na coluna direita da ficha.
-class _CampoDireita extends StatelessWidget {
-  final String rotulo;
-  final String texto;
-  const _CampoDireita(this.rotulo, this.texto);
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(rotulo,
-                textAlign: TextAlign.right,
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-            const SizedBox(height: 4),
-            Text(texto.trim().isEmpty ? '—' : texto,
-                textAlign: TextAlign.right, style: const TextStyle(fontSize: 16)),
-          ],
-        ),
-      );
 }
 
 /// Retrato em losango. Tocar escolhe a imagem (galeria ou câmera).
@@ -189,8 +171,9 @@ class RetratoEmLosango extends ConsumerWidget {
       await mostrarResultado(context, acoes.editarDados(perfil: perfil.copyWith(imagem: bytes)));
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Não foi possível abrir a imagem: $e')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Não foi possível abrir a imagem: $e')));
       }
     }
   }
@@ -203,9 +186,7 @@ class RetratoEmLosango extends ConsumerWidget {
     final lado = tamanho / math.sqrt2;
     return Semantics(
       button: true,
-      label: imagem == null
-          ? 'Escolher imagem de ${personagem.nome}'
-          : 'Trocar imagem de ${personagem.nome}',
+      label: imagem == null ? 'Escolher imagem de ${personagem.nome}' : 'Trocar imagem de ${personagem.nome}',
       child: SizedBox(
         width: tamanho,
         height: tamanho,

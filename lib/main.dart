@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/tema.dart';
 import 'features/personagem/presentation/pages/personagens_page.dart';
 
 void main() {
@@ -12,16 +13,10 @@ class SymbaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'Symba',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF3F5A3A)),
-          useMaterial3: true,
-        ),
-        darkTheme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF3F5A3A), brightness: Brightness.dark),
-          useMaterial3: true,
-        ),
-        home: const PersonagensPage(),
-      );
+    title: 'Symba',
+    debugShowCheckedModeBanner: false,
+    theme: TemaSymbaroum.claro(),
+    darkTheme: TemaSymbaroum.escuro(),
+    home: const PersonagensPage(),
+  );
 }
