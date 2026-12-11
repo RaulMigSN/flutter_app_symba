@@ -2,36 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/resultado.dart';
 
-/// Caixa de atributo (ASTUTO 13). Largura vem de quem a posiciona.
-class AttributeCard extends StatelessWidget {
-  final String name;
-  final int value;
-
-  const AttributeCard({required this.name, required this.value, super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final cores = Theme.of(context).colorScheme;
-    return Column(
-      children: [
-        Text(name, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold)),
-        const SizedBox(height: 4),
-        Container(
-          height: 64,
-          decoration: BoxDecoration(
-            color: cores.surfaceContainerHighest,
-            border: Border.all(color: cores.outlineVariant),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Center(
-            child: Text('$value', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 /// Campo pequeno com rótulo e valor (Máxima 10). Use dentro de um Row.
 class MinorAttributeField extends StatelessWidget {
   final String label;

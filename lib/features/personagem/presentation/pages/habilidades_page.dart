@@ -11,6 +11,7 @@ import '../../domain/rules/regras_symbaroum.dart';
 import '../controllers/ficha_controller.dart';
 import '../widgets/componentes.dart';
 import '../widgets/dialogos.dart';
+import '../widgets/ficha_visual.dart';
 
 /// Habilidades, poderes, traços, benefícios e fardos, com a Experiência.
 class HabilidadesPage extends ConsumerWidget {
@@ -107,7 +108,7 @@ class HabilidadesPage extends ConsumerWidget {
             BotaoDeLista(
               titulo: h.habilidade.nome,
               subtitulo: h.habilidade.tipo.rotulo,
-              detalhe: h.habilidade.tipo.niveis ? h.nivel.rotulo : null,
+              fim: h.habilidade.tipo.niveis ? NiveisNAM(h.nivel) : null,
               onPressed: () => Navigator.push(
                 context,
                 MaterialPageRoute(

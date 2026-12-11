@@ -54,4 +54,18 @@ class Perfil {
         outrasRiquezas: outrasRiquezas ?? this.outrasRiquezas,
         imagem: imagem ?? this.imagem,
       );
+
+  /// Mesmo perfil sem imagem (copyWith não consegue limpar campos).
+  Perfil semImagem() => Perfil(
+        idade: idade,
+        altura: altura,
+        peso: peso,
+        aparencia: aparencia,
+        historico: historico,
+        sombra: sombra,
+        citacao: citacao,
+        objetivoPessoal: objetivoPessoal,
+        amigosECompanheiros: amigosECompanheiros,
+        outrasRiquezas: outrasRiquezas,
+      );
 }

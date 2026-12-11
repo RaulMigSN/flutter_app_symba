@@ -45,5 +45,9 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Escolher a imagem do personagem.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Fotografar a imagem do personagem.</string>
 </dict>
 </plist>

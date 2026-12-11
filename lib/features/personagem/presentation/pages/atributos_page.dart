@@ -6,6 +6,7 @@ import '../../domain/entities/personagem.dart';
 import '../controllers/ficha_controller.dart';
 import '../widgets/componentes.dart';
 import '../widgets/dialogos.dart';
+import '../widgets/ficha_visual.dart';
 
 /// Vitalidade, Corrupção, Defesa e os oito atributos.
 class AtributosPage extends ConsumerWidget {
@@ -42,15 +43,19 @@ class AtributosPage extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const TituloSecao('Vitalidade'),
+            const SizedBox(height: 8),
+            LosangoVitalidade(
+              vitalidadeMaxima: p.vitalidadeMaxima,
+              limiarDeDor: p.limiarDeDor,
+              corrupcaoPermanente: p.corrupcao.permanente,
+              limiarDeCorrupcao: p.limiarDeCorrupcao,
+              marcado: p.marcado,
+            ),
+            const SizedBox(height: 16),
             Row(
               children: [
-                MinorAttributeField(label: 'Máxima', value: '${p.vitalidadeMaxima}'),
-                const SizedBox(width: 8),
-                MinorAttributeField(label: 'Limiar de Dor', value: '${p.limiarDeDor}'),
-                const SizedBox(width: 8),
                 MinorAttributeField(
-                  label: 'Atual',
+                  label: 'Vitalidade atual',
                   value: '${p.vitalidadeAtual}',
                   destaque: p.morrendo
                       ? cores.error
@@ -58,6 +63,8 @@ class AtributosPage extends ConsumerWidget {
                           ? Colors.orange
                           : null,
                 ),
+                const SizedBox(width: 12),
+                MinorAttributeField(label: 'Corrupção temporária', value: '${p.corrupcao.temporaria}'),
               ],
             ),
             if (p.morrendo)
@@ -67,32 +74,42 @@ class AtributosPage extends ConsumerWidget {
                     style: TextStyle(color: cores.error, fontWeight: FontWeight.bold)),
               ),
             const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              children: [
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.remove),
-                  label: const Text('Dano'),
-                  onPressed: () => numero('Dano sofrido', acoes.sofrerDano, ajuda: 'Já descontada a Armadura'),
-                ),
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.add),
-                  label: const Text('Curar'),
-                  onPressed: () => numero('Vitalidade curada', acoes.curar),
-                ),
-              ],
-            ),
-            const TituloSecao('Corrupção'),
             Row(
               children: [
-                MinorAttributeField(label: 'Temporária', value: '${p.corrupcao.temporaria}'),
-                const SizedBox(width: 8),
-                MinorAttributeField(label: 'Limiar', value: '${p.limiarDeCorrupcao}'),
-                const SizedBox(width: 8),
-                MinorAttributeField(
-                  label: 'Permanente',
-                  value: '${p.corrupcao.permanente}',
-                  destaque: p.marcado ? cores.error : null,
+                Expanded(
+                  child: Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      OutlinedButton(
+                        onPressed: () =>
+                            numero('Dano sofrido', acoes.sofrerDano, ajuda: 'Já descontada a Armadura'),
+                        child: const Text('Dano'),
+                      ),
+                      OutlinedButton(
+                        onPressed: () => numero('Vitalidade curada', acoes.curar),
+                        child: const Text('Curar'),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      OutlinedButton(
+                        child: const Text('+ Temp.'),
+                        onPressed: () => numero('Corrupção temporária', (n) => acoes.sofrerCorrupcao(n)),
+                      ),
+                      OutlinedButton(
+                        child: const Text('+ Perm.'),
+                        onPressed: () =>
+                            numero('Corrupção permanente', (n) => acoes.sofrerCorrupcao(n, permanente: true)),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -110,15 +127,6 @@ class AtributosPage extends ConsumerWidget {
               spacing: 8,
               runSpacing: 8,
               children: [
-                OutlinedButton(
-                  child: const Text('+ Temporária'),
-                  onPressed: () => numero('Corrupção temporária', (n) => acoes.sofrerCorrupcao(n)),
-                ),
-                OutlinedButton(
-                  child: const Text('+ Permanente'),
-                  onPressed: () =>
-                      numero('Corrupção permanente', (n) => acoes.sofrerCorrupcao(n, permanente: true)),
-                ),
                 TextButton(
                   onPressed: p.corrupcao.temporaria == 0
                       ? null
@@ -128,6 +136,19 @@ class AtributosPage extends ConsumerWidget {
                 ),
               ],
             ),
+            const TituloSecao('Atributos'),
+            LayoutBuilder(builder: (context, c) {
+              const colunas = 4, espaco = 8.0;
+              final largura = (c.maxWidth - espaco * (colunas - 1)) / colunas;
+              return Wrap(
+                spacing: espaco,
+                runSpacing: espaco,
+                children: [
+                  for (final e in atributos.entries)
+                    SizedBox(width: largura, child: CaixaDeAtributo(nome: e.key, valor: e.value)),
+                ],
+              );
+            }),
             const TituloSecao('Defesa'),
             Row(
               children: [
@@ -144,19 +165,6 @@ class AtributosPage extends ConsumerWidget {
               armadura == null ? 'Sem armadura vestida.' : 'Vestindo ${armadura.nome}.',
               style: Theme.of(context).textTheme.bodySmall,
             ),
-            const TituloSecao('Atributos'),
-            LayoutBuilder(builder: (context, c) {
-              const colunas = 3, espaco = 12.0;
-              final largura = (c.maxWidth - espaco * (colunas - 1)) / colunas;
-              return Wrap(
-                spacing: espaco,
-                runSpacing: espaco,
-                children: [
-                  for (final e in atributos.entries)
-                    SizedBox(width: largura, child: AttributeCard(name: e.key, value: e.value)),
-                ],
-              );
-            }),
           ],
         ),
       ),

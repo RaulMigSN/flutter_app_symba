@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/dinheiro.dart';
 import '../../../compendio/domain/entities/item.dart';
 import '../../../compendio/presentation/criar_item_page.dart';
 import '../../domain/entities/personagem.dart';
@@ -64,21 +63,26 @@ class _ItensPageState extends ConsumerState<ItensPage> {
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        appBar: AppBar(title: const Text('Equipamentos Comuns')),
-        floatingActionButton: FloatingActionButton(
-          tooltip: 'Adicionar item',
-          onPressed: () => adicionarDoCatalogo(context, ref, p,
-              filtro: (i) => i is Elixir || i is ItemComum,
-              tiposCriaveis: const [TipoDeItem.comum, TipoDeItem.elixir]),
-          child: const Icon(Icons.add),
+        // O botão fica na barra do topo: um botão flutuante cobriria o rodapé do dinheiro.
+        appBar: AppBar(
+          title: const Text('Equipamentos Comuns'),
+          actions: [
+            IconButton(
+              tooltip: 'Adicionar item',
+              icon: const Icon(Icons.add),
+              onPressed: () => adicionarDoCatalogo(context, ref, p,
+                  filtro: (i) => i is Elixir || i is ItemComum,
+                  tiposCriaveis: const [TipoDeItem.comum, TipoDeItem.elixir]),
+            ),
+          ],
         ),
         body: Column(
           children: [
             Expanded(
               child: itens.isEmpty
-                  ? const Center(child: Text('Nenhum item. Toque em + para adicionar.'))
+                  ? const Center(child: Text('Nenhum item. Toque em + no topo para adicionar.'))
                   : ListView.builder(
-                      padding: const EdgeInsets.only(top: 8, bottom: 80),
+                      padding: const EdgeInsets.only(top: 8, bottom: 16),
                       itemCount: itens.length,
                       itemBuilder: (context, index) {
                         final i = itens[index];
@@ -156,6 +160,3 @@ class _ItensPageState extends ConsumerState<ItensPage> {
     );
   }
 }
-
-// Usado pelo diálogo de dinheiro em outras telas.
-String formatarDinheiro(Dinheiro d) => d.formatar();
