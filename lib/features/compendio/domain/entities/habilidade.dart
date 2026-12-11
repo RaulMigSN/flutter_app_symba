@@ -32,12 +32,17 @@ class Habilidade {
 
   final List<DescricaoNivel> descricoes;
 
+  /// Benefícios marcados com * no GAJ podem ser comprados até três vezes,
+  /// somando +1 por compra (máximo +3).
+  final bool acumulavel;
+
   const Habilidade({
     required this.id,
     required this.nome,
     required this.tipo,
     this.descricaoGeral = '',
     this.tradicao,
+    this.acumulavel = false,
     this.concedeTradicao,
     this.descricoes = const [],
   });

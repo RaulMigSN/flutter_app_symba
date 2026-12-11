@@ -1,5 +1,6 @@
 import '../../../../core/relogio_e_ids.dart';
 import '../../../../core/resultado.dart';
+import '../../../compendio/domain/entities/habilidade.dart';
 import '../entities/atributos.dart';
 import '../entities/perfil.dart';
 import '../entities/personagem.dart';
@@ -22,6 +23,7 @@ class CriarPersonagem {
     Arquetipo? arquetipo,
     Perfil perfil = const Perfil(),
     RegrasDaCampanha regras = const RegrasDaCampanha(),
+    List<Habilidade> concessoesRaciais = const [],
   }) async {
     final resultado = Personagem.criar(
       id: ids.novo(),
@@ -34,6 +36,7 @@ class CriarPersonagem {
       arquetipo: arquetipo,
       perfil: perfil,
       regras: regras,
+      concessoesRaciais: concessoesRaciais,
     );
     if (resultado case Sucesso(:final valor)) {
       await repositorio.salvar(valor);

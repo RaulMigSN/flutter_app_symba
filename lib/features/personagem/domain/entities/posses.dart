@@ -8,14 +8,23 @@ import '../../../compendio/domain/entities/item.dart';
 /// No banco fica só o `habilidadeId`; a camada de dados resolve o catálogo.
 class HabilidadeAprendida {
   final Habilidade habilidade;
+
+  /// Para benefícios acumuláveis, o nível conta as compras:
+  /// Novato = +1, Adepto = +2, Mestre = +3.
   final NivelHabilidade nivel;
 
-  const HabilidadeAprendida(this.habilidade, this.nivel);
+  /// Veio de graça com a raça (ex.: um fardo da raça).
+  final bool daRaca;
+
+  const HabilidadeAprendida(this.habilidade, this.nivel, {this.daRaca = false});
 
   String get habilidadeId => habilidade.id;
 
+  /// Bônus de um benefício acumulável (+1 a +3).
+  int get bonus => nivel.index + 1;
+
   HabilidadeAprendida comNivel(NivelHabilidade nivel) =>
-      HabilidadeAprendida(habilidade, nivel);
+      HabilidadeAprendida(habilidade, nivel, daRaca: daRaca);
 }
 
 /// Um item que o personagem carrega.

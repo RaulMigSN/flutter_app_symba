@@ -1675,8 +1675,26 @@ class $HabilidadesAprendidasTable extends HabilidadesAprendidas
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _daRacaMeta = const VerificationMeta('daRaca');
   @override
-  List<GeneratedColumn> get $columns => [personagemId, habilidadeId, nivel];
+  late final GeneratedColumn<bool> daRaca = GeneratedColumn<bool>(
+    'da_raca',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("da_raca" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    personagemId,
+    habilidadeId,
+    nivel,
+    daRaca,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1719,6 +1737,12 @@ class $HabilidadesAprendidasTable extends HabilidadesAprendidas
     } else if (isInserting) {
       context.missing(_nivelMeta);
     }
+    if (data.containsKey('da_raca')) {
+      context.handle(
+        _daRacaMeta,
+        daRaca.isAcceptableOrUnknown(data['da_raca']!, _daRacaMeta),
+      );
+    }
     return context;
   }
 
@@ -1740,6 +1764,10 @@ class $HabilidadesAprendidasTable extends HabilidadesAprendidas
         DriftSqlType.string,
         data['${effectivePrefix}nivel'],
       )!,
+      daRaca: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}da_raca'],
+      )!,
     );
   }
 
@@ -1754,10 +1782,14 @@ class HabilidadeAprendidaRow extends DataClass
   final String personagemId;
   final String habilidadeId;
   final String nivel;
+
+  /// Veio de graça com a raça (schema 2).
+  final bool daRaca;
   const HabilidadeAprendidaRow({
     required this.personagemId,
     required this.habilidadeId,
     required this.nivel,
+    required this.daRaca,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1765,6 +1797,7 @@ class HabilidadeAprendidaRow extends DataClass
     map['personagem_id'] = Variable<String>(personagemId);
     map['habilidade_id'] = Variable<String>(habilidadeId);
     map['nivel'] = Variable<String>(nivel);
+    map['da_raca'] = Variable<bool>(daRaca);
     return map;
   }
 
@@ -1773,6 +1806,7 @@ class HabilidadeAprendidaRow extends DataClass
       personagemId: Value(personagemId),
       habilidadeId: Value(habilidadeId),
       nivel: Value(nivel),
+      daRaca: Value(daRaca),
     );
   }
 
@@ -1785,6 +1819,7 @@ class HabilidadeAprendidaRow extends DataClass
       personagemId: serializer.fromJson<String>(json['personagemId']),
       habilidadeId: serializer.fromJson<String>(json['habilidadeId']),
       nivel: serializer.fromJson<String>(json['nivel']),
+      daRaca: serializer.fromJson<bool>(json['daRaca']),
     );
   }
   @override
@@ -1794,6 +1829,7 @@ class HabilidadeAprendidaRow extends DataClass
       'personagemId': serializer.toJson<String>(personagemId),
       'habilidadeId': serializer.toJson<String>(habilidadeId),
       'nivel': serializer.toJson<String>(nivel),
+      'daRaca': serializer.toJson<bool>(daRaca),
     };
   }
 
@@ -1801,10 +1837,12 @@ class HabilidadeAprendidaRow extends DataClass
     String? personagemId,
     String? habilidadeId,
     String? nivel,
+    bool? daRaca,
   }) => HabilidadeAprendidaRow(
     personagemId: personagemId ?? this.personagemId,
     habilidadeId: habilidadeId ?? this.habilidadeId,
     nivel: nivel ?? this.nivel,
+    daRaca: daRaca ?? this.daRaca,
   );
   HabilidadeAprendidaRow copyWithCompanion(
     HabilidadesAprendidasCompanion data,
@@ -1817,6 +1855,7 @@ class HabilidadeAprendidaRow extends DataClass
           ? data.habilidadeId.value
           : this.habilidadeId,
       nivel: data.nivel.present ? data.nivel.value : this.nivel,
+      daRaca: data.daRaca.present ? data.daRaca.value : this.daRaca,
     );
   }
 
@@ -1825,20 +1864,22 @@ class HabilidadeAprendidaRow extends DataClass
     return (StringBuffer('HabilidadeAprendidaRow(')
           ..write('personagemId: $personagemId, ')
           ..write('habilidadeId: $habilidadeId, ')
-          ..write('nivel: $nivel')
+          ..write('nivel: $nivel, ')
+          ..write('daRaca: $daRaca')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(personagemId, habilidadeId, nivel);
+  int get hashCode => Object.hash(personagemId, habilidadeId, nivel, daRaca);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is HabilidadeAprendidaRow &&
           other.personagemId == this.personagemId &&
           other.habilidadeId == this.habilidadeId &&
-          other.nivel == this.nivel);
+          other.nivel == this.nivel &&
+          other.daRaca == this.daRaca);
 }
 
 class HabilidadesAprendidasCompanion
@@ -1846,17 +1887,20 @@ class HabilidadesAprendidasCompanion
   final Value<String> personagemId;
   final Value<String> habilidadeId;
   final Value<String> nivel;
+  final Value<bool> daRaca;
   final Value<int> rowid;
   const HabilidadesAprendidasCompanion({
     this.personagemId = const Value.absent(),
     this.habilidadeId = const Value.absent(),
     this.nivel = const Value.absent(),
+    this.daRaca = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   HabilidadesAprendidasCompanion.insert({
     required String personagemId,
     required String habilidadeId,
     required String nivel,
+    this.daRaca = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : personagemId = Value(personagemId),
        habilidadeId = Value(habilidadeId),
@@ -1865,12 +1909,14 @@ class HabilidadesAprendidasCompanion
     Expression<String>? personagemId,
     Expression<String>? habilidadeId,
     Expression<String>? nivel,
+    Expression<bool>? daRaca,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (personagemId != null) 'personagem_id': personagemId,
       if (habilidadeId != null) 'habilidade_id': habilidadeId,
       if (nivel != null) 'nivel': nivel,
+      if (daRaca != null) 'da_raca': daRaca,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1879,12 +1925,14 @@ class HabilidadesAprendidasCompanion
     Value<String>? personagemId,
     Value<String>? habilidadeId,
     Value<String>? nivel,
+    Value<bool>? daRaca,
     Value<int>? rowid,
   }) {
     return HabilidadesAprendidasCompanion(
       personagemId: personagemId ?? this.personagemId,
       habilidadeId: habilidadeId ?? this.habilidadeId,
       nivel: nivel ?? this.nivel,
+      daRaca: daRaca ?? this.daRaca,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1901,6 +1949,9 @@ class HabilidadesAprendidasCompanion
     if (nivel.present) {
       map['nivel'] = Variable<String>(nivel.value);
     }
+    if (daRaca.present) {
+      map['da_raca'] = Variable<bool>(daRaca.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1913,6 +1964,7 @@ class HabilidadesAprendidasCompanion
           ..write('personagemId: $personagemId, ')
           ..write('habilidadeId: $habilidadeId, ')
           ..write('nivel: $nivel, ')
+          ..write('daRaca: $daRaca, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4877,6 +4929,7 @@ typedef $$HabilidadesAprendidasTableCreateCompanionBuilder =
       required String personagemId,
       required String habilidadeId,
       required String nivel,
+      Value<bool> daRaca,
       Value<int> rowid,
     });
 typedef $$HabilidadesAprendidasTableUpdateCompanionBuilder =
@@ -4884,6 +4937,7 @@ typedef $$HabilidadesAprendidasTableUpdateCompanionBuilder =
       Value<String> personagemId,
       Value<String> habilidadeId,
       Value<String> nivel,
+      Value<bool> daRaca,
       Value<int> rowid,
     });
 
@@ -4938,6 +4992,11 @@ class $$HabilidadesAprendidasTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<bool> get daRaca => $composableBuilder(
+    column: $table.daRaca,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$PersonagensTableFilterComposer get personagemId {
     final $$PersonagensTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -4981,6 +5040,11 @@ class $$HabilidadesAprendidasTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get daRaca => $composableBuilder(
+    column: $table.daRaca,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$PersonagensTableOrderingComposer get personagemId {
     final $$PersonagensTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -5021,6 +5085,9 @@ class $$HabilidadesAprendidasTableAnnotationComposer
 
   GeneratedColumn<String> get nivel =>
       $composableBuilder(column: $table.nivel, builder: (column) => column);
+
+  GeneratedColumn<bool> get daRaca =>
+      $composableBuilder(column: $table.daRaca, builder: (column) => column);
 
   $$PersonagensTableAnnotationComposer get personagemId {
     final $$PersonagensTableAnnotationComposer composer = $composerBuilder(
@@ -5088,11 +5155,13 @@ class $$HabilidadesAprendidasTableTableManager
                 Value<String> personagemId = const Value.absent(),
                 Value<String> habilidadeId = const Value.absent(),
                 Value<String> nivel = const Value.absent(),
+                Value<bool> daRaca = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => HabilidadesAprendidasCompanion(
                 personagemId: personagemId,
                 habilidadeId: habilidadeId,
                 nivel: nivel,
+                daRaca: daRaca,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5100,11 +5169,13 @@ class $$HabilidadesAprendidasTableTableManager
                 required String personagemId,
                 required String habilidadeId,
                 required String nivel,
+                Value<bool> daRaca = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => HabilidadesAprendidasCompanion.insert(
                 personagemId: personagemId,
                 habilidadeId: habilidadeId,
                 nivel: nivel,
+                daRaca: daRaca,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

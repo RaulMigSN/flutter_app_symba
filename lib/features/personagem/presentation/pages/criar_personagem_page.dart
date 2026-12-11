@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/resultado.dart';
+import '../../../compendio/domain/entities/enums.dart';
+import '../../../compendio/presentation/compendio_providers.dart';
+import '../../domain/rules/regras_symbaroum.dart';
+import '../widgets/componentes.dart';
 import '../../domain/entities/atributos.dart';
 import '../../domain/entities/raca_e_arquetipo.dart';
 import '../controllers/ficha_controller.dart';
@@ -21,6 +25,9 @@ class _CriarPersonagemPageState extends ConsumerState<CriarPersonagemPage> {
   Raca _raca = Raca.ambriano;
   Arquetipo? _arquetipo;
   bool _salvando = false;
+
+  /// A dádiva escolhida, quando a raça dá uma à escolha.
+  String? _escolhaRacial;
 
   // Todos em 10 já somam 80.
   final _valores = <String, int>{
@@ -57,12 +64,19 @@ class _CriarPersonagemPageState extends ConsumerState<CriarPersonagemPage> {
 
   Future<void> _criar() async {
     setState(() => _salvando = true);
+    final catalogo = {for (final h in await ref.read(habilidadesDoCatalogoProvider.future)) h.id: h};
+    final concessao = RegrasSymbaroum.concessoesDaRaca(_raca);
+    final ids = [
+      ...concessao.fixas,
+      if (concessao.escolhaEntre.isNotEmpty) _escolhaRacial ?? concessao.escolhaEntre.first,
+    ];
     final r = await ref.read(novoPersonagemProvider)(
       nome: _nome.text,
       raca: _raca,
       atributos: _atributos,
       ocupacao: _ocupacao.text.trim(),
       arquetipo: _arquetipo,
+      concessoesRaciais: [for (final id in ids) ?catalogo[id]],
     );
     if (!mounted) return;
     setState(() => _salvando = false);
@@ -100,14 +114,25 @@ class _CriarPersonagemPageState extends ConsumerState<CriarPersonagemPage> {
             initialValue: _raca,
             decoration: const InputDecoration(labelText: 'Raça', border: OutlineInputBorder()),
             items: [for (final r in Raca.values) DropdownMenuItem(value: r, child: Text(r.rotulo))],
-            onChanged: (r) => setState(() => _raca = r!),
+            onChanged: (r) => setState(() {
+              _raca = r!;
+              _escolhaRacial = null;
+            }),
+          ),
+          _ConcessoesDaRaca(
+            raca: _raca,
+            escolha: _escolhaRacial,
+            onEscolher: (id) => setState(() => _escolhaRacial = id),
           ),
           espaco,
           TextField(
             controller: _ocupacao,
             textCapitalization: TextCapitalization.sentences,
             decoration: const InputDecoration(
-                labelText: 'Ocupação', hintText: 'Ex.: Caçador de bruxas', border: OutlineInputBorder()),
+              labelText: 'Ocupação',
+              hintText: 'Ex.: Caçador de bruxas',
+              border: OutlineInputBorder(),
+            ),
           ),
           espaco,
           DropdownButtonFormField<Arquetipo?>(
@@ -124,9 +149,10 @@ class _CriarPersonagemPageState extends ConsumerState<CriarPersonagemPage> {
           Row(
             children: [
               Expanded(child: Text('Atributos', style: Theme.of(context).textTheme.titleMedium)),
-              Text('$soma / 80',
-                  style: TextStyle(
-                      fontWeight: FontWeight.bold, color: soma == 80 ? Colors.green : cores.error)),
+              Text(
+                '$soma / 80',
+                style: TextStyle(fontWeight: FontWeight.bold, color: soma == 80 ? cores.primary : cores.error),
+              ),
             ],
           ),
           const SizedBox(height: 4),
@@ -137,17 +163,24 @@ class _CriarPersonagemPageState extends ConsumerState<CriarPersonagemPage> {
                 IconButton(
                   tooltip: 'Diminuir $nome',
                   icon: const Icon(Icons.remove_circle_outline),
-                  onPressed: _valores[nome]! > 5 ? () => setState(() => _valores[nome] = _valores[nome]! - 1) : null,
+                  onPressed: _valores[nome]! > 5
+                      ? () => setState(() => _valores[nome] = _valores[nome]! - 1)
+                      : null,
                 ),
                 SizedBox(
                   width: 32,
-                  child: Text('${_valores[nome]}',
-                      textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  child: Text(
+                    '${_valores[nome]}',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
                 ),
                 IconButton(
                   tooltip: 'Aumentar $nome',
                   icon: const Icon(Icons.add_circle_outline),
-                  onPressed: _valores[nome]! < 15 ? () => setState(() => _valores[nome] = _valores[nome]! + 1) : null,
+                  onPressed: _valores[nome]! < 15
+                      ? () => setState(() => _valores[nome] = _valores[nome]! + 1)
+                      : null,
                 ),
               ],
             ),
@@ -157,11 +190,70 @@ class _CriarPersonagemPageState extends ConsumerState<CriarPersonagemPage> {
               child: Text(p, style: TextStyle(color: cores.error)),
             ),
           const SizedBox(height: 16),
-          Text('Começa com 50 de Experiência para aprender habilidades e 5 táleres.',
-              style: Theme.of(context).textTheme.bodySmall),
+          Text(
+            'Começa com 50 de Experiência para aprender habilidades e 5 táleres.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
           const SizedBox(height: 12),
           FilledButton(onPressed: podeCriar ? _criar : null, child: const Text('Criar personagem')),
         ],
+      ),
+    );
+  }
+}
+
+/// O que a raça dá de graça pelo GAJ (benefícios e fardos), com a
+/// dádiva à escolha.
+class _ConcessoesDaRaca extends ConsumerWidget {
+  final Raca raca;
+  final String? escolha;
+  final ValueChanged<String> onEscolher;
+
+  const _ConcessoesDaRaca({required this.raca, required this.escolha, required this.onEscolher});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final concessao = RegrasSymbaroum.concessoesDaRaca(raca);
+    if (concessao.vazia) return const SizedBox(height: 12);
+    final catalogo = {
+      for (final h in ref.watch(habilidadesDoCatalogoProvider).valueOrNull ?? const []) h.id: h,
+    };
+    String nome(String id) => catalogo[id]?.nome ?? id;
+    String tipo(String id) => catalogo[id]?.tipo == TipoHabilidade.fardo ? 'fardo, +5 XP' : 'benefício';
+    final selecionada = escolha ?? concessao.escolhaEntre.firstOrNull;
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 8, bottom: 12),
+      child: CaixaChanfrada(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'A RAÇA DÁ DE GRAÇA (GAJ)',
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                letterSpacing: 1,
+                fontWeight: FontWeight.w700,
+                color: Theme.of(context).colorScheme.secondary,
+              ),
+            ),
+            const SizedBox(height: 6),
+            for (final id in concessao.fixas) Text('• ${nome(id)} (${tipo(id)})'),
+            if (concessao.escolhaEntre.isNotEmpty) ...[
+              const Text('Escolha um benefício:'),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final id in concessao.escolhaEntre)
+                    ChoiceChip(
+                      label: Text(nome(id)),
+                      selected: selecionada == id,
+                      onSelected: (_) => onEscolher(id),
+                    ),
+                ],
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

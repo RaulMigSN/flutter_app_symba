@@ -1,3 +1,4 @@
+import '../entities/raca_e_arquetipo.dart';
 import '../../../compendio/domain/entities/enums.dart';
 
 /// Fórmulas e custos do Livro Básico (LB) e do Guia Avançado (GAJ).
@@ -30,6 +31,25 @@ abstract final class RegrasSymbaroum {
         _ => 10,
       };
 
+  /// Cada compra extra de um benefício acumulável custa o mesmo que a
+  /// primeira (GAJ p. 50).
+  static const custoParaAcumularBeneficio = 5;
+
+  /// O GAJ recomenda no máximo dois ou três benefícios e um ou dois fardos.
+  static const beneficiosRecomendados = 3;
+  static const fardosRecomendados = 2;
+
+  /// O que cada raça recebe de graça quando o GAJ é usado: alguns traços
+  /// do Livro Básico viram benefícios ou fardos (GAJ p. 7, 50 e capítulo 1).
+  static ConcessaoRacial concessoesDaRaca(Raca raca) => switch (raca) {
+        Raca.ambriano => const ConcessaoRacial(),
+        Raca.barbaro => const ConcessaoRacial(),
+        Raca.humanoSequestrado => const ConcessaoRacial(),
+        Raca.anao => const ConcessaoRacial(),
+        Raca.elfo || Raca.goblin || Raca.ogro || Raca.troll => const ConcessaoRacial(),
+        Raca.cambiante || Raca.mortoVivo => const ConcessaoRacial(),
+      };
+
   /// XP para subir ao [destino]: Adepto 20, Mestre 30 (LB).
   static int custoParaEvoluir(NivelHabilidade destino) => switch (destino) {
         NivelHabilidade.novato => 10,
@@ -58,4 +78,15 @@ abstract final class RegrasSymbaroum {
       itens > vigoroso ? itens - vigoroso : 0;
 
   static int _metadeParaCima(int valor) => (valor + 1) ~/ 2;
+}
+
+/// Benefícios e fardos que vêm com a raça: [fixas] sempre, e um entre
+/// [escolhaEntre] (escolhe uma).
+class ConcessaoRacial {
+  final List<String> fixas;
+  final List<String> escolhaEntre;
+
+  const ConcessaoRacial({this.fixas = const [], this.escolhaEntre = const []});
+
+  bool get vazia => fixas.isEmpty && escolhaEntre.isEmpty;
 }

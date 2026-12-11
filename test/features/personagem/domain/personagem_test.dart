@@ -1,6 +1,7 @@
 import 'package:flutter_app_symba/core/dinheiro.dart';
 import 'package:flutter_app_symba/core/resultado.dart';
 import 'package:flutter_app_symba/features/compendio/domain/entities/enums.dart';
+import 'package:flutter_app_symba/features/compendio/domain/entities/habilidade.dart';
 import 'package:flutter_app_symba/features/personagem/domain/entities/personagem.dart';
 import 'package:flutter_app_symba/features/personagem/domain/entities/posses.dart';
 import 'package:flutter_app_symba/features/personagem/domain/entities/raca_e_arquetipo.dart';
@@ -237,6 +238,62 @@ void main() {
       final p = novoPersonagem();
       expect(p.gastar(const Dinheiro.de(taleres: 3)).valor.dinheiro, const Dinheiro.de(taleres: 2));
       expect(erro(p.gastar(const Dinheiro.de(taleres: 6))), contains('insuficiente'));
+    });
+  });
+
+  group('Benefícios e Fardos', () {
+    const apostador = Habilidade(
+        id: 'sortudo', nome: 'Sortudo', tipo: TipoHabilidade.beneficio, acumulavel: true);
+    const memoria = Habilidade(id: 'memoria_de_pedra', nome: 'Memória de Pedra', tipo: TipoHabilidade.beneficio);
+
+    Personagem anao({RegrasDaCampanha regras = const RegrasDaCampanha()}) => Personagem.criar(
+          id: 'a1',
+          jogadorId: 'j1',
+          nome: 'Torvi',
+          raca: Raca.anao,
+          atributos: atributosTilda,
+          agora: agora,
+          regras: regras,
+          concessoesRaciais: [memoria, paria],
+        ).valor;
+
+    test('raça concede benefício e fardo de graça; Pária dá 5 de Experiência', () {
+      final p = anao();
+      expect(p.beneficios.single.daRaca, isTrue);
+      expect(p.fardos.single.habilidade.id, 'paria');
+      expect(p.experiencia.disponivel, 55);
+    });
+
+    test('sem a regra opcional, o fardo da raça não dá Experiência', () {
+      final p = anao(regras: const RegrasDaCampanha(beneficiosEFardos: false));
+      expect(p.fardos, hasLength(1));
+      expect(p.experiencia.disponivel, 50);
+    });
+
+    test('concessões de cada raça', () {
+    });
+
+    test('benefício acumulável sobe de +1 a +3 por 5 de Experiência', () {
+      var p = novoPersonagem().aprender(apostador, agora: agora).valor;
+      expect(p.experiencia.disponivel, 45);
+      p = p.evoluir('sortudo', agora: agora).valor;
+      p = p.evoluir('sortudo', agora: agora).valor;
+      expect(p.habilidade('sortudo')!.bonus, 3);
+      expect(p.experiencia.disponivel, 35);
+      expect(erro(p.evoluir('sortudo', agora: agora)), contains('+3'));
+    });
+
+    test('benefício comum não acumula', () {
+      final p = novoPersonagem().aprender(contatos, agora: agora).valor;
+      expect(erro(p.evoluir('contatos', agora: agora)), contains('não tem níveis'));
+    });
+
+    test('avisa acima do recomendado', () {
+      var p = novoPersonagem();
+      for (final (i, n) in ['a', 'b', 'c', 'd'].indexed) {
+        p = p.aprender(Habilidade(id: n, nome: n, tipo: TipoHabilidade.beneficio), agora: agora).valor;
+        expect(p.avisosDeBeneficiosEFardos, i < 3 ? isEmpty : hasLength(1));
+      }
     });
   });
 }

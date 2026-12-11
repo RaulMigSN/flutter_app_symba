@@ -59,6 +59,9 @@ class HabilidadesAprendidas extends Table {
   TextColumn get habilidadeId => text()();
   TextColumn get nivel => text()();
 
+  /// Veio de graça com a raça (schema 2).
+  BoolColumn get daRaca => boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column> get primaryKey => {personagemId, habilidadeId};
 }
@@ -132,10 +135,14 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.local() => AppDatabase(driftDatabase(name: 'symba'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+        onUpgrade: (m, de, para) async {
+          // 1 → 2: benefícios e fardos dados pela raça.
+          if (de < 2) await m.addColumn(habilidadesAprendidas, habilidadesAprendidas.daRaca);
+        },
         beforeOpen: (_) async {
           await customStatement('PRAGMA foreign_keys = ON');
         },

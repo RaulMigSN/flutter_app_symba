@@ -72,10 +72,25 @@ class Personagem {
     Arquetipo? arquetipo,
     Perfil perfil = const Perfil(),
     RegrasDaCampanha regras = const RegrasDaCampanha(),
+
+    /// Benefícios e fardos que a raça dá de graça (veja
+    /// `RegrasSymbaroum.concessoesDaRaca`). Fardos da raça também dão
+    /// 5 de Experiência, como diz o GAJ sobre o Pária (p. 56).
+    List<Habilidade> concessoesRaciais = const [],
   }) {
     if (nome.trim().isEmpty) return const Falha('O personagem precisa de um nome.');
     final erros = atributos.validarCriacao();
     if (erros.isNotEmpty) return Falha(erros.join(' '));
+    final lancamentos = [
+      LancamentoXp(descricao: 'Experiência inicial', valor: RegrasDaCampanha.xpInicial, data: agora),
+      if (regras.beneficiosEFardos)
+        for (final f in concessoesRaciais.where((h) => h.tipo == TipoHabilidade.fardo))
+          LancamentoXp(
+            descricao: 'Fardo da raça: ${f.nome}',
+            valor: -RegrasSymbaroum.custoParaAprender(TipoHabilidade.fardo),
+            data: agora,
+          ),
+    ];
     return Sucesso(Personagem(
       id: id,
       jogadorId: jogadorId,
@@ -86,12 +101,10 @@ class Personagem {
       perfil: perfil,
       atributos: atributos,
       vitalidadeAtual: RegrasSymbaroum.vitalidadeMaxima(atributos.vigoroso),
-      experiencia: Experiencia([
-        LancamentoXp(
-          descricao: 'Experiência inicial',
-          valor: RegrasDaCampanha.xpInicial,
-          data: agora,
-        ),
+      experiencia: Experiencia(lancamentos),
+      habilidades: List.unmodifiable([
+        for (final h in {for (final h in concessoesRaciais) h.id: h}.values)
+          HabilidadeAprendida(h, NivelHabilidade.novato, daRaca: true),
       ]),
       regras: regras,
       atualizadoEm: agora,
@@ -99,6 +112,20 @@ class Personagem {
   }
 
   // ===== Valores calculados =====
+
+  List<HabilidadeAprendida> get beneficios =>
+      habilidades.where((h) => h.habilidade.tipo == TipoHabilidade.beneficio).toList();
+  List<HabilidadeAprendida> get fardos =>
+      habilidades.where((h) => h.habilidade.tipo == TipoHabilidade.fardo).toList();
+
+  /// Recomendações do GAJ (p. 50): não são regras rígidas, só avisos.
+  List<String> get avisosDeBeneficiosEFardos => [
+        if (beneficios.length > RegrasSymbaroum.beneficiosRecomendados)
+          'O GAJ recomenda no máximo ${RegrasSymbaroum.beneficiosRecomendados} benefícios; '
+              'mais do que isso deixa o personagem difícil de jogar.',
+        if (fardos.length > RegrasSymbaroum.fardosRecomendados)
+          'O GAJ recomenda no máximo ${RegrasSymbaroum.fardosRecomendados} fardos.',
+      ];
 
   int get vitalidadeMaxima => RegrasSymbaroum.vitalidadeMaxima(atributos.vigoroso);
   int get limiarDeDor => RegrasSymbaroum.limiarDeDor(atributos.vigoroso);
@@ -247,19 +274,25 @@ class Personagem {
     });
   }
 
-  /// Sobe uma habilidade já aprendida para o próximo nível.
+  /// Sobe uma habilidade já aprendida para o próximo nível. Para um
+  /// benefício acumulável, compra mais +1 (até +3) por 5 de Experiência.
   Resultado<Personagem> evoluir(String habilidadeId, {required DateTime agora}) {
     final atual = habilidade(habilidadeId);
     if (atual == null) return const Falha('Habilidade não aprendida.');
-    if (!atual.habilidade.tipo.niveis) {
-      return Falha('${atual.habilidade.nome} não tem níveis.');
+    final h = atual.habilidade;
+    final acumula = h.tipo == TipoHabilidade.beneficio && h.acumulavel;
+    if (!h.tipo.niveis && !acumula) {
+      return Falha('${h.nome} não tem níveis.');
     }
     final destino = atual.nivel.proximo;
     if (destino == null) {
-      return Falha('${atual.habilidade.nome} já está no nível Mestre.');
+      return Falha(acumula ? '${h.nome} já está em +3.' : '${h.nome} já está no nível Mestre.');
     }
-    final custo = RegrasSymbaroum.custoParaEvoluir(destino);
-    return _gastarXp(custo, '${atual.habilidade.nome}: ${destino.rotulo}', agora)
+    final custo = acumula
+        ? RegrasSymbaroum.custoParaAcumularBeneficio
+        : RegrasSymbaroum.custoParaEvoluir(destino);
+    final descricao = acumula ? '${h.nome}: +${destino.index + 1}' : '${h.nome}: ${destino.rotulo}';
+    return _gastarXp(custo, descricao, agora)
         .map((p) => p.copyWith(habilidades: List.unmodifiable([
               for (final h in p.habilidades)
                 h.habilidadeId == habilidadeId ? h.comNivel(destino) : h,

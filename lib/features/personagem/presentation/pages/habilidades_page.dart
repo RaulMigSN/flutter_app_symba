@@ -24,55 +24,107 @@ class HabilidadesPage extends ConsumerWidget {
     final acoes = ref.read(fichaAcoesProvider(p.id));
     final xp = p.experiencia;
 
-    Future<void> aprender() async {
-      final catalogo = await ref.read(habilidadesDoCatalogoProvider.future);
+    bool ehBeneficioOuFardo(Habilidade h) =>
+        h.tipo == TipoHabilidade.beneficio || h.tipo == TipoHabilidade.fardo;
+
+    Future<void> aprender({required String titulo, required bool Function(Habilidade) filtro}) async {
+      final catalogo = (await ref.read(habilidadesDoCatalogoProvider.future)).where(filtro).toList();
       if (!context.mounted) return;
       final escolhida = await Navigator.push<Habilidade>(
         context,
         MaterialPageRoute(
           builder: (_) => EscolherDoCatalogoPage<Habilidade>(
-            titulo: 'Aprender',
+            titulo: titulo,
             opcoes: catalogo,
-            nome: (h) => h.nome,
+            nome: (h) => h.acumulavel ? '${h.nome} (até +3)' : h.nome,
             grupo: (h) => h.tipo.rotulo,
             detalhe: (h) {
               final custo = RegrasSymbaroum.custoParaAprender(h.tipo);
-              final corrompe = h.tipo.corrompeAoAprender &&
-                  !(h.tradicao != null && p.tradicoes.contains(h.tradicao));
+              final corrompe =
+                  h.tipo.corrompeAoAprender && !(h.tradicao != null && p.tradicoes.contains(h.tradicao));
               return [
-                custo < 0 ? '+${-custo} XP' : '$custo XP',
+                custo < 0 ? 'Dá +${-custo} XP' : 'Custa $custo XP',
                 if (corrompe) '+1 Corrupção permanente',
               ].join(' · ');
             },
-            indisponivel: (h) => p.habilidade(h.id) != null ? 'Já aprendida' : null,
+            indisponivel: (h) => p.habilidade(h.id) != null ? 'Já tem' : null,
           ),
         ),
       );
       if (escolhida != null && context.mounted) {
-        await mostrarResultado(context, acoes.aprender(escolhida),
-            sucesso: '${p.nome} aprendeu ${escolhida.nome}.');
+        await mostrarResultado(
+          context,
+          acoes.aprender(escolhida),
+          sucesso: escolhida.tipo == TipoHabilidade.fardo
+              ? '${p.nome} recebeu o fardo ${escolhida.nome} (+5 XP).'
+              : '${p.nome} aprendeu ${escolhida.nome}.',
+        );
       }
     }
 
     Future<void> ganharXp() async {
       final n = await pedirNumero(context, 'Experiência ganha');
       if (n == null || !context.mounted) return;
-      final motivo = await pedirTexto(context, 'Motivo', inicial: 'Aventura', rotulo: 'Ex.: nome da aventura');
+      final motivo = await pedirTexto(
+        context,
+        'Motivo',
+        inicial: 'Aventura',
+        rotulo: 'Ex.: nome da aventura',
+      );
       if (motivo != null && context.mounted) {
         await mostrarResultado(context, acoes.ganharExperiencia(n, motivo.isEmpty ? 'Aventura' : motivo));
       }
     }
 
-    final ordenadas = [...p.habilidades]
-      ..sort((a, b) => a.habilidade.tipo.index != b.habilidade.tipo.index
-          ? a.habilidade.tipo.index.compareTo(b.habilidade.tipo.index)
-          : a.habilidade.nome.compareTo(b.habilidade.nome));
+    List<HabilidadeAprendida> doTipo(Set<TipoHabilidade> tipos) =>
+        p.habilidades.where((h) => tipos.contains(h.habilidade.tipo)).toList()
+          ..sort((a, b) => a.habilidade.nome.compareTo(b.habilidade.nome));
+
+    Widget linha(HabilidadeAprendida h) {
+      final hab = h.habilidade;
+      final Widget? fim = switch (hab.tipo) {
+        _ when hab.tipo.niveis => NiveisNAM(h.nivel),
+        TipoHabilidade.beneficio when hab.acumulavel => Text('+${h.bonus}', style: EstiloFicha.valor),
+        _ => null,
+      };
+      return BotaoDeLista(
+        titulo: hab.nome,
+        subtitulo: [hab.tipo.rotulo, if (h.daRaca) 'da raça'].join(' · '),
+        fim: fim,
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => HabilidadeDetalhesPage(personagemId: p.id, habilidadeId: h.habilidadeId),
+          ),
+        ),
+      );
+    }
+
+    Widget secao(String titulo, List<HabilidadeAprendida> itens, {String? vazio, Widget? acao}) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: TituloSecao('$titulo (${itens.length})', acao: acao),
+        ),
+        if (itens.isEmpty && vazio != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Text(vazio, style: Theme.of(context).textTheme.bodySmall),
+          ),
+        ...itens.map(linha),
+      ],
+    );
+
+    final usaGaj = p.regras.beneficiosEFardos;
+    final avisos = p.avisosDeBeneficiosEFardos;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Habilidades e Poderes'),
+        title: const Text('Habilidades'),
         actions: [
           TextButton.icon(
+            style: TextButton.styleFrom(foregroundColor: Theme.of(context).appBarTheme.foregroundColor),
             onPressed: () => _historico(context, p),
             icon: const Icon(Icons.history),
             label: Text('${xp.disponivel} XP'),
@@ -80,42 +132,82 @@ class HabilidadesPage extends ConsumerWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: aprender,
+        onPressed: () => aprender(titulo: 'Aprender', filtro: (h) => !ehBeneficioOuFardo(h)),
         icon: const Icon(Icons.add),
         label: const Text('Aprender'),
       ),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: 96),
+        padding: const EdgeInsets.only(top: 8, bottom: 96),
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text('Experiência: ${xp.totalGanho} ganha, ${xp.disponivel} para gastar',
-                      style: Theme.of(context).textTheme.bodyMedium),
-                ),
-                OutlinedButton(onPressed: ganharXp, child: const Text('+ XP')),
-              ],
-            ),
-          ),
-          if (ordenadas.isEmpty)
-            const Padding(
-              padding: EdgeInsets.all(24),
-              child: Text('Nenhuma habilidade ainda. Use "Aprender" para gastar a Experiência inicial.'),
-            ),
-          for (final h in ordenadas)
-            BotaoDeLista(
-              titulo: h.habilidade.nome,
-              subtitulo: h.habilidade.tipo.rotulo,
-              fim: h.habilidade.tipo.niveis ? NiveisNAM(h.nivel) : null,
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => HabilidadeDetalhesPage(personagemId: p.id, habilidadeId: h.habilidadeId),
-                ),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: CaixaChanfrada(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          const TextSpan(text: 'Experiência  '),
+                          TextSpan(
+                            text: '${xp.totalGanho}',
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          const TextSpan(text: '   Não gasta  '),
+                          TextSpan(
+                            text: '${xp.disponivel}',
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  OutlinedButton(onPressed: ganharXp, child: const Text('+ XP')),
+                ],
               ),
             ),
+          ),
+          secao(
+            'Habilidades e Poderes',
+            doTipo({
+              TipoHabilidade.habilidade,
+              TipoHabilidade.poderMistico,
+              TipoHabilidade.ritual,
+              TipoHabilidade.arquetipica,
+            }),
+            vazio: 'Use "Aprender" para gastar a Experiência.',
+          ),
+          if (doTipo({TipoHabilidade.traco, TipoHabilidade.tracoMonstruoso}).isNotEmpty)
+            secao('Traços', doTipo({TipoHabilidade.traco, TipoHabilidade.tracoMonstruoso})),
+          if (usaGaj) ...[
+            secao(
+              'Benefícios',
+              doTipo({TipoHabilidade.beneficio}),
+              vazio: '5 XP cada. Alguns podem ser comprados até três vezes.',
+              acao: IconButton(
+                tooltip: 'Adquirir benefício',
+                icon: const Icon(Icons.add),
+                onPressed: () =>
+                    aprender(titulo: 'Adquirir benefício', filtro: (h) => h.tipo == TipoHabilidade.beneficio),
+              ),
+            ),
+            secao(
+              'Fardos',
+              doTipo({TipoHabilidade.fardo}),
+              vazio: 'Cada fardo dá 5 XP, mas complica a vida do personagem.',
+              acao: IconButton(
+                tooltip: 'Assumir fardo',
+                icon: const Icon(Icons.add),
+                onPressed: () =>
+                    aprender(titulo: 'Assumir fardo', filtro: (h) => h.tipo == TipoHabilidade.fardo),
+              ),
+            ),
+            for (final aviso in avisos)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                child: Text(aviso, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              ),
+          ],
         ],
       ),
     );
@@ -135,8 +227,10 @@ class HabilidadesPage extends ConsumerWidget {
               dense: true,
               title: Text(l.descricao),
               subtitle: Text('${l.data.day}/${l.data.month}/${l.data.year}'),
-              trailing: Text(l.valor > 0 ? '+${l.valor}' : '${l.valor}',
-                  style: const TextStyle(fontWeight: FontWeight.bold)),
+              trailing: Text(
+                l.valor > 0 ? '+${l.valor}' : '${l.valor}',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
             ),
         ],
       ),
@@ -160,18 +254,25 @@ class HabilidadeDetalhesPage extends ConsumerWidget {
     }
     final h = aprendida.habilidade;
     final niveis = h.descricoesAte(aprendida.nivel);
-    final proximo = h.tipo.niveis ? aprendida.nivel.proximo : null;
+    final acumula = h.tipo == TipoHabilidade.beneficio && h.acumulavel;
+    final proximo = h.tipo.niveis || acumula ? aprendida.nivel.proximo : null;
 
     return Scaffold(
       appBar: AppBar(
         title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(h.nome),
             Text(
-              [h.tipo.rotulo, if (h.tipo.niveis) aprendida.nivel.rotulo, if (h.tradicao != null) h.tradicao!.rotulo]
-                  .join(' · '),
-              style: Theme.of(context).textTheme.labelSmall,
+              [
+                h.tipo.rotulo,
+                if (h.tipo.niveis) aprendida.nivel.rotulo,
+                if (acumula) '+${aprendida.bonus}',
+                if (aprendida.daRaca) 'da raça',
+                if (h.tradicao != null) h.tradicao!.rotulo,
+              ].join(' · '),
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: Theme.of(context).appBarTheme.foregroundColor?.withValues(alpha: .8),
+              ),
             ),
           ],
         ),
@@ -180,7 +281,12 @@ class HabilidadeDetalhesPage extends ConsumerWidget {
         children: [
           CartaoDeTexto(titulo: 'Descrição', texto: h.descricaoGeral),
           for (final d in niveis)
-            CartaoDeTexto(esquerda: d.acao.rotulo, direita: d.nivel.rotulo, titulo: d.nivel.rotulo, texto: d.texto),
+            CartaoDeTexto(
+              esquerda: d.acao.rotulo,
+              direita: d.nivel.rotulo,
+              titulo: d.nivel.rotulo,
+              texto: d.texto,
+            ),
         ],
       ),
       bottomNavigationBar: proximo == null
@@ -189,26 +295,45 @@ class HabilidadeDetalhesPage extends ConsumerWidget {
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: FilledButton(
-                  onPressed: () => _evoluir(context, ref, p, aprendida, proximo),
-                  child: Text('Evoluir para ${proximo.rotulo} '
-                      '(${RegrasSymbaroum.custoParaEvoluir(proximo)} XP)'),
+                  onPressed: () => _evoluir(context, ref, p, aprendida, proximo, acumula),
+                  child: Text(
+                    acumula
+                        ? 'Comprar mais +1 (${RegrasSymbaroum.custoParaAcumularBeneficio} XP)'
+                        : 'Evoluir para ${proximo.rotulo} (${RegrasSymbaroum.custoParaEvoluir(proximo)} XP)',
+                  ),
                 ),
               ),
             ),
     );
   }
 
-  Future<void> _evoluir(BuildContext context, WidgetRef ref, Personagem p, HabilidadeAprendida h,
-      NivelHabilidade proximo) async {
-    final custo = RegrasSymbaroum.custoParaEvoluir(proximo);
-    if (!await confirmar(context, 'Evoluir ${h.habilidade.nome}?',
-        'Custa $custo de Experiência. Disponível: ${p.experiencia.disponivel}.',
-        acao: 'Evoluir')) {
+  Future<void> _evoluir(
+    BuildContext context,
+    WidgetRef ref,
+    Personagem p,
+    HabilidadeAprendida h,
+    NivelHabilidade proximo,
+    bool acumula,
+  ) async {
+    final custo = acumula
+        ? RegrasSymbaroum.custoParaAcumularBeneficio
+        : RegrasSymbaroum.custoParaEvoluir(proximo);
+    if (!await confirmar(
+      context,
+      acumula ? 'Comprar mais ${h.habilidade.nome}?' : 'Evoluir ${h.habilidade.nome}?',
+      'Custa $custo de Experiência. Disponível: ${p.experiencia.disponivel}.',
+      acao: acumula ? 'Comprar' : 'Evoluir',
+    )) {
       return;
     }
     if (context.mounted) {
-      await mostrarResultado(context, ref.read(fichaAcoesProvider(p.id)).evoluir(habilidadeId),
-          sucesso: '${h.habilidade.nome} agora é ${proximo.rotulo}.');
+      await mostrarResultado(
+        context,
+        ref.read(fichaAcoesProvider(p.id)).evoluir(habilidadeId),
+        sucesso: acumula
+            ? '${h.habilidade.nome} agora dá +${proximo.index + 1}.'
+            : '${h.habilidade.nome} agora é ${proximo.rotulo}.',
+      );
     }
   }
 }

@@ -30,6 +30,7 @@ abstract final class CompendioJson {
         descricaoGeral: (j['descricao_geral'] as String?) ?? '',
         tradicao: enumDeJsonOuNulo(Tradicao.values, j['tradicao']),
         concedeTradicao: enumDeJsonOuNulo(Tradicao.values, j['concede_tradicao']),
+        acumulavel: (j['acumulavel'] as bool?) ?? false,
         descricoes: [
           for (final d in (j['descricoes'] as List?) ?? const [])
             DescricaoNivel(
@@ -47,6 +48,7 @@ abstract final class CompendioJson {
         'descricao_geral': h.descricaoGeral,
         if (h.tradicao != null) 'tradicao': enumParaJson(h.tradicao!),
         if (h.concedeTradicao != null) 'concede_tradicao': enumParaJson(h.concedeTradicao!),
+        if (h.acumulavel) 'acumulavel': true,
         'descricoes': [
           for (final d in h.descricoes)
             {'nivel': enumParaJson(d.nivel), 'acao': enumParaJson(d.acao), 'texto': d.texto},
