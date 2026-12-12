@@ -35,7 +35,7 @@ figure{margin:0}
 figcaption{color:var(--mute);font-size:14px;margin-top:8px;max-width:80ch}
 svg{display:block;width:100%;height:auto;color:var(--ink)}
 .wide{overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px}
-.wide svg{min-width:980px}
+.wide svg{min-width:1180px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px 36px}
 .bug{padding:14px 16px;background:var(--box);border-radius:10px}
 .bug h3{margin:0 0 6px;font-family:Inter,sans-serif;font-size:16px;font-weight:600;color:var(--gold)}
@@ -285,35 +285,35 @@ document.getElementById('cp').addEventListener('click',async e=>{try{await navig
 
 /* Diagrama de classes */
 const B=[
-{id:'jog',x:316,y:20,w:250,s:'entidade',t:'Jogador',a:['id: String (UUID)','nome: String','atualizadoEm: DateTime']},
-{id:'per',x:316,y:140,w:250,s:'entidade',t:'Personagem',a:['id: String (UUID)','jogadorId: String','nome, ocupacao: String','raca: Raca · arquetipo: Arquetipo?','perfil: Perfil','atributos: Atributos','vitalidadeAtual: int','corrupcao: Corrupcao','experiencia: Experiencia','dinheiro: Dinheiro','estigmas: List<String>','estado: EstadoDeSaude','regras: RegrasDaCampanha','atualizadoEm: DateTime','/atributosEfetivos · /vitalidadeMaxima','/limiarDeDor · /limiarCorrupcao','/defesa · /protecao: Protecao','/marcado · /abominacao','aprender() · sofrerDano() · curar()','marcarEstado() · salvarAnotacao()','equipar() · vincularArtefato()']},
-{id:'perf',x:316,y:560,w:250,s:'value object',t:'Perfil',vo:1,a:['idade: int · altura, peso: double','aparencia, historico: String','sombra, citacao: String','objetivoPessoal: String','amigosECompanheiros: String','imagem: bytes?']},
-{id:'din',x:316,y:730,w:250,s:'value object',t:'Dinheiro',vo:1,a:['ortegas: int','/taleres · /xelins','somar() · gastar() · formatar()']},
-{id:'raca',x:316,y:840,w:250,s:'enum',t:'Raca',vo:1,a:['raças jogáveis','concessoesDaRaca() → ConcessaoRacial']},
-{id:'atr',x:16,y:140,w:250,s:'value object',t:'Atributos',vo:1,a:['astuto, discreto, persuasivo, preciso','rapido, resoluto, vigilante, vigoroso','validarCriacao(): List<String>']},
-{id:'cor',x:16,y:250,w:250,s:'value object',t:'Corrupcao',vo:1,a:['permanente, temporaria: int','/total: int','limparTemporaria()']},
-{id:'exp',x:16,y:360,w:250,s:'value object',t:'Experiencia',vo:1,a:['lancamentos: List<LancamentoXp>','/totalGanho: int','/disponivel: int']},
-{id:'lxp',x:16,y:490,w:250,s:'value object',t:'LancamentoXp',vo:1,a:['descricao: String','valor: int (+ ganho, − gasto)','data: DateTime']},
-{id:'reg',x:16,y:620,w:250,s:'value object',t:'RegrasDaCampanha',vo:1,a:['dadivasEFardos: bool (sempre ligada)']},
-{id:'rv',x:16,y:710,w:250,s:'value object',t:'RegistroDeVida',vo:1,a:['data: DateTime','variacao: int (− dano, + cura)','vitalidade: int · motivo: String']},
-{id:'est',x:16,y:820,w:250,s:'enum',t:'EstadoDeSaude',vo:1,a:['consciente, desmaiado, morto']},
-{id:'ano',x:16,y:900,w:250,s:'entidade',t:'Anotacao',a:['id: String (UUID)','titulo, texto: String','atualizadaEm: DateTime']},
-{id:'prot',x:316,y:960,w:250,s:'value object',t:'Protecao',vo:1,a:['dados: List<Dado> · fixa: int','fontes: List<String>','calculada por EfeitosDeHabilidades']},
-{id:'hap',x:616,y:140,w:230,s:'entidade',t:'HabilidadeAprendida',a:['habilidade: Habilidade (salva o id)','nivel: NivelHabilidade','daRaca: bool (dada pela raça)','escolha: String? (Atributo Excepcional)','/bonus: int (dádiva +1 a +3)']},
-{id:'inv',x:616,y:300,w:230,s:'entidade',t:'ItemDoInventario',a:['id: String (UUID)','item: Item (salva o id)','quantidade: int','equipado: bool']},
-{id:'art',x:616,y:640,w:230,s:'entidade',t:'ArtefatoDoPersonagem',a:['id: String (UUID)','artefato: Artefato (salva o id)','vinculo: FormaVinculo']},
-{id:'hab',x:896,y:140,w:210,s:'catálogo',t:'Habilidade',c:1,a:['id, nome: String','tipo: TipoHabilidade','tradicoes: List<Tradicao>','restritoA: String? (ocupação)','fonte, pagina','descricoes: List','acumulavel: bool (até +3)']},
-{id:'desc',x:1126,y:140,w:190,s:'catálogo',t:'DescricaoNivel',c:1,a:['nivel: NivelHabilidade','acao: TipoAcao','texto: String']},
-{id:'item',x:896,y:315,w:210,s:'catálogo, abstrata',t:'Item',c:1,a:['id, nome: String','preco: Dinheiro','qualidades: List<Qualidade>','/maos · /bonusDefesa: int']},
-{id:'qual',x:1126,y:315,w:190,s:'catálogo',t:'Qualidade',c:1,a:['nome, descricao: String','mistica: bool','bonusDefesa: int']},
-{id:'arma',x:636,y:470,w:200,s:'catálogo',t:'Arma',c:1,a:['categoria: CategoriaArma','dano: Dado']},
-{id:'armd',x:856,y:470,w:200,s:'catálogo',t:'Armadura',c:1,a:['peso: PesoArmadura','protecao: Dado','obstrutiva: int']},
-{id:'elix',x:1076,y:470,w:115,s:'catálogo',t:'Elixir',c:1,a:['efeito']},
-{id:'com',x:1201,y:470,w:115,s:'catálogo',t:'ItemComum',c:1,a:['descricao']},
-{id:'artf',x:896,y:640,w:210,s:'catálogo',t:'Artefato',c:1,a:['id, titulo: String','descricao: String','poderes: List']},
-{id:'conc',x:616,y:800,w:230,s:'value object',t:'ConcessaoRacial',vo:1,a:['fixas: List<id> (de graça)','escolhaEntre: List<id> (escolhe uma)','opcionais: List<id> (10 XP na criação)']},
-{id:'tipo',x:896,y:800,w:420,s:'enum',t:'TipoHabilidade',vo:1,a:['habilidade, poderMistico, ritual, arquetipica, traco, tracoMonstruoso','dadiva: custa 5 XP (GAJ)','fardo: dá +5 XP (GAJ)']},
-{id:'pod',x:1126,y:640,w:190,s:'catálogo',t:'PoderDeArtefato',c:1,a:['nome, requisito: String','acao: TipoAcao','corrupcao: Dado']}
+{id:'jog',x:346,y:20,w:300,s:'entidade',t:'Jogador',a:['id: String (UUID)','nome: String','atualizadoEm: DateTime']},
+{id:'per',x:346,y:140,w:300,s:'entidade',t:'Personagem',a:['id: String (UUID)','jogadorId: String','nome, ocupacao: String','raca: Raca · arquetipo: Arquetipo?','perfil: Perfil','atributos: Atributos','vitalidadeAtual: int','corrupcao: Corrupcao','experiencia: Experiencia','dinheiro: Dinheiro','estigmas: List<String>','estado: EstadoDeSaude','regras: RegrasDaCampanha','atualizadoEm: DateTime','/atributosEfetivos · /vitalidadeMaxima','/limiarDeDor · /limiarCorrupcao','/defesa · /protecao: Protecao','/marcado · /abominacao','aprender() · sofrerDano() · curar()','marcarEstado() · salvarAnotacao()','equipar() · vincularArtefato()']},
+{id:'perf',x:346,y:560,w:300,s:'value object',t:'Perfil',vo:1,a:['idade: int · altura, peso: double','aparencia, historico: String','sombra, citacao: String','objetivoPessoal: String','amigosECompanheiros: String','imagem: bytes?']},
+{id:'din',x:346,y:730,w:300,s:'value object',t:'Dinheiro',vo:1,a:['ortegas: int','/taleres · /xelins','somar() · gastar() · formatar()']},
+{id:'raca',x:346,y:840,w:300,s:'enum',t:'Raca',vo:1,a:['raças jogáveis','concessoesDaRaca() → ConcessaoRacial']},
+{id:'atr',x:16,y:140,w:290,s:'value object',t:'Atributos',vo:1,a:['astuto, discreto, persuasivo, preciso','rapido, resoluto, vigilante, vigoroso','validarCriacao(): List<String>']},
+{id:'cor',x:16,y:250,w:290,s:'value object',t:'Corrupcao',vo:1,a:['permanente, temporaria: int','/total: int','limparTemporaria()']},
+{id:'exp',x:16,y:360,w:290,s:'value object',t:'Experiencia',vo:1,a:['lancamentos: List<LancamentoXp>','/totalGanho: int','/disponivel: int']},
+{id:'lxp',x:16,y:490,w:290,s:'value object',t:'LancamentoXp',vo:1,a:['descricao: String','valor: int (+ ganho, − gasto)','data: DateTime']},
+{id:'reg',x:16,y:620,w:290,s:'value object',t:'RegrasDaCampanha',vo:1,a:['dadivasEFardos: bool (sempre ligada)']},
+{id:'rv',x:16,y:710,w:290,s:'value object',t:'RegistroDeVida',vo:1,a:['data: DateTime','variacao: int (− dano, + cura)','vitalidade: int · motivo: String']},
+{id:'est',x:16,y:820,w:290,s:'enum',t:'EstadoDeSaude',vo:1,a:['consciente, desmaiado, morto']},
+{id:'ano',x:16,y:900,w:290,s:'entidade',t:'Anotacao',a:['id: String (UUID)','titulo, texto: String','atualizadaEm: DateTime']},
+{id:'prot',x:346,y:960,w:300,s:'value object',t:'Protecao',vo:1,a:['dados: List<Dado> · fixa: int','fontes: List<String>','calculada por EfeitosDeHabilidades']},
+{id:'hap',x:696,y:140,w:320,s:'entidade',t:'HabilidadeAprendida',a:['habilidade: Habilidade (salva o id)','nivel: NivelHabilidade','daRaca: bool (dada pela raça)','escolha: String? (Atributo Excepcional)','/chave: id ou id:escolha (1 por atributo)','/bonus: int (dádiva +1 a +3)']},
+{id:'inv',x:696,y:300,w:320,s:'entidade',t:'ItemDoInventario',a:['id: String (UUID)','item: Item (salva o id)','quantidade: int','equipado: bool']},
+{id:'art',x:696,y:640,w:320,s:'entidade',t:'ArtefatoDoPersonagem',a:['id: String (UUID)','artefato: Artefato (salva o id)','vinculo: FormaVinculo']},
+{id:'hab',x:1066,y:140,w:250,s:'catálogo',t:'Habilidade',c:1,a:['id, nome: String','tipo: TipoHabilidade','tradicoes: List<Tradicao>','restritoA: String? (ocupação)','fonte, pagina','descricoes: List','acumulavel: bool (até +3)']},
+{id:'desc',x:1356,y:140,w:230,s:'catálogo',t:'DescricaoNivel',c:1,a:['nivel: NivelHabilidade','acao: TipoAcao','texto: String']},
+{id:'item',x:1066,y:315,w:250,s:'catálogo, abstrata',t:'Item',c:1,a:['id, nome: String','preco: Dinheiro','qualidades: List<Qualidade>','/maos · /bonusDefesa: int']},
+{id:'qual',x:1356,y:315,w:230,s:'catálogo',t:'Qualidade',c:1,a:['nome, descricao: String','mistica: bool','bonusDefesa: int']},
+{id:'arma',x:696,y:470,w:260,s:'catálogo',t:'Arma',c:1,a:['categoria: CategoriaArma','dano: Dado']},
+{id:'armd',x:976,y:470,w:260,s:'catálogo',t:'Armadura',c:1,a:['peso: PesoArmadura','protecao: Dado','obstrutiva: int']},
+{id:'elix',x:1256,y:470,w:150,s:'catálogo',t:'Elixir',c:1,a:['efeito']},
+{id:'com',x:1426,y:470,w:160,s:'catálogo',t:'ItemComum',c:1,a:['descricao']},
+{id:'artf',x:1066,y:640,w:250,s:'catálogo',t:'Artefato',c:1,a:['id, titulo: String','descricao: String','poderes: List']},
+{id:'conc',x:696,y:800,w:320,s:'value object',t:'ConcessaoRacial',vo:1,a:['fixas: List<id> (de graça)','escolhaEntre: List<id> (escolhe uma)','opcionais: List<id> (10 XP na criação)']},
+{id:'tipo',x:1066,y:800,w:520,s:'enum',t:'TipoHabilidade',vo:1,a:['habilidade, poderMistico, ritual, arquetipica, traco, tracoMonstruoso','dadiva: custa 5 XP (GAJ)','fardo: dá +5 XP (GAJ)']},
+{id:'pod',x:1356,y:640,w:230,s:'catálogo',t:'PoderDeArtefato',c:1,a:['nome, requisito: String','acao: TipoAcao','corrupcao: Dado']}
 ];
 const E=[
 ['jog','per','as','0..*'],['per','atr','co'],['per','cor','co'],['per','exp','co'],['exp','lxp','co','0..*'],['per','perf','co'],
@@ -363,7 +363,7 @@ const bx=B.map(b=>{
  return r+'</g>';
 }).join('');
 const svg=document.getElementById('uml');
-svg.setAttribute('viewBox','0 0 1330 '+(Math.max(...B.map(b=>b.y+b.h))+20));
+svg.setAttribute('viewBox','0 0 1606 '+(Math.max(...B.map(b=>b.y+b.h))+20));
 svg.innerHTML=o+'<g font-family="Inter,sans-serif" fill="currentColor">'+bx+g.join('')+'</g>';
 }
 </script>
