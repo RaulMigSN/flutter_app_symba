@@ -1741,9 +1741,10 @@ class $HabilidadesAprendidasTable extends HabilidadesAprendidas
   late final GeneratedColumn<String> escolha = GeneratedColumn<String>(
     'escolha',
     aliasedName,
-    true,
+    false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+    defaultValue: const Constant(''),
   );
   @override
   List<GeneratedColumn> get $columns => [
@@ -1811,7 +1812,7 @@ class $HabilidadesAprendidasTable extends HabilidadesAprendidas
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {personagemId, habilidadeId};
+  Set<GeneratedColumn> get $primaryKey => {personagemId, habilidadeId, escolha};
   @override
   HabilidadeAprendidaRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
@@ -1835,7 +1836,7 @@ class $HabilidadesAprendidasTable extends HabilidadesAprendidas
       escolha: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}escolha'],
-      ),
+      )!,
     );
   }
 
@@ -1855,14 +1856,15 @@ class HabilidadeAprendidaRow extends DataClass
   final bool daRaca;
 
   /// Escolha feita ao aprender, ex.: o atributo do Atributo Excepcional
-  /// (schema 3).
-  final String? escolha;
+  /// (schema 3). Vazio quando não há escolha. Faz parte da chave desde o
+  /// schema 4, para o Atributo Excepcional ser comprado uma vez por atributo.
+  final String escolha;
   const HabilidadeAprendidaRow({
     required this.personagemId,
     required this.habilidadeId,
     required this.nivel,
     required this.daRaca,
-    this.escolha,
+    required this.escolha,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1871,9 +1873,7 @@ class HabilidadeAprendidaRow extends DataClass
     map['habilidade_id'] = Variable<String>(habilidadeId);
     map['nivel'] = Variable<String>(nivel);
     map['da_raca'] = Variable<bool>(daRaca);
-    if (!nullToAbsent || escolha != null) {
-      map['escolha'] = Variable<String>(escolha);
-    }
+    map['escolha'] = Variable<String>(escolha);
     return map;
   }
 
@@ -1883,9 +1883,7 @@ class HabilidadeAprendidaRow extends DataClass
       habilidadeId: Value(habilidadeId),
       nivel: Value(nivel),
       daRaca: Value(daRaca),
-      escolha: escolha == null && nullToAbsent
-          ? const Value.absent()
-          : Value(escolha),
+      escolha: Value(escolha),
     );
   }
 
@@ -1899,7 +1897,7 @@ class HabilidadeAprendidaRow extends DataClass
       habilidadeId: serializer.fromJson<String>(json['habilidadeId']),
       nivel: serializer.fromJson<String>(json['nivel']),
       daRaca: serializer.fromJson<bool>(json['daRaca']),
-      escolha: serializer.fromJson<String?>(json['escolha']),
+      escolha: serializer.fromJson<String>(json['escolha']),
     );
   }
   @override
@@ -1910,7 +1908,7 @@ class HabilidadeAprendidaRow extends DataClass
       'habilidadeId': serializer.toJson<String>(habilidadeId),
       'nivel': serializer.toJson<String>(nivel),
       'daRaca': serializer.toJson<bool>(daRaca),
-      'escolha': serializer.toJson<String?>(escolha),
+      'escolha': serializer.toJson<String>(escolha),
     };
   }
 
@@ -1919,13 +1917,13 @@ class HabilidadeAprendidaRow extends DataClass
     String? habilidadeId,
     String? nivel,
     bool? daRaca,
-    Value<String?> escolha = const Value.absent(),
+    String? escolha,
   }) => HabilidadeAprendidaRow(
     personagemId: personagemId ?? this.personagemId,
     habilidadeId: habilidadeId ?? this.habilidadeId,
     nivel: nivel ?? this.nivel,
     daRaca: daRaca ?? this.daRaca,
-    escolha: escolha.present ? escolha.value : this.escolha,
+    escolha: escolha ?? this.escolha,
   );
   HabilidadeAprendidaRow copyWithCompanion(
     HabilidadesAprendidasCompanion data,
@@ -1975,7 +1973,7 @@ class HabilidadesAprendidasCompanion
   final Value<String> habilidadeId;
   final Value<String> nivel;
   final Value<bool> daRaca;
-  final Value<String?> escolha;
+  final Value<String> escolha;
   final Value<int> rowid;
   const HabilidadesAprendidasCompanion({
     this.personagemId = const Value.absent(),
@@ -2018,7 +2016,7 @@ class HabilidadesAprendidasCompanion
     Value<String>? habilidadeId,
     Value<String>? nivel,
     Value<bool>? daRaca,
-    Value<String?>? escolha,
+    Value<String>? escolha,
     Value<int>? rowid,
   }) {
     return HabilidadesAprendidasCompanion(
@@ -6065,7 +6063,7 @@ typedef $$HabilidadesAprendidasTableCreateCompanionBuilder =
       required String habilidadeId,
       required String nivel,
       Value<bool> daRaca,
-      Value<String?> escolha,
+      Value<String> escolha,
       Value<int> rowid,
     });
 typedef $$HabilidadesAprendidasTableUpdateCompanionBuilder =
@@ -6074,7 +6072,7 @@ typedef $$HabilidadesAprendidasTableUpdateCompanionBuilder =
       Value<String> habilidadeId,
       Value<String> nivel,
       Value<bool> daRaca,
-      Value<String?> escolha,
+      Value<String> escolha,
       Value<int> rowid,
     });
 
@@ -6306,7 +6304,7 @@ class $$HabilidadesAprendidasTableTableManager
                 Value<String> habilidadeId = const Value.absent(),
                 Value<String> nivel = const Value.absent(),
                 Value<bool> daRaca = const Value.absent(),
-                Value<String?> escolha = const Value.absent(),
+                Value<String> escolha = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => HabilidadesAprendidasCompanion(
                 personagemId: personagemId,
@@ -6322,7 +6320,7 @@ class $$HabilidadesAprendidasTableTableManager
                 required String habilidadeId,
                 required String nivel,
                 Value<bool> daRaca = const Value.absent(),
-                Value<String?> escolha = const Value.absent(),
+                Value<String> escolha = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => HabilidadesAprendidasCompanion.insert(
                 personagemId: personagemId,

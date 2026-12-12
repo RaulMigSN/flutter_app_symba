@@ -92,8 +92,8 @@ class FichaAcoes {
   Future<Resultado<Personagem>> aprender(Habilidade h, {String? escolha}) =>
       AprenderHabilidade(_repo, _agora)(id, h, escolha: escolha);
 
-  Future<Resultado<Personagem>> evoluir(String habilidadeId) =>
-      EvoluirHabilidade(_repo, _agora)(id, habilidadeId);
+  Future<Resultado<Personagem>> evoluir(String chave) =>
+      EvoluirHabilidade(_repo, _agora)(id, chave);
 
   Future<Resultado<Personagem>> adicionarItem(Item item, {int quantidade = 1, bool pagar = false}) =>
       AdicionarItem(_repo, _agora, _ids)(id, item,

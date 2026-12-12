@@ -122,8 +122,8 @@ class AprenderHabilidade extends AlterarPersonagem {
 class EvoluirHabilidade extends AlterarPersonagem {
   const EvoluirHabilidade(super.repositorio, super.agora);
 
-  Future<Resultado<Personagem>> call(String personagemId, String habilidadeId) =>
-      alterar(personagemId, (p, agora) => p.evoluir(habilidadeId, agora: agora));
+  Future<Resultado<Personagem>> call(String personagemId, String chave) =>
+      alterar(personagemId, (p, agora) => p.evoluir(chave, agora: agora));
 }
 
 class AdicionarItem extends AlterarPersonagem {

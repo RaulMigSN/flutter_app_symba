@@ -50,8 +50,10 @@ class HabilidadesPage extends ConsumerWidget {
                 ?h.referencia,
               ].join(' · ');
             },
-            indisponivel: (h) => p.habilidade(h.id) != null
+            indisponivel: (h) => h.id != 'atributo_excepcional' && p.habilidade(h.id) != null
                 ? 'Já tem'
+                : h.id == 'atributo_excepcional' && p.atributosExcepcionais.length == Atributos.nomes.length
+                ? 'Já tem em todos os atributos'
                 : RegrasSymbaroum.impedimento(h,
                     raca: p.raca, possui: p.idsDasHabilidades, arquetipo: p.arquetipo, ocupacao: p.ocupacao),
           ),
@@ -66,7 +68,8 @@ class HabilidadesPage extends ConsumerWidget {
               title: const Text('Qual atributo aumenta?'),
               children: [
                 for (final MapEntry(:key, :value) in Atributos.rotulos.entries)
-                  SimpleDialogOption(onPressed: () => Navigator.pop(context, key), child: Text(value)),
+                  if (!p.atributosExcepcionais.any((h) => h.escolha == key))
+                    SimpleDialogOption(onPressed: () => Navigator.pop(context, key), child: Text(value)),
               ],
             ),
           );
@@ -98,7 +101,9 @@ class HabilidadesPage extends ConsumerWidget {
 
     List<HabilidadeAprendida> doTipo(Set<TipoHabilidade> tipos) =>
         p.habilidades.where((h) => tipos.contains(h.habilidade.tipo)).toList()
-          ..sort((a, b) => a.habilidade.nome.compareTo(b.habilidade.nome));
+          ..sort((a, b) => a.habilidade.nome.compareTo(b.habilidade.nome) != 0
+              ? a.habilidade.nome.compareTo(b.habilidade.nome)
+              : a.chave.compareTo(b.chave));
 
     Widget linha(HabilidadeAprendida h) {
       final hab = h.habilidade;
@@ -108,13 +113,16 @@ class HabilidadesPage extends ConsumerWidget {
         _ => null,
       };
       return BotaoDeLista(
-        titulo: hab.nome,
+        titulo: switch (Atributos.rotulos[h.escolha]) {
+          final atributo? => '${hab.nome} ($atributo)',
+          null => hab.nome,
+        },
         subtitulo: [hab.tipo.rotulo, if (h.daRaca) 'da raça'].join(' · '),
         fim: fim,
         onPressed: () => Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => HabilidadeDetalhesPage(personagemId: p.id, habilidadeId: h.habilidadeId),
+            builder: (_) => HabilidadeDetalhesPage(personagemId: p.id, chave: h.chave),
           ),
         ),
       );
@@ -262,13 +270,14 @@ class HabilidadesPage extends ConsumerWidget {
 /// cartão por nível alcançado, deslizando.
 class HabilidadeDetalhesPage extends ConsumerWidget {
   final String personagemId;
-  final String habilidadeId;
-  const HabilidadeDetalhesPage({required this.personagemId, required this.habilidadeId, super.key});
+  /// [HabilidadeAprendida.chave] da compra mostrada.
+  final String chave;
+  const HabilidadeDetalhesPage({required this.personagemId, required this.chave, super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = ref.watch(fichaProvider(personagemId)).valueOrNull;
-    final aprendida = p?.habilidade(habilidadeId);
+    final aprendida = p?.habilidade(chave);
     if (p == null || aprendida == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
@@ -359,7 +368,7 @@ class HabilidadeDetalhesPage extends ConsumerWidget {
     if (context.mounted) {
       await mostrarResultado(
         context,
-        ref.read(fichaAcoesProvider(p.id)).evoluir(habilidadeId),
+        ref.read(fichaAcoesProvider(p.id)).evoluir(chave),
         sucesso: acumula
             ? '${h.habilidade.nome} agora dá +${proximo.index + 1}.'
             : '${h.habilidade.nome} agora é ${proximo.rotulo}.',

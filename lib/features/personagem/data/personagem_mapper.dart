@@ -91,7 +91,7 @@ abstract final class PersonagemMapper {
             habilidadeId: h.habilidadeId,
             nivel: enumParaJson(h.nivel),
             daRaca: Value(h.daRaca),
-            escolha: Value(h.escolha),
+            escolha: Value(h.escolha ?? ''),
           ),
       ];
 
@@ -193,7 +193,7 @@ abstract final class PersonagemMapper {
                     tipo: TipoHabilidade.habilidade),
             enumDeJson(NivelHabilidade.values, h.nivel),
             daRaca: h.daRaca,
-            escolha: h.escolha,
+            escolha: h.escolha.isEmpty ? null : h.escolha,
           ),
       ]),
       inventario: List.unmodifiable([

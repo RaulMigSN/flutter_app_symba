@@ -137,6 +137,21 @@ void main() {
     expect(row.excluidoEm, momento);
   });
 
+  test('guarda o Atributo Excepcional em mais de um atributo', () async {
+    final h = {for (final x in await compendio.habilidades()) x.id: x};
+    final ae = h['atributo_excepcional']!;
+    final p = novoPersonagem()
+        .aprender(ae, agora: agora, escolha: 'vigoroso')
+        .then((p) => p.aprender(ae, agora: agora, escolha: 'astuto'))
+        .then((p) => p.evoluir('atributo_excepcional:astuto', agora: agora))
+        .valor;
+    await repo.salvar(p);
+    final lido = (await repo.obter(p.id))!;
+    expect({for (final x in lido.atributosExcepcionais) x.escolha: x.nivel},
+        {'vigoroso': NivelHabilidade.novato, 'astuto': NivelHabilidade.adepto});
+    expect(lido.atributosEfetivos.astuto, p.atributos.astuto + 2);
+  });
+
   test('id que saiu do catálogo vira marcador e não se perde', () async {
     await repo.salvar(novoPersonagem());
     await db.into(db.habilidadesAprendidas).insert(HabilidadesAprendidasCompanion.insert(

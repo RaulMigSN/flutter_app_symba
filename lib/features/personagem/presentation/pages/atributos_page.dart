@@ -156,10 +156,9 @@ class AtributosPage extends ConsumerWidget {
                     '${p.bonusDeDefesaPorHabilidades > 0 ? ', +${p.bonusDeDefesaPorHabilidades} de habilidades' : ''}.',
                 if (p.protecao.fontes.isEmpty) 'Sem armadura vestida.' else 'Proteção: ${p.protecao.fontes.join('; ')}.',
                 if (p.danoExtraDeRobusto case final d?) 'Robusto: +$d de dano em um ataque corpo a corpo por turno.',
-                if (p.atributosEfetivos != p.atributos)
+                if (p.atributosExcepcionais.isNotEmpty)
                   'Atributo Excepcional já somado: '
-                      '${Atributos.rotulos[p.habilidade('atributo_excepcional')!.escolha]} '
-                      '+${p.habilidade('atributo_excepcional')!.bonus}.',
+                      '${p.atributosExcepcionais.map((h) => '${Atributos.rotulos[h.escolha]} +${h.bonus}').join(', ')}.',
               ].join('\n'),
               style: Theme.of(context).textTheme.bodySmall,
             ),

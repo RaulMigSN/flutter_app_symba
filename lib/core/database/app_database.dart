@@ -66,11 +66,12 @@ class HabilidadesAprendidas extends Table {
   BoolColumn get daRaca => boolean().withDefault(const Constant(false))();
 
   /// Escolha feita ao aprender, ex.: o atributo do Atributo Excepcional
-  /// (schema 3).
-  TextColumn get escolha => text().nullable()();
+  /// (schema 3). Vazio quando não há escolha. Faz parte da chave desde o
+  /// schema 4, para o Atributo Excepcional ser comprado uma vez por atributo.
+  TextColumn get escolha => text().withDefault(const Constant(''))();
 
   @override
-  Set<Column> get primaryKey => {personagemId, habilidadeId};
+  Set<Column> get primaryKey => {personagemId, habilidadeId, escolha};
 }
 
 @DataClassName('ItemDoInventarioRow')
@@ -169,7 +170,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.local() => AppDatabase(driftDatabase(name: 'symba'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -182,6 +183,12 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(habilidadesAprendidas, habilidadesAprendidas.escolha);
             await m.createTable(registrosDeVida);
             await m.createTable(anotacoes);
+          }
+          // 3 → 4: a escolha entra na chave (Atributo Excepcional por atributo).
+          if (de < 4) {
+            await m.alterTable(TableMigration(habilidadesAprendidas, columnTransformer: {
+              habilidadesAprendidas.escolha: coalesce([habilidadesAprendidas.escolha, const Constant('')]),
+            }));
           }
         },
         beforeOpen: (_) async {

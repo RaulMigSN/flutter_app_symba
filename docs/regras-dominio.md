@@ -179,7 +179,7 @@ Laço de Sangue é dádiva e também ritual; por isso o ritual tem o id
 
 | Habilidade | Nível | O que muda na ficha | Fonte |
 |---|---|---|---|
-| Atributo Excepcional | Novato a Mestre | +1/+2/+3 no atributo escolhido ao aprender. | LB p. 116 |
+| Atributo Excepcional | Novato a Mestre | +1/+2/+3 no atributo escolhido ao aprender. Pode ser comprado uma vez para cada atributo, e cada compra tem seu próprio nível. | LB p. 116 |
 | Façanha de Força | Novato | Vitalidade máxima [Vigoroso +5]; Limiar de Dor igual. | GAJ p. 66 |
 | Herança Natural | — | Limiar de Dor −1 a cada 2 de corrupção permanente; em 0 o personagem morre. | GAJ p. 48 |
 | Morto-Vivo | — | Não usa Limiar de Dor. | LB p. 200 |
@@ -210,7 +210,6 @@ Defesa, o bônus das habilidades e as fontes da Proteção.
 | Místico Blindado | Armadura não atrapalha poderes | O app não aplica penalidade de armadura em poderes, porque não faz testes de poder. |
 | Homem-de-Armas com Armadurado | "Aumenta ainda mais a proteção" | O texto não diz quanto; o mestre decide. |
 | Herança Natural com corrupção temporária | A corrupção temporária vira sangramento | Depende da cena; o jogador registra o dano. |
-| Atributo Excepcional mais de uma vez | O LB permite uma vez por atributo | O app guarda uma habilidade por id; só a primeira escolha conta. |
 | Reputação, profissões e pré-requisitos de habilidades arquetípicas | — | Ficam para depois; não são pedidas hoje. |
 
 ---

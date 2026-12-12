@@ -24,6 +24,11 @@ class HabilidadeAprendida {
 
   String get habilidadeId => habilidade.id;
 
+  /// Identifica esta compra na ficha. Igual ao id, exceto quando há
+  /// [escolha]: o Atributo Excepcional pode ser comprado uma vez por
+  /// atributo (LB p. 116), e cada compra tem seu próprio nível.
+  String get chave => escolha == null ? habilidadeId : '$habilidadeId:$escolha';
+
   /// Bônus de uma dádiva acumulável (+1 a +3).
   int get bonus => nivel.index + 1;
 

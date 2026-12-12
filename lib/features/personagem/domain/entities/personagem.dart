@@ -166,13 +166,22 @@ class Personagem {
     return n != null && n >= minimo;
   }
 
-  /// Atributos com o bônus do Atributo Excepcional (+1/+2/+3 no escolhido).
-  /// Todos os valores calculados usam estes.
+  /// Cada compra do Atributo Excepcional, uma por atributo.
+  List<HabilidadeAprendida> get atributosExcepcionais => [
+        for (final h in habilidades)
+          if (h.habilidadeId == EfeitosDeHabilidades.atributoExcepcional &&
+              Atributos.nomes.contains(h.escolha))
+            h,
+      ];
+
+  /// Atributos com o bônus do Atributo Excepcional (+1/+2/+3 em cada
+  /// atributo escolhido). Todos os valores calculados usam estes.
   Atributos get atributosEfetivos {
-    final ae = habilidade(EfeitosDeHabilidades.atributoExcepcional);
-    final nome = ae?.escolha;
-    if (ae == null || nome == null || !Atributos.nomes.contains(nome)) return atributos;
-    return atributos.somar(nome, ae.bonus);
+    var r = atributos;
+    for (final ae in atributosExcepcionais) {
+      r = r.somar(ae.escolha!, ae.bonus);
+    }
+    return r;
   }
 
   /// Vigoroso (mínimo 10); Façanha de Força conta como [Vigoroso +5].
@@ -320,9 +329,14 @@ class Personagem {
           if (h.habilidade.concedeTradicao case final t?) t,
       };
 
-  HabilidadeAprendida? habilidade(String habilidadeId) {
+  /// Busca pela [HabilidadeAprendida.chave] ou, se não achar, pelo id
+  /// (a primeira compra).
+  HabilidadeAprendida? habilidade(String chaveOuId) {
     for (final h in habilidades) {
-      if (h.habilidadeId == habilidadeId) return h;
+      if (h.chave == chaveOuId) return h;
+    }
+    for (final h in habilidades) {
+      if (h.habilidadeId == chaveOuId) return h;
     }
     return null;
   }
@@ -465,14 +479,20 @@ class Personagem {
   /// Fardos dão 5 de Experiência. Poderes e rituais fora das tradições do
   /// personagem dão 1 de Corrupção permanente.
   /// [escolha]: o atributo do Atributo Excepcional (uma das
-  /// `Atributos.nomes`).
+  /// `Atributos.nomes`). Ele pode ser comprado de novo para outro atributo.
   Resultado<Personagem> aprender(Habilidade nova, {required DateTime agora, String? escolha}) {
-    if (habilidade(nova.id) != null) {
-      return Falha('$nome já tem ${nova.nome}.');
-    }
-    if (nova.id == EfeitosDeHabilidades.atributoExcepcional && !Atributos.nomes.contains(escolha)) {
+    final excepcional = nova.id == EfeitosDeHabilidades.atributoExcepcional;
+    if (excepcional && !Atributos.nomes.contains(escolha)) {
       return const Falha('Escolha qual atributo o Atributo Excepcional aumenta.');
     }
+    if (excepcional) {
+      if (atributosExcepcionais.any((h) => h.escolha == escolha)) {
+        return Falha('$nome já tem Atributo Excepcional em ${Atributos.rotulos[escolha]}.');
+      }
+    } else if (habilidade(nova.id) != null) {
+      return Falha('$nome já tem ${nova.nome}.');
+    }
+    if (!excepcional) escolha = null;
     final opcional = nova.tipo == TipoHabilidade.dadiva ||
         nova.tipo == TipoHabilidade.fardo;
     if (opcional && !regras.dadivasEFardos) {
@@ -485,7 +505,7 @@ class Personagem {
     final custo = RegrasSymbaroum.custoParaAprender(nova.tipo);
     final descricao = custo < 0
         ? 'Fardo: ${nova.nome}'
-        : 'Aprendeu ${nova.nome}';
+        : 'Aprendeu ${nova.nome}${escolha == null ? '' : ' (${Atributos.rotulos[escolha]})'}';
     final pago = custo < 0
         ? Sucesso(_lancarXp(descricao, -custo, agora))
         : _gastarXp(custo, descricao, agora);
@@ -508,8 +528,10 @@ class Personagem {
 
   /// Sobe uma habilidade já aprendida para o próximo nível. Para um
   /// dádiva acumulável, compra mais +1 (até +3) por 5 de Experiência.
-  Resultado<Personagem> evoluir(String habilidadeId, {required DateTime agora}) {
-    final atual = habilidade(habilidadeId);
+  /// [chave]: a [HabilidadeAprendida.chave] (o id, ou id:atributo no
+  /// Atributo Excepcional).
+  Resultado<Personagem> evoluir(String chave, {required DateTime agora}) {
+    final atual = habilidade(chave);
     if (atual == null) return const Falha('Habilidade não aprendida.');
     final h = atual.habilidade;
     final acumula = h.tipo == TipoHabilidade.dadiva && h.acumulavel;
@@ -523,11 +545,13 @@ class Personagem {
     final custo = acumula
         ? RegrasSymbaroum.custoParaAcumularDadiva
         : RegrasSymbaroum.custoParaEvoluir(destino);
-    final descricao = acumula ? '${h.nome}: +${destino.index + 1}' : '${h.nome}: ${destino.rotulo}';
+    final qual = Atributos.rotulos[atual.escolha];
+    final nomeCompleto = qual == null ? h.nome : '${h.nome} ($qual)';
+    final descricao = acumula ? '$nomeCompleto: +${destino.index + 1}' : '$nomeCompleto: ${destino.rotulo}';
     return _gastarXp(custo, descricao, agora)
         .map((p) => p.copyWith(habilidades: List.unmodifiable([
               for (final h in p.habilidades)
-                h.habilidadeId == habilidadeId ? h.comNivel(destino) : h,
+                h.chave == atual.chave ? h.comNivel(destino) : h,
             ])));
   }
 

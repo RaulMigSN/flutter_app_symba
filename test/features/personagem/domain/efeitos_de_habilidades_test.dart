@@ -49,6 +49,21 @@ void main() {
     expect(com({'atributo_excepcional': _a}, escolha: 'vigoroso').vitalidadeMaxima, 12);
   });
 
+  test('Atributo Excepcional: uma compra por atributo, cada uma com seu nível', () {
+    const ae = Habilidade(id: 'atributo_excepcional', nome: 'Atributo Excepcional', tipo: TipoHabilidade.habilidade);
+    final p = novoPersonagem()
+        .aprender(ae, agora: agora, escolha: 'vigoroso')
+        .then((p) => p.aprender(ae, agora: agora, escolha: 'rapido'))
+        .then((p) => p.evoluir('atributo_excepcional:rapido', agora: agora))
+        .valor;
+    expect(p.atributosExcepcionais.map((h) => h.chave),
+        ['atributo_excepcional:vigoroso', 'atributo_excepcional:rapido']);
+    expect(p.atributosEfetivos.vigoroso, 11);
+    expect(p.atributosEfetivos.rapido, 13);
+    expect(p.habilidade('atributo_excepcional:vigoroso')!.nivel, _n);
+    expect(p.aprender(ae, agora: agora, escolha: 'vigoroso'), isA<Falha<Personagem>>());
+  });
+
   test('Façanha de Força: Vitalidade [Vigoroso +5], Limiar de Dor igual', () {
     final p = com({'facanha_de_forca': _n});
     expect(p.vitalidadeMaxima, 15);
