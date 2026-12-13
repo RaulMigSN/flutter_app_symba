@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/movimento.dart';
+import '../../domain/entities/personagem.dart';
+import '../../domain/entities/saude_e_anotacoes.dart';
 import '../controllers/ficha_controller.dart';
 import 'criar_personagem_page.dart';
 import 'ficha_page.dart';
 
-/// Tela inicial: os personagens do jogador.
+/// Tela inicial: escolher um personagem para abrir a ficha, ou criar um
+/// novo pelo passo a passo.
 class PersonagensPage extends ConsumerWidget {
   const PersonagensPage({super.key});
 
@@ -22,47 +26,176 @@ class PersonagensPage extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Personagens')),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: criar,
-        icon: const Icon(Icons.add),
-        label: const Text('Novo personagem'),
-      ),
-      body: lista.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Erro ao carregar: $e')),
-        data: (personagens) => personagens.isEmpty
-            ? const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(32),
-                  child: Text('Nenhum personagem ainda.\nCrie o primeiro para abrir a ficha.',
-                      textAlign: TextAlign.center),
+      appBar: AppBar(title: const Text('Seus personagens')),
+      body: TrocaSuave(
+        child: lista.when(
+          loading: () => const Center(key: ValueKey('carregando'), child: CircularProgressIndicator()),
+          error: (e, _) => Center(key: const ValueKey('erro'), child: Text('Erro ao carregar: $e')),
+          data: (personagens) => personagens.isEmpty
+              ? _BoasVindas(key: const ValueKey('vazio'), onCriar: criar)
+              : ListView(
+                  key: const ValueKey('lista'),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                  children: [
+                    _CartaoCriar(onCriar: criar),
+                    const SizedBox(height: 20),
+                    Text('Escolha um para abrir a ficha', style: Theme.of(context).textTheme.titleSmall),
+                    const SizedBox(height: 8),
+                    for (final p in personagens)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: _CartaoDePersonagem(
+                          personagem: p,
+                          onAbrir: () => Navigator.push(
+                              context, MaterialPageRoute(builder: (_) => FichaPage(personagemId: p.id))),
+                        ),
+                      ),
+                  ],
                 ),
-              )
-            : ListView.separated(
-                padding: const EdgeInsets.only(bottom: 96),
-                itemCount: personagens.length,
-                separatorBuilder: (_, _) => const Divider(height: 1),
-                itemBuilder: (context, i) {
-                  final p = personagens[i];
-                  final imagem = p.perfil.imagem;
-                  return ListTile(
-                    leading: CircleAvatar(
-                      backgroundImage: imagem == null ? null : MemoryImage(imagem),
-                      child: imagem == null ? Text(p.nome.characters.first.toUpperCase()) : null,
-                    ),
-                    title: Text(p.nome),
-                    subtitle: Text([
-                      p.raca.rotulo,
-                      if (p.ocupacao.isNotEmpty) p.ocupacao,
-                      '${p.experiencia.totalGanho} XP',
-                    ].join(' · ')),
-                    trailing: Text('${p.vitalidadeAtual}/${p.vitalidadeMaxima}'),
-                    onTap: () => Navigator.push(
-                        context, MaterialPageRoute(builder: (_) => FichaPage(personagemId: p.id))),
-                  );
-                },
+        ),
+      ),
+    );
+  }
+}
+
+/// Primeira vez no app: explica o que ele faz e leva ao passo a passo.
+class _BoasVindas extends StatelessWidget {
+  final VoidCallback onCriar;
+  const _BoasVindas({required this.onCriar, super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.forest_outlined, size: 64, color: tema.colorScheme.primary),
+            const SizedBox(height: 16),
+            Text('Nenhum personagem ainda', style: tema.textTheme.headlineSmall, textAlign: TextAlign.center),
+            const SizedBox(height: 8),
+            const Text(
+              'Aqui ficam as fichas dos seus personagens de Symbaroum: vida, '
+              'habilidades, equipamento e anotações. O passo a passo explica cada '
+              'regra da criação.',
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
+            FilledButton.icon(
+              onPressed: onCriar,
+              icon: const Icon(Icons.add),
+              label: const Text('Criar meu primeiro personagem'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CartaoCriar extends StatelessWidget {
+  final VoidCallback onCriar;
+  const _CartaoCriar({required this.onCriar});
+
+  @override
+  Widget build(BuildContext context) {
+    final cores = Theme.of(context).colorScheme;
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        onTap: onCriar,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        leading: CircleAvatar(
+          backgroundColor: cores.primary,
+          foregroundColor: cores.onPrimary,
+          child: const Icon(Icons.add),
+        ),
+        title: const Text('Novo personagem', style: TextStyle(fontWeight: FontWeight.w600)),
+        subtitle: const Text('Passo a passo, com as regras explicadas'),
+        trailing: const Icon(Icons.chevron_right),
+      ),
+    );
+  }
+}
+
+/// Retrato, nome, raça e ocupação, e como o personagem está agora.
+class _CartaoDePersonagem extends StatelessWidget {
+  final Personagem personagem;
+  final VoidCallback onAbrir;
+  const _CartaoDePersonagem({required this.personagem, required this.onAbrir});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = personagem;
+    final tema = Theme.of(context);
+    final cores = tema.colorScheme;
+    final imagem = p.perfil.imagem;
+    final (corEstado, iconeEstado) = switch (p.estado) {
+      EstadoDeSaude.consciente => (cores.primary, Icons.favorite),
+      EstadoDeSaude.desmaiado => (Colors.orange.shade800, Icons.bedtime),
+      EstadoDeSaude.morto => (cores.error, Icons.heart_broken),
+    };
+
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onAbrir,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 28,
+                backgroundImage: imagem == null ? null : MemoryImage(imagem),
+                child: imagem == null
+                    ? Text(p.nome.characters.first.toUpperCase(), style: const TextStyle(fontSize: 22))
+                    : null,
               ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(p.nome, style: tema.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                    Text(
+                      [
+                        p.raca.rotulo,
+                        if (p.arquetipo != null) p.arquetipo!.rotulo,
+                        if (p.ocupacao.isNotEmpty) p.ocupacao,
+                      ].join(' · '),
+                      style: tema.textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${p.experiencia.disponivel} XP para gastar · ${p.dinheiro.formatar()}',
+                      style: tema.textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Semantics(
+                label: '${p.estado.rotulo}, Vitalidade ${p.vitalidadeAtual} de ${p.vitalidadeMaxima}',
+                excludeSemantics: true,
+                child: Column(
+                  children: [
+                    Icon(iconeEstado, color: corEstado),
+                    Text(
+                      '${p.vitalidadeAtual}/${p.vitalidadeMaxima}',
+                      style: TextStyle(fontWeight: FontWeight.bold, color: corEstado),
+                    ),
+                    if (p.estado != EstadoDeSaude.consciente)
+                      Text(p.estado.rotulo, style: tema.textTheme.labelSmall?.copyWith(color: corEstado)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

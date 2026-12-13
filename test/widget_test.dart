@@ -33,15 +33,20 @@ void main() {
       child: const SymbaApp(),
     ));
     await esperar(tester);
-    expect(find.text('Nenhum personagem ainda.\nCrie o primeiro para abrir a ficha.'), findsOneWidget);
+    expect(find.text('Nenhum personagem ainda'), findsOneWidget);
 
-    // Criação: nome e atributos padrão (8 × 10 = 80) já são válidos.
-    await tester.tap(find.text('Novo personagem'));
+    // Passo a passo: sem nome não avança; atributos padrão (8 × 10 = 80) já valem.
+    await tester.tap(find.text('Criar meu primeiro personagem'));
     await esperar(tester);
+    expect(find.text('Passo 1 de 5 · Conceito'), findsOneWidget);
+    expect(find.text('Dê um nome ao personagem para continuar.'), findsOneWidget);
     await tester.enterText(find.widgetWithText(TextField, 'Nome'), 'Tilda');
     await tester.pump();
-    await tester.scrollUntilVisible(find.text('Criar personagem'), 200,
-        scrollable: find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first);
+    for (final proximo in ['Raça', 'Arquétipo', 'Atributos', 'Revisão']) {
+      await tester.tap(find.text('Próximo: $proximo'));
+      await esperar(tester);
+      expect(find.textContaining(proximo), findsWidgets);
+    }
     await tester.tap(find.text('Criar personagem'));
     await esperar(tester);
 

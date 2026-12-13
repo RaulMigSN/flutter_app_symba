@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/movimento.dart';
 import '../../../../core/resultado.dart';
 import '../../../compendio/domain/entities/enums.dart';
 import '../../../compendio/presentation/compendio_providers.dart';
-import '../../domain/rules/regras_symbaroum.dart';
-import '../widgets/componentes.dart';
 import '../../domain/entities/atributos.dart';
 import '../../domain/entities/raca_e_arquetipo.dart';
+import '../../domain/rules/regras_symbaroum.dart';
 import '../controllers/ficha_controller.dart';
+import '../widgets/componentes.dart';
 
-/// Criação de personagem: dados básicos e distribuição dos 80 pontos
-/// de atributo (5 a 15, só um 15), conforme o Livro Básico.
+/// Criação de personagem em passos, com a explicação de cada regra do
+/// Livro Básico (e do Guia Avançado, para as raças novas) no próprio passo.
 class CriarPersonagemPage extends ConsumerStatefulWidget {
   const CriarPersonagemPage({super.key});
 
@@ -19,9 +20,80 @@ class CriarPersonagemPage extends ConsumerStatefulWidget {
   ConsumerState<CriarPersonagemPage> createState() => _CriarPersonagemPageState();
 }
 
+/// Um passo do tutorial: título curto para o topo e o texto que explica a regra.
+typedef _Passo = ({String titulo, String explicacao});
+
+const _passos = <_Passo>[
+  (
+    titulo: 'Conceito',
+    explicacao: 'Comece pela ideia: quem era essa pessoa antes de partir em aventura? '
+        'A ocupação é o que ela faz da vida, em texto livre (ex.: Caçadora de bruxas). '
+        'Algumas habilidades do Guia Avançado são só para certas ocupações, e o app '
+        'confere pelo que você escrever aqui.',
+  ),
+  (
+    titulo: 'Raça',
+    explicacao: 'A raça dá traços de graça e, em alguns casos, um fardo (que rende +5 de '
+        'Experiência). Alguns traços da raça são opcionais e custam 10 de Experiência, '
+        'tirados dos 50 iniciais.',
+  ),
+  (
+    titulo: 'Arquétipo',
+    explicacao: 'O arquétipo é o papel do personagem no grupo e libera as habilidades '
+        'arquetípicas. Não é obrigatório: dá para deixar em branco e escolher depois, '
+        'na edição dos dados.',
+  ),
+  (
+    titulo: 'Atributos',
+    explicacao: 'Distribua 80 pontos entre os oito atributos. Cada um fica entre 5 e 15, '
+        'e só um pode chegar a 15. Todos começam em 10, que já soma 80: tire de um '
+        'para pôr em outro.',
+  ),
+  (
+    titulo: 'Revisão',
+    explicacao: 'Confira tudo antes de criar. Depois, a ficha abre direto e você continua '
+        'por lá: habilidades, equipamento e retrato.',
+  ),
+];
+
+/// Resumos próprios de cada raça, para ajudar na escolha.
+const _sobreARaca = <Raca, String>{
+  Raca.ambriano: '',
+  Raca.barbaro: '',
+  Raca.cambiante: '',
+  Raca.goblin: '',
+  Raca.ogro: '',
+  Raca.elfo: '',
+  Raca.anao: '',
+  Raca.humanoSequestrado: '',
+  Raca.troll: '',
+  Raca.mortoVivo: '',
+};
+
+const _sobreOArquetipo = <Arquetipo, String>{
+  Arquetipo.guerreiro: 'Luta na linha de frente e protege o grupo.',
+  Arquetipo.mistico: 'Poderes e rituais, ao preço da corrupção.',
+  Arquetipo.ladino: 'Astúcia, furtividade e golpes precisos.',
+  Arquetipo.cacador: 'Rastreia e caça monstros, muitas vezes à distância. Guia Avançado.',
+};
+
+/// Para que serve cada atributo, em poucas palavras.
+const _paraQueServe = <String, String>{
+  'Astuto': 'conhecimento e raciocínio',
+  'Discreto': 'furtividade e trapaça',
+  'Persuasivo': 'convencer e liderar',
+  'Preciso': 'acertar ataques',
+  'Rápido': 'Defesa e iniciativa',
+  'Resoluto': 'força de vontade; Limiar de Corrupção',
+  'Vigilante': 'perceber e reagir',
+  'Vigoroso': 'força; Vitalidade e Limiar de Dor',
+};
+
 class _CriarPersonagemPageState extends ConsumerState<CriarPersonagemPage> {
   final _nome = TextEditingController();
   final _ocupacao = TextEditingController();
+  final _paginas = PageController();
+  int _passo = 0;
   Raca _raca = Raca.ambriano;
   Arquetipo? _arquetipo;
   bool _salvando = false;
@@ -58,28 +130,42 @@ class _CriarPersonagemPageState extends ConsumerState<CriarPersonagemPage> {
     );
   }
 
+  List<String> get _concessoesEscolhidas {
+    final c = RegrasSymbaroum.concessoesDaRaca(_raca);
+    return [...c.fixas, if (c.escolhaEntre.isNotEmpty) _escolhaRacial ?? c.escolhaEntre.first];
+  }
+
+  /// O que impede de avançar no passo atual (nulo se pode avançar).
+  String? get _pendencia => switch (_passo) {
+        0 when _nome.text.trim().isEmpty => 'Dê um nome ao personagem para continuar.',
+        3 when _atributos.validarCriacao().isNotEmpty => _atributos.validarCriacao().first,
+        _ => null,
+      };
+
   @override
   void dispose() {
     _nome.dispose();
     _ocupacao.dispose();
+    _paginas.dispose();
     super.dispose();
+  }
+
+  void _irPara(int passo) {
+    FocusScope.of(context).unfocus();
+    setState(() => _passo = passo);
+    _paginas.animateToPage(passo, duration: Movimento.medio, curve: Movimento.curva);
   }
 
   Future<void> _criar() async {
     setState(() => _salvando = true);
     final catalogo = {for (final h in await ref.read(habilidadesDoCatalogoProvider.future)) h.id: h};
-    final concessao = RegrasSymbaroum.concessoesDaRaca(_raca);
-    final ids = [
-      ...concessao.fixas,
-      if (concessao.escolhaEntre.isNotEmpty) _escolhaRacial ?? concessao.escolhaEntre.first,
-    ];
     final r = await ref.read(novoPersonagemProvider)(
       nome: _nome.text,
       raca: _raca,
       atributos: _atributos,
       ocupacao: _ocupacao.text.trim(),
       arquetipo: _arquetipo,
-      concessoesRaciais: [for (final id in ids) ?catalogo[id]],
+      concessoesRaciais: [for (final id in _concessoesEscolhidas) ?catalogo[id]],
       opcionaisRaciais: [for (final id in _opcionaisRaciais) ?catalogo[id]],
     );
     if (!mounted) return;
@@ -88,126 +174,310 @@ class _CriarPersonagemPageState extends ConsumerState<CriarPersonagemPage> {
       case Sucesso(:final valor):
         Navigator.pop(context, valor.id);
       case Falha(:final mensagem):
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mensagem)));
+        avisar(context, mensagem);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final problemas = _atributos.validarCriacao();
-    final soma = _valores.values.fold(0, (a, b) => a + b);
-    final cores = Theme.of(context).colorScheme;
-    final podeCriar = problemas.isEmpty && _nome.text.trim().isNotEmpty && !_salvando;
-    const espaco = SizedBox(height: 12);
+    final ultimo = _passo == _passos.length - 1;
+    final pendencia = _pendencia;
+    final tema = Theme.of(context);
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Novo personagem')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          TextField(
-            controller: _nome,
-            autofocus: true,
-            textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(labelText: 'Nome', border: OutlineInputBorder()),
-            onChanged: (_) => setState(() {}),
-          ),
-          espaco,
-          DropdownButtonFormField<Raca>(
-            isExpanded: true,
-            initialValue: _raca,
-            decoration: const InputDecoration(labelText: 'Raça', border: OutlineInputBorder()),
-            items: [for (final r in Raca.values) DropdownMenuItem(value: r, child: Text(r.rotulo))],
-            onChanged: (r) => setState(() {
-              _raca = r!;
-              _escolhaRacial = null;
-              _opcionaisRaciais.clear();
-            }),
-          ),
-          _ConcessoesDaRaca(
-            raca: _raca,
-            escolha: _escolhaRacial,
-            onEscolher: (id) => setState(() => _escolhaRacial = id),
-            opcionais: _opcionaisRaciais,
-            onAlternarOpcional: (id) => setState(
-              () => _opcionaisRaciais.contains(id) ? _opcionaisRaciais.remove(id) : _opcionaisRaciais.add(id),
+    return PopScope(
+      // Voltar do sistema recua um passo antes de sair da criação.
+      canPop: _passo == 0,
+      onPopInvokedWithResult: (saiu, _) {
+        if (!saiu) _irPara(_passo - 1);
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Novo personagem'),
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(4),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: (_passo + 1) / _passos.length),
+              duration: Movimento.medio,
+              curve: Movimento.curva,
+              builder: (_, v, _) => LinearProgressIndicator(value: v, minHeight: 4),
             ),
           ),
-          espaco,
-          TextField(
-            controller: _ocupacao,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(
-              labelText: 'Ocupação',
-              hintText: 'Ex.: Caçador de bruxas',
-              border: OutlineInputBorder(),
-            ),
-          ),
-          espaco,
-          DropdownButtonFormField<Arquetipo?>(
-            isExpanded: true,
-            initialValue: _arquetipo,
-            decoration: const InputDecoration(labelText: 'Arquétipo', border: OutlineInputBorder()),
-            items: [
-              const DropdownMenuItem(value: null, child: Text('Nenhum')),
-              for (final a in Arquetipo.values) DropdownMenuItem(value: a, child: Text(a.rotulo)),
-            ],
-            onChanged: (a) => setState(() => _arquetipo = a),
-          ),
-          const SizedBox(height: 24),
-          Row(
-            children: [
-              Expanded(child: Text('Atributos', style: Theme.of(context).textTheme.titleMedium)),
-              Text(
-                '$soma / 80',
-                style: TextStyle(fontWeight: FontWeight.bold, color: soma == 80 ? cores.primary : cores.error),
+        ),
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Text(
+                'Passo ${_passo + 1} de ${_passos.length} · ${_passos[_passo].titulo}',
+                style: tema.textTheme.labelLarge?.copyWith(color: tema.colorScheme.secondary),
               ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          for (final nome in _valores.keys)
-            Row(
+            ),
+            Expanded(
+              child: PageView(
+                controller: _paginas,
+                // Só avança pelos botões, para não pular um passo inválido.
+                physics: const NeverScrollableScrollPhysics(),
+                children: [
+                  _pagina(0, _conceito()),
+                  _pagina(1, _escolhaDaRaca()),
+                  _pagina(2, _escolhaDoArquetipo()),
+                  _pagina(3, _distribuicao()),
+                  _pagina(4, _revisao()),
+                ],
+              ),
+            ),
+          ],
+        ),
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(child: Text(nome, style: const TextStyle(fontSize: 16))),
-                IconButton(
-                  tooltip: 'Diminuir $nome',
-                  icon: const Icon(Icons.remove_circle_outline),
-                  onPressed: _valores[nome]! > 5
-                      ? () => setState(() => _valores[nome] = _valores[nome]! - 1)
-                      : null,
+                TrocaSuave(
+                  child: pendencia == null
+                      ? const SizedBox.shrink()
+                      : Padding(
+                          key: ValueKey(pendencia),
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Text(pendencia, style: TextStyle(color: tema.colorScheme.error)),
+                        ),
                 ),
-                SizedBox(
-                  width: 32,
-                  child: Text(
-                    '${_valores[nome]}',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Aumentar $nome',
-                  icon: const Icon(Icons.add_circle_outline),
-                  onPressed: _valores[nome]! < 15
-                      ? () => setState(() => _valores[nome] = _valores[nome]! + 1)
-                      : null,
+                Row(
+                  children: [
+                    if (_passo > 0)
+                      Expanded(
+                        child: OutlinedButton(onPressed: () => _irPara(_passo - 1), child: const Text('Voltar')),
+                      ),
+                    if (_passo > 0) const SizedBox(width: 12),
+                    Expanded(
+                      flex: 2,
+                      child: FilledButton(
+                        onPressed: pendencia != null || _salvando
+                            ? null
+                            : ultimo
+                            ? _criar
+                            : () => _irPara(_passo + 1),
+                        child: Text(ultimo ? 'Criar personagem' : 'Próximo: ${_passos[_passo + 1].titulo}'),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
-          for (final p in problemas)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(p, style: TextStyle(color: cores.error)),
-            ),
-          const SizedBox(height: 16),
-          Text(
-            'Começa com 50 de Experiência para aprender habilidades e 5 táleres.',
-            style: Theme.of(context).textTheme.bodySmall,
           ),
-          const SizedBox(height: 12),
-          FilledButton(onPressed: podeCriar ? _criar : null, child: const Text('Criar personagem')),
-        ],
+        ),
       ),
     );
+  }
+
+  /// Página de um passo: a explicação da regra no topo e os campos abaixo.
+  Widget _pagina(int passo, List<Widget> campos) => ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          CaixaChanfrada(
+            cor: Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: .35),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.menu_book_outlined, size: 20, color: Theme.of(context).colorScheme.secondary),
+                const SizedBox(width: 10),
+                Expanded(child: Text(_passos[passo].explicacao)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          ...campos,
+        ],
+      );
+
+  List<Widget> _conceito() => [
+        TextField(
+          controller: _nome,
+          textCapitalization: TextCapitalization.words,
+          textInputAction: TextInputAction.next,
+          decoration: const InputDecoration(labelText: 'Nome', border: OutlineInputBorder()),
+          onChanged: (_) => setState(() {}),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _ocupacao,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: const InputDecoration(
+            labelText: 'Ocupação (opcional)',
+            hintText: 'Ex.: Caçador de bruxas',
+            border: OutlineInputBorder(),
+          ),
+        ),
+      ];
+
+  List<Widget> _escolhaDaRaca() => [
+        RadioGroup<Raca>(
+          groupValue: _raca,
+          onChanged: (r) => setState(() {
+            _raca = r!;
+            _escolhaRacial = null;
+            _opcionaisRaciais.clear();
+          }),
+          child: Column(
+            children: [
+              for (final r in Raca.values)
+                RadioListTile<Raca>(
+                  value: r,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(r.rotulo),
+                  subtitle: Text(_sobreARaca[r]!),
+                ),
+            ],
+          ),
+        ),
+        _ConcessoesDaRaca(
+          raca: _raca,
+          escolha: _escolhaRacial,
+          onEscolher: (id) => setState(() => _escolhaRacial = id),
+          opcionais: _opcionaisRaciais,
+          onAlternarOpcional: (id) => setState(
+            () => _opcionaisRaciais.contains(id) ? _opcionaisRaciais.remove(id) : _opcionaisRaciais.add(id),
+          ),
+        ),
+      ];
+
+  List<Widget> _escolhaDoArquetipo() => [
+        RadioGroup<Arquetipo?>(
+          groupValue: _arquetipo,
+          onChanged: (a) => setState(() => _arquetipo = a),
+          child: Column(
+            children: [
+              const RadioListTile<Arquetipo?>(
+                value: null,
+                contentPadding: EdgeInsets.zero,
+                title: Text('Nenhum por enquanto'),
+                subtitle: Text('Escolha depois, na edição dos dados.'),
+              ),
+              for (final a in Arquetipo.values)
+                RadioListTile<Arquetipo?>(
+                  value: a,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(a.rotulo),
+                  subtitle: Text(_sobreOArquetipo[a]!),
+                ),
+            ],
+          ),
+        ),
+      ];
+
+  List<Widget> _distribuicao() {
+    final cores = Theme.of(context).colorScheme;
+    final soma = _valores.values.fold(0, (a, b) => a + b);
+    final a = _atributos;
+    return [
+      Row(
+        children: [
+          Expanded(child: Text('Pontos usados', style: Theme.of(context).textTheme.titleMedium)),
+          ValorAnimado(
+            '$soma / ${Atributos.somaNaCriacao}',
+            estilo: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: soma == Atributos.somaNaCriacao ? cores.primary : cores.error,
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 4),
+      for (final nome in _valores.keys)
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(nome, style: const TextStyle(fontSize: 16)),
+                  Text(_paraQueServe[nome]!, style: Theme.of(context).textTheme.bodySmall),
+                ],
+              ),
+            ),
+            IconButton(
+              tooltip: 'Diminuir $nome',
+              icon: const Icon(Icons.remove_circle_outline),
+              onPressed: _valores[nome]! > Atributos.minimoNaCriacao
+                  ? () => setState(() => _valores[nome] = _valores[nome]! - 1)
+                  : null,
+            ),
+            SizedBox(
+              width: 32,
+              child: ValorAnimado(
+                '${_valores[nome]}',
+                alinhamento: TextAlign.center,
+                estilo: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+            ),
+            IconButton(
+              tooltip: 'Aumentar $nome',
+              icon: const Icon(Icons.add_circle_outline),
+              onPressed: _valores[nome]! < Atributos.maximoNaCriacao
+                  ? () => setState(() => _valores[nome] = _valores[nome]! + 1)
+                  : null,
+            ),
+          ],
+        ),
+      const SizedBox(height: 12),
+      CaixaChanfrada(
+        child: Wrap(
+          spacing: 16,
+          runSpacing: 4,
+          children: [
+            Text('Vitalidade ${RegrasSymbaroum.vitalidadeMaxima(a.vigoroso)}'),
+            Text('Limiar de Dor ${RegrasSymbaroum.limiarDeDor(a.vigoroso)}'),
+            Text('Limiar de Corrupção ${RegrasSymbaroum.limiarDeCorrupcao(a.resoluto)}'),
+            Text('Defesa ${a.rapido}'),
+          ],
+        ),
+      ),
+    ];
+  }
+
+  List<Widget> _revisao() {
+    final catalogo = {
+      for (final h in ref.watch(habilidadesDoCatalogoProvider).valueOrNull ?? const []) h.id: h,
+    };
+    final daRaca = [
+      for (final id in [..._concessoesEscolhidas, ..._opcionaisRaciais]) catalogo[id]?.nome ?? id,
+    ];
+    final custoOpcionais = _opcionaisRaciais.length * RegrasSymbaroum.custoParaAprender(TipoHabilidade.traco);
+    final fardos = _concessoesEscolhidas.where((id) => catalogo[id]?.tipo == TipoHabilidade.fardo).length;
+    final xp = RegrasDaCampanha.xpInicial -
+        custoOpcionais -
+        fardos * RegrasSymbaroum.custoParaAprender(TipoHabilidade.fardo);
+    final a = _atributos;
+    return [
+      CampoRotulado('Nome', _nome.text.trim()),
+      CampoRotulado('Ocupação', _ocupacao.text.trim(), ocultarVazio: true),
+      CampoRotulado('Raça', _raca.rotulo),
+      CampoRotulado('Arquétipo', _arquetipo?.rotulo ?? 'Nenhum por enquanto'),
+      if (daRaca.isNotEmpty) CampoRotulado('Da raça', daRaca.join(', ')),
+      CampoRotulado(
+        'Atributos',
+        [for (final n in _valores.keys) '$n ${_valores[n]}'].join(' · '),
+      ),
+      CampoRotulado(
+        'Começa com',
+        '$xp de Experiência, ${RegrasSymbaroum.dinheiroInicial(_concessoesEscolhidas).formatar()}, '
+            'Vitalidade ${RegrasSymbaroum.vitalidadeMaxima(a.vigoroso)}',
+      ),
+      const SizedBox(height: 16),
+      Text('Depois de criar', style: Theme.of(context).textTheme.titleMedium),
+      const SizedBox(height: 4),
+      const Text(
+        '• Na aba Habilidades, gaste a Experiência: uma habilidade em Novato custa 10, '
+        'subir para Adepto custa 20 e para Mestre, 30.\n'
+        '• Dádivas custam 5 de Experiência; fardos dão +5.\n'
+        '• Na aba Itens, compre o equipamento com o dinheiro inicial.\n'
+        '• Toque no retrato da ficha para pôr uma imagem.',
+      ),
+    ];
   }
 }
 
