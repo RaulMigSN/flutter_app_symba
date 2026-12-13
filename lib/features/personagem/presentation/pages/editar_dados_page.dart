@@ -84,7 +84,7 @@ class _EditarDadosPageState extends ConsumerState<EditarDadosPage> {
           maxLines: linhas == 1 ? 1 : null,
           keyboardType: teclado,
           textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(labelText: rotulo, border: const OutlineInputBorder()),
+          decoration: InputDecoration(labelText: rotulo),
         ),
       );
 
@@ -106,7 +106,7 @@ class _EditarDadosPageState extends ConsumerState<EditarDadosPage> {
             child: DropdownButtonFormField<Arquetipo?>(
               isExpanded: true,
               initialValue: _arquetipo,
-              decoration: const InputDecoration(labelText: 'Arquétipo', border: OutlineInputBorder()),
+              decoration: const InputDecoration(labelText: 'Arquétipo'),
               items: [
                 const DropdownMenuItem(value: null, child: Text('Nenhum')),
                 for (final a in Arquetipo.values) DropdownMenuItem(value: a, child: Text(a.rotulo)),

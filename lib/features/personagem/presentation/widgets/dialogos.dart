@@ -54,7 +54,7 @@ Future<int?> pedirNumero(BuildContext context, String titulo, {String? ajuda, in
           autofocus: true,
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          decoration: InputDecoration(helperText: ajuda, border: const OutlineInputBorder()),
+          decoration: InputDecoration(helperText: ajuda),
           onSubmitted: (_) => confirmar(),
         ),
         actions: [
@@ -85,7 +85,7 @@ Future<String?> pedirTexto(
         minLines: linhas,
         maxLines: linhas == 1 ? 1 : null,
         textCapitalization: TextCapitalization.sentences,
-        decoration: InputDecoration(labelText: rotulo, border: const OutlineInputBorder()),
+        decoration: InputDecoration(labelText: rotulo),
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
@@ -113,7 +113,7 @@ Future<Dinheiro?> pedirDinheiro(BuildContext context, String titulo) {
                 autofocus: i == 0,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: InputDecoration(labelText: rotulos[i], border: const OutlineInputBorder()),
+                decoration: InputDecoration(labelText: rotulos[i]),
               ),
             ),
           ],
@@ -182,7 +182,7 @@ Future<(int, String)?> pedirMudancaDeVida(
               autofocus: true,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: InputDecoration(helperText: ajuda, border: const OutlineInputBorder()),
+              decoration: InputDecoration(helperText: ajuda),
               onSubmitted: (_) => confirmar(),
             ),
             const SizedBox(height: 12),
@@ -192,7 +192,6 @@ Future<(int, String)?> pedirMudancaDeVida(
               decoration: const InputDecoration(
                 labelText: 'Motivo (opcional)',
                 hintText: 'Ex.: golpe do troll, poção de cura',
-                border: OutlineInputBorder(),
               ),
               onSubmitted: (_) => confirmar(),
             ),

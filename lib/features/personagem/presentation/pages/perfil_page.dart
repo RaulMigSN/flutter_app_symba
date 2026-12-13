@@ -53,7 +53,14 @@ class PerfilPage extends ConsumerWidget {
                 Container(
                   width: 140,
                   height: 170,
-                  decoration: BoxDecoration(border: Border.all(color: Theme.of(context).colorScheme.outline)),
+                  clipBehavior: Clip.antiAlias,
+                  decoration: ShapeDecoration(
+                    color: Theme.of(context).colorScheme.surfaceContainerLowest,
+                    shape: BeveledRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      side: BorderSide(color: Theme.of(context).colorScheme.outline),
+                    ),
+                  ),
                   child: perfil.imagem != null
                       ? Image.memory(perfil.imagem!, fit: BoxFit.cover)
                       : const Center(child: Text('Sem imagem')),

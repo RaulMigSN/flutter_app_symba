@@ -15,11 +15,12 @@ class AnotacoesPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = personagem;
-    String data(DateTime d) =>
-        '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+    String data(DateTime d) => '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 
     return Scaffold(
-      appBar: AppBar(title: TituloDaFicha(nome: p.nome, aba: AbasDaFicha.notas)),
+      appBar: AppBar(
+        title: TituloDaFicha(nome: p.nome, aba: AbasDaFicha.notas),
+      ),
       floatingActionButton: BotaoAdicionar(dica: 'Nova anotação', onPressed: () => _editar(context, p.id)),
       body: p.anotacoes.isEmpty
           ? const Center(
@@ -37,29 +38,27 @@ class AnotacoesPage extends ConsumerWidget {
                 for (final a in p.anotacoes)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
-                    child: InkWell(
+                    child: CaixaChanfrada(
                       onTap: () => _editar(context, p.id, a),
-                      child: CaixaChanfrada(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    a.titulo.isEmpty ? 'Sem título' : a.titulo,
-                                    style: Theme.of(context).textTheme.titleMedium,
-                                  ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  a.titulo.isEmpty ? 'Sem título' : a.titulo,
+                                  style: Theme.of(context).textTheme.titleMedium,
                                 ),
-                                Text(data(a.atualizadaEm), style: Theme.of(context).textTheme.bodySmall),
-                              ],
-                            ),
-                            if (a.texto.isNotEmpty) ...[
-                              const SizedBox(height: 4),
-                              Text(a.texto, maxLines: 6, overflow: TextOverflow.ellipsis),
+                              ),
+                              Text(data(a.atualizadaEm), style: Theme.of(context).textTheme.bodySmall),
                             ],
+                          ),
+                          if (a.texto.isNotEmpty) ...[
+                            const SizedBox(height: 4),
+                            Text(a.texto, maxLines: 6, overflow: TextOverflow.ellipsis),
                           ],
-                        ),
+                        ],
                       ),
                     ),
                   ),
@@ -110,10 +109,7 @@ class _EditarAnotacaoPageState extends ConsumerState<EditarAnotacaoPage> {
     final a = widget.anotacao!;
     if (!await confirmar(context, 'Excluir anotação?', 'Não dá para desfazer.', acao: 'Excluir')) return;
     if (!mounted) return;
-    final ok = await mostrarResultado(
-      context,
-      ref.read(fichaAcoesProvider(widget.personagemId)).removerAnotacao(a.id),
-    );
+    final ok = await mostrarResultado(context, ref.read(fichaAcoesProvider(widget.personagemId)).removerAnotacao(a.id));
     if (ok && mounted) Navigator.pop(context);
   }
 

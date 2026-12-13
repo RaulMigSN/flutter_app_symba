@@ -298,7 +298,7 @@ class _CriarPersonagemPageState extends ConsumerState<CriarPersonagemPage> {
           controller: _nome,
           textCapitalization: TextCapitalization.words,
           textInputAction: TextInputAction.next,
-          decoration: const InputDecoration(labelText: 'Nome', border: OutlineInputBorder()),
+          decoration: const InputDecoration(labelText: 'Nome'),
           onChanged: (_) => setState(() {}),
         ),
         const SizedBox(height: 12),
@@ -308,7 +308,6 @@ class _CriarPersonagemPageState extends ConsumerState<CriarPersonagemPage> {
           decoration: const InputDecoration(
             labelText: 'Ocupação (opcional)',
             hintText: 'Ex.: Caçador de bruxas',
-            border: OutlineInputBorder(),
           ),
         ),
       ];

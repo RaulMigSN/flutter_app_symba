@@ -94,7 +94,7 @@ como "Habil." na barra e "Habilidades" no título.
 "Itens" e "Habilidades". Se "Habilidades" não couber na barra, encurtar
 para "Poderes" ou usar só o ícone com o nome no título.
 
-**Feito:** um nome só por aba (`AbasDaFicha`): Ficha, Atributos, Habilidades, Armas, Itens, Artefatos e Notas, iguais na barra, no título e no leitor de tela.
+**Feito:** um nome só por aba (`AbasDaFicha`): Ficha, Atributos, Habilidades, Armas, Itens, Artefatos e Notas. O nome aparece no título da página e no leitor de tela. A barra de baixo mostra só os ícones, porque "Habilidades" não cabe nos cerca de 51 dp de cada aba; segurar o ícone mostra o nome.
 
 ### 5. Na ficha, só a primeira aba mostra de quem é a ficha — Média · resolvido
 

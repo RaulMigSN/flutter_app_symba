@@ -81,7 +81,9 @@ class _FichaPageState extends ConsumerState<FichaPage> {
           ),
           bottomNavigationBar: NavigationBar(
             selectedIndex: _atual,
-            labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
+            // Só ícones: sete nomes não cabem num celular, e o título da página
+            // já diz em que aba se está. Segurar o ícone mostra o nome.
+            labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
             onDestinationSelected: (i) =>
                 _paginas.animateToPage(i, duration: Movimento.medio, curve: Movimento.curva),
             destinations: [

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'borda_chanfrada.dart';
 import 'movimento.dart';
 
 /// Cores tiradas dos livros: verde-floresta da capa, pergaminho das
@@ -82,6 +83,7 @@ abstract final class TemaSymbaroum {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: barra,
         indicatorColor: CoresSymbaroum.ouro.withValues(alpha: .45),
+        indicatorShape: const BeveledRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(8))),
         iconTheme: WidgetStateProperty.resolveWith(
           (s) => IconThemeData(
             color: s.contains(WidgetState.selected)
@@ -132,11 +134,59 @@ abstract final class TemaSymbaroum {
           side: BorderSide(color: cores.outline),
         ),
       ),
-      inputDecorationTheme: InputDecorationTheme(filled: true, fillColor: cores.surfaceContainerLowest),
+      // Todo container segue as caixas da ficha: cantos chanfrados e contorno fino.
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: cores.surfaceContainerLowest,
+        border: BordaChanfradaDeCampo(borderSide: BorderSide(color: cores.outline)),
+        enabledBorder: BordaChanfradaDeCampo(borderSide: BorderSide(color: cores.outline)),
+        focusedBorder: BordaChanfradaDeCampo(borderSide: BorderSide(color: cores.primary, width: 2)),
+        errorBorder: BordaChanfradaDeCampo(borderSide: BorderSide(color: cores.error)),
+        focusedErrorBorder: BordaChanfradaDeCampo(borderSide: BorderSide(color: cores.error, width: 2)),
+        disabledBorder: BordaChanfradaDeCampo(borderSide: BorderSide(color: cores.outlineVariant)),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: cores.surfaceContainerLow,
+        shape: BeveledRectangleBorder(
+          borderRadius: const BorderRadius.all(Radius.circular(16)),
+          side: BorderSide(color: cores.outline),
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: cores.surfaceContainerLow,
+        showDragHandle: true,
+        shape: BeveledRectangleBorder(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+          side: BorderSide(color: cores.outline),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        shape: const BeveledRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+        side: BorderSide(color: cores.outline),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: SegmentedButton.styleFrom(
+          side: BorderSide(color: cores.outline),
+          shape: const BeveledRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(8))),
+        ),
+      ),
+      expansionTileTheme: const ExpansionTileThemeData(
+        shape: Border(),
+        collapsedShape: Border(),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        shape: BeveledRectangleBorder(
+          borderRadius: const BorderRadius.all(Radius.circular(8)),
+          side: BorderSide(color: cores.outline),
+        ),
+      ),
       dividerTheme: DividerThemeData(color: cores.outlineVariant),
       pageTransitionsTheme: Movimento.transicoes,
       // Avisos flutuam acima da barra de abas e somem sozinhos.
-      snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
+      snackBarTheme: const SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        shape: BeveledRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(8))),
+      ),
     );
     // O título herda a fonte do tema (e da plataforma), só muda peso e cor.
     return tema.copyWith(

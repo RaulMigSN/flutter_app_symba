@@ -87,7 +87,7 @@ class _CriarItemPageState extends ConsumerState<CriarItemPage> {
     final qualidades = ref.watch(qualidadesDoCatalogoProvider).valueOrNull ?? const [];
     final comQualidades = _tipo == TipoDeItem.arma || _tipo == TipoDeItem.armadura;
     InputDecoration deco(String r, {String? ajuda}) =>
-        InputDecoration(labelText: r, helperText: ajuda, border: const OutlineInputBorder());
+        InputDecoration(labelText: r, helperText: ajuda);
     const espaco = SizedBox(height: 12);
 
     return Scaffold(

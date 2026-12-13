@@ -211,7 +211,7 @@ class _CriarArtefatoPageState extends ConsumerState<CriarArtefatoPage> {
   @override
   Widget build(BuildContext context) {
     InputDecoration deco(String r, {String? ajuda}) =>
-        InputDecoration(labelText: r, helperText: ajuda, border: const OutlineInputBorder());
+        InputDecoration(labelText: r, helperText: ajuda);
     const espaco = SizedBox(height: 12);
     return Scaffold(
       appBar: AppBar(title: const Text('Novo artefato')),

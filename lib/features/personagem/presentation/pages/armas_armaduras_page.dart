@@ -23,15 +23,15 @@ class ArmasArmadurasPage extends ConsumerWidget {
     final armas = p.inventario.where((i) => i.item is Arma).toList();
     final armaduras = p.inventario.where((i) => i.item is Armadura).toList();
 
-    Widget linha(ItemDoInventario i) => ListTile(
-          title: Text(i.item.nome),
-          subtitle: Text(switch (i.item) {
+    // Mesma caixa das listas de Itens, Habilidades e Artefatos.
+    Widget linha(ItemDoInventario i) => BotaoDeLista(
+          titulo: i.item.nome,
+          subtitulo: switch (i.item) {
             Arma a when p.danoDe(a) != a.dano =>
               resumoDoItem(a).replaceFirst('Dano ${a.dano}', 'Dano ${p.danoDe(a)} (Combatente de Escudo)'),
             final item => resumoDoItem(item),
-          }),
-          isThreeLine: i.item.qualidades.length > 2,
-          trailing: IconButton(
+          },
+          fim: IconButton(
             tooltip: i.equipado ? 'Desequipar' : 'Equipar',
             icon: Icon(
               i.equipado ? Icons.check_circle : Icons.radio_button_unchecked,
@@ -39,7 +39,7 @@ class ArmasArmadurasPage extends ConsumerWidget {
             ),
             onPressed: () => mostrarResultado(context, acoes.equipar(i.id, equipar: !i.equipado)),
           ),
-          onTap: () => Navigator.push(
+          onPressed: () => Navigator.push(
             context,
             MaterialPageRoute(builder: (_) => ItemDetalhesPage(personagemId: p.id, itemDoInventarioId: i.id)),
           ),
@@ -73,10 +73,10 @@ class ArmasArmadurasPage extends ConsumerWidget {
             ),
           ),
           const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: TituloSecao('Armas')),
-          if (armas.isEmpty) const ListTile(title: Text('Nenhuma arma.')),
+          if (armas.isEmpty) const _Vazio('Nenhuma arma. Toque em + para adicionar.'),
           ...armas.map(linha),
           const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: TituloSecao('Armaduras')),
-          if (armaduras.isEmpty) const ListTile(title: Text('Nenhuma armadura.')),
+          if (armaduras.isEmpty) const _Vazio('Nenhuma armadura.'),
           ...armaduras.map(linha),
         ],
       ),
@@ -106,4 +106,13 @@ class ArmasArmadurasPage extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _Vazio extends StatelessWidget {
+  final String texto;
+  const _Vazio(this.texto);
+
+  @override
+  Widget build(BuildContext context) =>
+      Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 8), child: Text(texto));
 }

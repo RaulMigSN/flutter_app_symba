@@ -60,7 +60,6 @@ class _EscolherDoCatalogoPageState<T> extends State<EscolherDoCatalogoPage<T>> {
               decoration: const InputDecoration(
                 prefixIcon: Icon(Icons.search),
                 hintText: 'Buscar',
-                border: OutlineInputBorder(),
               ),
               onChanged: (t) => setState(() => _busca = t),
             ),

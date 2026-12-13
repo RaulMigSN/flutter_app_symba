@@ -107,7 +107,7 @@ class _ItensPageState extends ConsumerState<ItensPage> {
               focusNode: _foco,
               minLines: 1,
               maxLines: 4,
-              decoration: const InputDecoration(labelText: 'Outras riquezas', border: OutlineInputBorder()),
+              decoration: const InputDecoration(labelText: 'Outras riquezas'),
             ),
           ],
         ),

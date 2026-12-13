@@ -92,27 +92,31 @@ class CaixaChanfrada extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final Color? cor;
 
+  /// Toque na caixa inteira; o efeito respeita os cantos chanfrados.
+  final VoidCallback? onTap;
+
   const CaixaChanfrada({
     required this.child,
     this.padding = const EdgeInsets.fromLTRB(12, 8, 12, 10),
     this.cor,
+    this.onTap,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
     final cores = Theme.of(context).colorScheme;
-    return Container(
+    return SizedBox(
       width: double.infinity,
-      padding: padding,
-      decoration: ShapeDecoration(
+      child: Material(
         color: cor ?? cores.surfaceContainerLowest,
+        clipBehavior: Clip.antiAlias,
         shape: BeveledRectangleBorder(
           borderRadius: BorderRadius.circular(8),
           side: BorderSide(color: cores.outline, width: 1),
         ),
+        child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
       ),
-      child: child,
     );
   }
 }
@@ -197,8 +201,6 @@ class CartaoDeTexto extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Card(
-        elevation: 4,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: Column(
