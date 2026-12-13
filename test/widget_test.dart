@@ -58,6 +58,16 @@ void main() {
       await tester.drag(find.byType(PageView), const Offset(-400, 0));
       await esperar(tester);
       expect(tester.takeException(), isNull, reason: 'página $aba');
+      if (aba == 'Atributos') {
+        // Atalhos de combate: −1 e +1 de Vitalidade, sem diálogo.
+        expect(find.byTooltip('Recuperar 1 de Vitalidade'), findsOneWidget);
+        await tester.tap(find.byTooltip('Perder 1 de Vitalidade'));
+        await esperar(tester);
+        expect(find.text('9'), findsOneWidget);
+        await tester.tap(find.byTooltip('Recuperar 1 de Vitalidade'));
+        await esperar(tester);
+        expect(find.text('9'), findsNothing);
+      }
     }
 
     // Volta para a lista, que mostra o personagem salvo.

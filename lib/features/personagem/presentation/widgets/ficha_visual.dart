@@ -162,7 +162,10 @@ class CaixaDeAtributo extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: 8, left: 2, right: 2),
                 // Tamanho fixo: o mesmo para os oito nomes (PERSUASIVO é o maior).
-                child: Text(nome, maxLines: 1, softWrap: false, style: EstiloFicha.rotulo(context)),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(nome, maxLines: 1, softWrap: false, style: EstiloFicha.rotulo(context)),
+                ),
               ),
             ],
           ),

@@ -53,9 +53,38 @@ class AtributosPage extends ConsumerWidget {
               limiarDeCorrupcao: p.limiarDeCorrupcao,
               marcado: p.marcado,
             ),
+            // Os atributos logo abaixo do losango: é o que mais se consulta na mesa.
+            const TituloSecao('Atributos'),
+            LayoutBuilder(
+              builder: (context, c) {
+                const colunas = 4, espaco = 8.0;
+                final largura = (c.maxWidth - espaco * (colunas - 1)) / colunas;
+                return Wrap(
+                  spacing: espaco,
+                  runSpacing: espaco,
+                  children: [
+                    for (final e in atributos.entries)
+                      SizedBox(
+                        width: largura,
+                        child: CaixaDeAtributo(nome: e.key, valor: e.value),
+                      ),
+                  ],
+                );
+              },
+            ),
             const SizedBox(height: 16),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
+                // Atalhos de combate: um toque registra 1 de dano ou de cura.
+                IconButton.outlined(
+                  tooltip: 'Perder 1 de Vitalidade',
+                  icon: const Icon(Icons.remove),
+                  onPressed: p.morto || p.vitalidadeAtual == 0
+                      ? null
+                      : () => mostrarResultado(context, acoes.sofrerDano(1)),
+                ),
+                const SizedBox(width: 6),
                 MinorAttributeField(
                   label: 'Vitalidade atual',
                   value: '${p.vitalidadeAtual}',
@@ -64,6 +93,14 @@ class AtributosPage extends ConsumerWidget {
                       : p.vitalidadeAtual < p.vitalidadeMaxima
                       ? Colors.orange
                       : null,
+                ),
+                const SizedBox(width: 6),
+                IconButton.outlined(
+                  tooltip: 'Recuperar 1 de Vitalidade',
+                  icon: const Icon(Icons.add),
+                  onPressed: p.morto || p.vitalidadeAtual >= p.vitalidadeMaxima
+                      ? null
+                      : () => mostrarResultado(context, acoes.curar(1)),
                 ),
                 const SizedBox(width: 12),
                 MinorAttributeField(label: 'Corrupção temporária', value: '${p.corrupcao.temporaria}'),
@@ -117,24 +154,6 @@ class AtributosPage extends ConsumerWidget {
                   child: const Text('Encerrar cena'),
                 ),
               ],
-            ),
-            const TituloSecao('Atributos'),
-            LayoutBuilder(
-              builder: (context, c) {
-                const colunas = 4, espaco = 8.0;
-                final largura = (c.maxWidth - espaco * (colunas - 1)) / colunas;
-                return Wrap(
-                  spacing: espaco,
-                  runSpacing: espaco,
-                  children: [
-                    for (final e in atributos.entries)
-                      SizedBox(
-                        width: largura,
-                        child: CaixaDeAtributo(nome: e.key, valor: e.value),
-                      ),
-                  ],
-                );
-              },
             ),
             const TituloSecao('Defesa'),
             Row(

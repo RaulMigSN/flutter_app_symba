@@ -34,7 +34,7 @@ Cada problema tem uma prioridade:
 
 ## Problemas encontrados
 
-### 1. Dano e cura levam cinco toques — Alta
+### 1. Dano e cura levam cinco toques — Alta · resolvido
 
 **Onde:** Atributos → Dano/Curar.
 
@@ -46,7 +46,10 @@ registram no histórico com o motivo "Dano" ou "Cura". O diálogo continua
 para valores maiores. O jogador pode errar o toque, então um aviso com
 "Desfazer" cobre esse risco.
 
-### 2. Os oito atributos ficam abaixo da dobra — Alta
+**Feito:** −1 e +1 dos dois lados da Vitalidade atual. Não há aviso com
+"Desfazer": o botão do lado oposto desfaz o toque errado.
+
+### 2. Os oito atributos ficam abaixo da dobra — Alta · resolvido
 
 **Onde:** aba Atributos.
 
@@ -56,6 +59,10 @@ valor de um teste, só aparecem rolando.
 
 **Sugestão:** pôr os atributos logo abaixo do losango, ou numa faixa fixa,
 e a seção de vida e corrupção depois.
+
+**Feito:** a ordem agora é losango, atributos, Vitalidade com os atalhos,
+depois vida, corrupção e Defesa. Num celular de 360 × 780, os atributos e a
+Vitalidade aparecem sem rolar.
 
 ### 3. Cada aba adiciona de um jeito — Média
 
