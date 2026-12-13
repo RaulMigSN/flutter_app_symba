@@ -86,6 +86,7 @@ No seletor, uma entrada bloqueada aparece apagada com o motivo.
 | Vitalidade inicial | Começa cheia. | LB |
 | Dinheiro inicial | 5 táleres. Pária começa com 5 xelins e Privilegiado com 50 táleres. | LB |
 | Raça e arquétipo | 10 raças do LB e do GAJ; arquétipo opcional. | LB, GAJ |
+| Passo a passo | Cinco passos (conceito, raça, arquétipo, atributos, revisão), cada um com a regra explicada; só avança quando o passo está válido. | — |
 | O que a raça dá de graça | O que a raça concede sem custo, mais uma dádiva à escolha quando houver. Fardo da raça dá +5 XP. | LB, GAJ |
 | O que a raça deixa comprar | Opcionais da raça, comprados na criação por 10 XP cada, o custo de uma habilidade. | LB, GAJ |
 
@@ -124,7 +125,7 @@ dívidas. Fica no banco local junto do personagem.
 | Livro-caixa | Cada ganho ou gasto é um lançamento com descrição e data. | — |
 | Habilidade, poder, ritual ou traço | Novato 10, Adepto +20, Mestre +30. | LB |
 | Dádiva | 5 XP; as acumuláveis custam 5 a cada compra, até +3. | GAJ p. 50–55 |
-| Fardo | Dá +5 XP. | GAJ p. 56 |
+| Fardo | Dá +5 XP, na criação ou depois. O GAJ não limita fardos à criação: diz só que a regra afeta "principalmente" a criação e o desenvolvimento, e alguns fardos surgem da história (ex.: perder o Protegido traz "um fardo adequado"). | GAJ p. 50, 56–57 |
 | Limite recomendado | Aviso (não bloqueia) acima de 3 dádivas ou 2 fardos. | GAJ p. 50 |
 | Sem XP suficiente | A ação falha e nada muda. | LB |
 
