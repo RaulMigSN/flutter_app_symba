@@ -3,6 +3,39 @@ import 'package:flutter/services.dart';
 
 import '../../../../core/dinheiro.dart';
 
+/// Uma opção de [escolherOpcao].
+typedef Opcao<T> = ({T valor, String titulo, String? detalhe, IconData? icone});
+
+/// Escolha entre poucas opções: sempre numa folha que sobe de baixo.
+/// (Digitar ou confirmar fica nos diálogos abaixo.)
+Future<T?> escolherOpcao<T>(BuildContext context, String titulo, List<Opcao<T>> opcoes, {String? ajuda}) =>
+    showModalBottomSheet<T>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (context) => SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ListTile(
+                title: Text(titulo, style: Theme.of(context).textTheme.titleMedium),
+                subtitle: ajuda == null ? null : Text(ajuda),
+              ),
+              for (final o in opcoes)
+                ListTile(
+                  leading: o.icone == null ? null : Icon(o.icone),
+                  title: Text(o.titulo),
+                  subtitle: o.detalhe == null ? null : Text(o.detalhe!),
+                  onTap: () => Navigator.pop(context, o.valor),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+
 /// Pede um número inteiro positivo.
 Future<int?> pedirNumero(BuildContext context, String titulo, {String? ajuda, int inicial = 1}) {
   final controle = TextEditingController(text: '$inicial');

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/movimento.dart';
 import '../../../../core/resultado.dart';
 import 'ficha_visual.dart';
 
@@ -31,7 +32,7 @@ class MinorAttributeField extends StatelessWidget {
               child: SizedBox(
                 height: 56,
                 child: Center(
-                  child: Text(value, style: EstiloFicha.valor.copyWith(color: destaque)),
+                  child: ValorAnimado(value, estilo: EstiloFicha.valor.copyWith(color: destaque)),
                 ),
               ),
             ),
@@ -232,16 +233,22 @@ class CartaoDeTexto extends StatelessWidget {
   }
 }
 
-/// Mostra a falha de uma regra (ou uma mensagem de sucesso) num SnackBar.
+/// O único jeito de avisar o jogador: um aviso por vez, o novo substitui
+/// o anterior em vez de entrar na fila.
+void avisar(BuildContext context, String mensagem) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(mensagem)));
+}
+
+/// Mostra a falha de uma regra (ou uma mensagem de sucesso) com [avisar].
 Future<bool> mostrarResultado(BuildContext context, Future<Resultado> acao, {String? sucesso}) async {
   final r = await acao;
   if (!context.mounted) return r.ok;
-  final mensageiro = ScaffoldMessenger.of(context);
-  mensageiro.hideCurrentSnackBar();
   if (r case Falha(:final mensagem)) {
-    mensageiro.showSnackBar(SnackBar(content: Text(mensagem)));
+    avisar(context, mensagem);
   } else if (sucesso != null) {
-    mensageiro.showSnackBar(SnackBar(content: Text(sucesso)));
+    avisar(context, sucesso);
   }
   return r.ok;
 }

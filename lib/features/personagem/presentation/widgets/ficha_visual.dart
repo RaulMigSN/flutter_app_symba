@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/movimento.dart';
 import '../../../compendio/domain/entities/enums.dart';
 
 /// Tipografia única dos números e rótulos da ficha, para que o losango,
@@ -43,7 +44,7 @@ class LosangoVitalidade extends StatelessWidget {
     const valor = EstiloFicha.valor;
 
     Widget quadrante(String r, int? v, {Color? cor, bool rotuloEmCima = false}) {
-      final textoValor = Text(v == null ? '—' : '$v', style: valor.copyWith(color: cor));
+      final textoValor = ValorAnimado(v == null ? '—' : '$v', estilo: valor.copyWith(color: cor));
       final textoRotulo = Text(r, textAlign: TextAlign.center, style: rotulo);
       return Column(
         mainAxisSize: MainAxisSize.min,
@@ -156,7 +157,7 @@ class CaixaDeAtributo extends StatelessWidget {
           child: Column(
             children: [
               Expanded(
-                child: Center(child: Text('$valor', style: EstiloFicha.valor)),
+                child: Center(child: ValorAnimado('$valor', estilo: EstiloFicha.valor)),
               ),
               Padding(
                 padding: const EdgeInsets.only(bottom: 8, left: 2, right: 2),

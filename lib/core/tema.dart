@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'movimento.dart';
+
 /// Cores tiradas dos livros: verde-floresta da capa, pergaminho das
 /// páginas, marrom quase preto do texto e o dourado envelhecido da ficha.
 abstract final class CoresSymbaroum {
@@ -132,6 +134,9 @@ abstract final class TemaSymbaroum {
       ),
       inputDecorationTheme: InputDecorationTheme(filled: true, fillColor: cores.surfaceContainerLowest),
       dividerTheme: DividerThemeData(color: cores.outlineVariant),
+      pageTransitionsTheme: Movimento.transicoes,
+      // Avisos flutuam acima da barra de abas e somem sozinhos.
+      snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
     );
     // O título herda a fonte do tema (e da plataforma), só muda peso e cor.
     return tema.copyWith(

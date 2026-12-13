@@ -11,6 +11,7 @@ import '../../domain/entities/personagem.dart';
 import '../../domain/entities/posses.dart';
 import '../controllers/ficha_controller.dart';
 import '../widgets/componentes.dart';
+import '../widgets/dialogos.dart';
 
 /// Artefatos do personagem (antiga CharacterArtifacts).
 class ArtefatosPage extends ConsumerWidget {
@@ -127,25 +128,19 @@ class ArtefatoDetalhesPage extends ConsumerWidget {
   }
 
   Future<void> _vincular(BuildContext context, WidgetRef ref, Personagem p, ArtefatoDoPersonagem a) async {
-    final forma = await showDialog<FormaVinculo>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: Text('Vincular ${a.artefato.titulo}'),
-        children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(24, 0, 24, 8),
-            child: Text('Para usar os poderes, o personagem paga uma vez:'),
-          ),
-          SimpleDialogOption(
-            onPressed: () => Navigator.pop(context, FormaVinculo.experiencia),
-            child: Text('${FormaVinculo.experiencia.rotulo} (tem ${p.experiencia.disponivel})'),
-          ),
-          SimpleDialogOption(
-            onPressed: () => Navigator.pop(context, FormaVinculo.corrupcao),
-            child: Text(FormaVinculo.corrupcao.rotulo),
-          ),
-        ],
-      ),
+    final forma = await escolherOpcao<FormaVinculo>(
+      context,
+      'Vincular ${a.artefato.titulo}',
+      ajuda: 'Para usar os poderes, o personagem paga uma vez:',
+      [
+        (
+          valor: FormaVinculo.experiencia,
+          titulo: FormaVinculo.experiencia.rotulo,
+          detalhe: 'Disponível: ${p.experiencia.disponivel}',
+          icone: Icons.star_outline,
+        ),
+        (valor: FormaVinculo.corrupcao, titulo: FormaVinculo.corrupcao.rotulo, detalhe: null, icone: Icons.water_drop_outlined),
+      ],
     );
     if (forma != null && context.mounted) {
       await mostrarResultado(context, ref.read(fichaAcoesProvider(p.id)).vincularArtefato(a.id, forma),

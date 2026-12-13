@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../domain/entities/personagem.dart';
 import '../controllers/ficha_controller.dart';
 import '../widgets/componentes.dart';
+import '../widgets/dialogos.dart';
 import 'editar_dados_page.dart';
 import 'perfil_page.dart';
 
@@ -122,33 +123,12 @@ class RetratoEmLosango extends ConsumerWidget {
 
   Future<void> _escolher(BuildContext context, WidgetRef ref) async {
     final temImagem = personagem.perfil.imagem != null;
-    final escolha = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Escolher da galeria'),
-              onTap: () => Navigator.pop(context, 'galeria'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.photo_camera_outlined),
-              title: const Text('Tirar foto'),
-              onTap: () => Navigator.pop(context, 'camera'),
-            ),
-            if (temImagem)
-              ListTile(
-                leading: const Icon(Icons.hide_image_outlined),
-                title: const Text('Remover imagem'),
-                onTap: () => Navigator.pop(context, 'remover'),
-              ),
-          ],
-        ),
-      ),
-    );
+    final escolha = await escolherOpcao<String>(context, 'Retrato', [
+      (valor: 'galeria', titulo: 'Escolher da galeria', detalhe: null, icone: Icons.photo_library_outlined),
+      (valor: 'camera', titulo: 'Tirar foto', detalhe: null, icone: Icons.photo_camera_outlined),
+      if (temImagem)
+        (valor: 'remover', titulo: 'Remover imagem', detalhe: null, icone: Icons.hide_image_outlined),
+    ]);
     if (escolha == null || !context.mounted) return;
     final acoes = ref.read(fichaAcoesProvider(personagem.id));
     final perfil = personagem.perfil;
@@ -171,9 +151,7 @@ class RetratoEmLosango extends ConsumerWidget {
       await mostrarResultado(context, acoes.editarDados(perfil: perfil.copyWith(imagem: bytes)));
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Não foi possível abrir a imagem: $e')));
+        avisar(context, 'Não foi possível abrir a imagem: $e');
       }
     }
   }

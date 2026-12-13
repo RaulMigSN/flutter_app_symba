@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/movimento.dart';
 import '../controllers/ficha_controller.dart';
 import 'armas_armaduras_page.dart';
 import 'anotacoes_page.dart';
@@ -43,20 +44,24 @@ class _FichaPageState extends ConsumerState<FichaPage> {
   @override
   Widget build(BuildContext context) {
     final ficha = ref.watch(fichaProvider(widget.personagemId));
-    return ficha.when(
-      loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
+    return TrocaSuave(
+      child: ficha.when(
+      loading: () => const Scaffold(key: ValueKey('carregando'), body: Center(child: CircularProgressIndicator())),
       error: (e, _) => Scaffold(
+        key: const ValueKey('erro'),
         appBar: AppBar(),
         body: Center(child: Text('Erro ao abrir a ficha: $e')),
       ),
       data: (p) {
         if (p == null) {
           return Scaffold(
+            key: const ValueKey('sumiu'),
             appBar: AppBar(),
             body: const Center(child: Text('Personagem não encontrado.')),
           );
         }
         return Scaffold(
+          key: const ValueKey('ficha'),
           body: PageView(
             controller: _paginas,
             onPageChanged: (i) {
@@ -77,7 +82,7 @@ class _FichaPageState extends ConsumerState<FichaPage> {
             selectedIndex: _atual,
             labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
             onDestinationSelected: (i) =>
-                _paginas.animateToPage(i, duration: const Duration(milliseconds: 250), curve: Curves.easeOut),
+                _paginas.animateToPage(i, duration: Movimento.medio, curve: Movimento.curva),
             destinations: [
               for (final (icone, rotulo, nome) in _abas)
                 NavigationDestination(icon: Icon(icone), label: rotulo, tooltip: nome),
@@ -85,6 +90,7 @@ class _FichaPageState extends ConsumerState<FichaPage> {
           ),
         );
       },
+      ),
     );
   }
 }

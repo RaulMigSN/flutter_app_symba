@@ -62,17 +62,11 @@ class HabilidadesPage extends ConsumerWidget {
       if (escolhida != null && context.mounted) {
         String? escolha;
         if (escolhida.id == 'atributo_excepcional') {
-          escolha = await showDialog<String>(
-            context: context,
-            builder: (context) => SimpleDialog(
-              title: const Text('Qual atributo aumenta?'),
-              children: [
-                for (final MapEntry(:key, :value) in Atributos.rotulos.entries)
-                  if (!p.atributosExcepcionais.any((h) => h.escolha == key))
-                    SimpleDialogOption(onPressed: () => Navigator.pop(context, key), child: Text(value)),
-              ],
-            ),
-          );
+          escolha = await escolherOpcao<String>(context, 'Qual atributo aumenta?', [
+            for (final MapEntry(:key, :value) in Atributos.rotulos.entries)
+              if (!p.atributosExcepcionais.any((h) => h.escolha == key))
+                (valor: key, titulo: value, detalhe: 'Hoje ${p.atributosEfetivos.valor(key)}', icone: null),
+          ]);
           if (escolha == null || !context.mounted) return;
         }
         await mostrarResultado(

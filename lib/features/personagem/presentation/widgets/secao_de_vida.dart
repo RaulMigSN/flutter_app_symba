@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/movimento.dart';
 import '../../domain/entities/personagem.dart';
 import '../../domain/entities/saude_e_anotacoes.dart';
 import '../controllers/ficha_controller.dart';
@@ -49,13 +50,19 @@ class SecaoDeVida extends ConsumerWidget {
       children: [
         Row(
           children: [
-            Chip(
-              avatar: Icon(iconeEstado, color: corEstado, size: 18),
-              label: Text(
-                p.estado.rotulo,
-                style: TextStyle(color: corEstado, fontWeight: FontWeight.bold),
+            AnimatedSwitcher(
+              duration: Movimento.curto,
+              switchInCurve: Movimento.curva,
+              switchOutCurve: Movimento.curva,
+              child: Chip(
+                key: ValueKey(p.estado),
+                avatar: Icon(iconeEstado, color: corEstado, size: 18),
+                label: Text(
+                  p.estado.rotulo,
+                  style: TextStyle(color: corEstado, fontWeight: FontWeight.bold),
+                ),
+                side: BorderSide(color: corEstado),
               ),
-              side: BorderSide(color: corEstado),
             ),
             const Spacer(),
             PopupMenuButton<EstadoDeSaude>(
