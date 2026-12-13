@@ -136,6 +136,14 @@ do GitHub em vez de uma issue pública.
 O repositório não guarda segredos: chaves de assinatura, arquivos `.env`,
 bancos de dados e PDFs estão no `.gitignore`.
 
+## Licença
+
+O código está sob a [licença MIT](LICENSE): pode usar, copiar, modificar e
+distribuir, desde que mantenha o aviso de direitos autorais.
+
+A licença vale só para o código deste repositório. Symbaroum, seus nomes e suas
+regras pertencem aos seus donos (veja o aviso abaixo).
+
 ## Aviso
 
 Projeto de fã, sem fins lucrativos e **não oficial**. Symbaroum é uma marca da
