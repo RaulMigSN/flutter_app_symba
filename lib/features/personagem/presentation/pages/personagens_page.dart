@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/movimento.dart';
+import '../../../../core/preferencias.dart';
 import '../../domain/entities/personagem.dart';
 import '../../domain/entities/saude_e_anotacoes.dart';
 import '../controllers/ficha_controller.dart';
@@ -57,7 +58,21 @@ class PersonagensPage extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Seus personagens')),
+      appBar: AppBar(
+        title: const Text('Seus personagens'),
+        actions: [
+          IconButton(
+            tooltip: 'Tema: ${ref.watch(modoDoTemaProvider).rotulo}',
+            icon: Icon(ref.watch(modoDoTemaProvider).icone),
+            onPressed: () async {
+              final modo = await escolherOpcao<ThemeMode>(context, 'Tema', [
+                for (final m in ThemeMode.values) (valor: m, titulo: m.rotulo, detalhe: null, icone: m.icone),
+              ]);
+              if (modo != null) await ref.read(modoDoTemaProvider.notifier).definir(modo);
+            },
+          ),
+        ],
+      ),
       body: TrocaSuave(
         child: lista.when(
           loading: () => const Center(key: ValueKey('carregando'), child: CircularProgressIndicator()),
