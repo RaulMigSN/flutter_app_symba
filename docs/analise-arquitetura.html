@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ficha Symbaroum: revisão</title>
-<meta name="claude:search" content="Revisão técnica de um app Flutter de ficha de personagem para o RPG Symbaroum. Mostra os problemas do código atual, um diagrama de classes revisado com base no Livro Básico e no Guia Avançado do Jogador, e uma proposta de Clean Architecture com armazenamento local pronta para uma API Django. Página escura em tons de floresta, com diagramas em SVG e tabelas.">
+<meta name="claude:search" content="Revisão técnica de um app Flutter de ficha de personagem para o RPG Symbaroum. Mostra os problemas do código atual, um diagrama de classes revisado com base no Livro Básico e no Guia Avançado do Jogador, e uma proposta de Clean Architecture com armazenamento local. Página escura em tons de floresta, com diagramas em SVG e tabelas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
@@ -62,21 +62,21 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 </head>
 <body>
 <nav aria-label="Seções"><div class="scroll">
-<a href="#inicio">Resumo</a><a href="#estado">O que quebra hoje</a><a href="#diagrama">Diagrama revisado</a><a href="#livros">O que os livros pedem</a><a href="#regras">Regras do domínio</a><a href="#django">Pronto para Django</a><a href="#estrutura">Estrutura de pastas</a><a href="#roteiro">Roteiro</a>
+<a href="#inicio">Resumo</a><a href="#estado">O que quebra hoje</a><a href="#diagrama">Diagrama revisado</a><a href="#livros">O que os livros pedem</a><a href="#regras">Regras do domínio</a><a href="#estrutura">Estrutura de pastas</a><a href="#roteiro">Roteiro</a>
 </div></nav>
 
 <section class="band" id="inicio"><div class="in hero">
 <div>
 <h1>Ficha Symbaroum: regras fora das telas, num domínio próprio</h1>
-<p class="lead">O app atual não compila, porque a migração para o Isar ficou pela metade, e as regras do jogo vivem dentro dos widgets. A proposta é separar um domínio em Dart puro, salvar localmente com Drift agora e deixar o repositório pronto para somar uma API Django depois, sem reescrever telas nem regras.</p>
+<p class="lead">O app atual não compila, porque a migração para o Isar ficou pela metade, e as regras do jogo vivem dentro dos widgets. A proposta é separar um domínio em Dart puro, e salvar localmente com Drift, no próprio celular, sem reescrever telas nem regras.</p>
 <ul class="todo">
 <li><b>Feito:</b> domínio, catálogo em JSON e banco local com Drift, com 49 testes passando.</li>
 <li><b>Próximo:</b> telas ligadas a controllers, saindo do personagem de exemplo.</li>
-<li><b>Quando houver servidor:</b> uma segunda fonte de dados (Django REST) atrás do mesmo repositório.</li>
+<li><b>Depois:</b> um back-end próprio, em outro repositório, pode ser somado atrás da mesma interface.</li>
 </ul>
 </div>
 <figure>
-<svg viewBox="0 0 740 300" role="img" aria-label="As telas chamam o domínio; o domínio define a interface do repositório; o banco local implementa essa interface agora e a API Django será somada depois, sincronizando pelo UUID e pela data de atualização.">
+<svg viewBox="0 0 740 300" role="img" aria-label="As telas chamam o domínio; o domínio define a interface do repositório; o banco local implementa essa interface; um back-end próprio poderá ser somado depois.">
 <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
 <g font-family="Inter,sans-serif" font-size="14" fill="currentColor">
 <rect x="10" y="60" width="160" height="110" rx="10" fill="#182c21" stroke="#3b5245"/>
@@ -99,18 +99,18 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 <text x="620" y="82" text-anchor="middle">Drift / SQLite</text>
 <text x="620" y="100" text-anchor="middle" fill="#e5553f">agora</text>
 <rect x="520" y="160" width="200" height="80" rx="10" fill="none" stroke="#3b5245" stroke-dasharray="6 5"/>
-<text x="620" y="190" text-anchor="middle" font-weight="600" font-size="15">API Django</text>
-<text x="620" y="212" text-anchor="middle">Django REST Framework</text>
+<text x="620" y="190" text-anchor="middle" font-weight="600" font-size="15">Back-end próprio</text>
+<text x="620" y="212" text-anchor="middle">outro repositório</text>
 <text x="620" y="230" text-anchor="middle" fill="#b5ae9b">depois</text>
 <path d="M520 70H488V180H437" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ar)"/>
 <path d="M520 200H488" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 4"/>
 <text x="478" y="138" text-anchor="end" font-size="12">implementam</text>
 <line x1="620" y1="112" x2="620" y2="158" stroke="currentColor" stroke-width="1.4" stroke-dasharray="5 4" marker-start="url(#ar)" marker-end="url(#ar)"/>
 <text x="630" y="140" font-size="12">sincroniza</text>
-<text x="340" y="290" text-anchor="middle" font-size="12" fill="#b5ae9b">As setas de dependência apontam para o domínio: ele não conhece Flutter, Drift nem Django.</text>
+<text x="340" y="290" text-anchor="middle" font-size="12" fill="#b5ae9b">As setas de dependência apontam para o domínio: ele não conhece Flutter, Drift nem o back-end.</text>
 </g>
 </svg>
-<figcaption>O domínio define o que precisa (a interface do repositório) e quem guarda os dados se adapta a ele. Trocar ou somar o Django mexe só na camada de dados.</figcaption>
+<figcaption>O domínio define o que precisa (a interface do repositório) e quem guarda os dados se adapta a ele. Trocar ou somar um back-end mexe só na camada de dados.</figcaption>
 </figure>
 </div></section>
 
@@ -147,17 +147,6 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 <div class="scroll"><table class="stack">
 <thead><tr><th>Regra</th><th>Fórmula ou valor</th><th>Fonte</th></tr></thead>
 <tbody id="reg"></tbody>
-</table></div>
-</div></section>
-
-<section class="band" id="django"><div class="in">
-<h2>Pronto para o Django sem depender dele agora</h2>
-<p>Faz sentido estruturar já: o custo é pequeno se algumas decisões forem tomadas desde o primeiro registro salvo. Mudar isso depois exige migrar dados de quem já usa o app.</p>
-<div class="grid2" id="dj"></div>
-<h3>Como cada entidade vira um model Django</h3>
-<div class="scroll"><table class="stack">
-<thead><tr><th>Dart (domínio)</th><th>Django (futuro)</th><th>Observação</th></tr></thead>
-<tbody id="map"></tbody>
 </table></div>
 </div></section>
 
@@ -208,7 +197,7 @@ cards('bugs',[
 ]);
 
 rows('mud',[
-['Usuario com login e senha','Jogador simples (id, nome)','App local não precisa de senha; com Django, a autenticação fica no servidor'],
+['Usuario com login e senha','Jogador simples (id, nome)','App local não precisa de senha'],
 ['Personagem com ~40 campos','Personagem + Atributos, Corrupcao, Experiencia, Perfil, Dinheiro','Blocos pequenos, cada um com suas regras e testes'],
 ['Vitalidade máxima, limiares e defesa salvos','Calculados (<code>/</code>)','Nunca ficam desatualizados'],
 ['Equipamento, Armas e Armadura em listas separadas','ItemDoInventario único (quantidade, equipado)','Uma lista só, com o que está equipado'],
@@ -254,31 +243,12 @@ rows('reg',[
 ['Combinações proibidas','Pés Leves × Lento, Durável × Enfermo, Privilegiado × Pária','GAJ']
 ]);
 
-cards('dj',[
-['IDs são UUID gerados no app','Registros criados offline não colidem quando chegarem ao servidor. No Django, <code>UUIDField(primary_key=True)</code>.'],
-['Toda entidade tem atualizadoEm','Base da sincronização: o lado mais recente vence. Exclusão vira <code>excluidoEm</code> (soft delete) para o servidor saber o que apagar.'],
-['DTOs no formato da API','Os mappers da camada de dados convertem para JSON em snake_case, igual a um serializer do DRF. O domínio não muda.'],
-['Catálogo separado do personagem','Habilidades, itens e artefatos são dados de referência: hoje vêm de JSON nos assets, depois de um endpoint só de leitura.'],
-['Regras ficam no app','O app precisa funcionar offline, então calcula tudo. O Django valida as mesmas regras ao receber; a lista ao lado vira a especificação comum.'],
-['Jogador local vira usuário','Hoje é só um perfil local. Com o Django, o id do Jogador passa a ser o do usuário autenticado.']
-]);
-
-rows('map',[
-['Personagem','Personagem(models.Model)','Atributos, Corrupcao e Dinheiro viram colunas da mesma tabela'],
-['Experiencia + LancamentoXp','LancamentoXp (FK personagem)','O total é soma, não coluna'],
-['HabilidadeAprendida','HabilidadeAprendida (FK personagem, FK habilidade)','unique_together (personagem, habilidade)'],
-['Habilidade + DescricaoNivel','Habilidade, DescricaoNivel','Catálogo; só leitura para o app'],
-['ItemDoInventario','ItemDoInventario (FK personagem, FK item)','quantidade, equipado'],
-['Item (Arma, Armadura...)','Item com campo tipo + campos opcionais','Uma tabela; evita joins de herança'],
-['ArtefatoDoPersonagem','ArtefatoDoPersonagem','vinculo como choices']
-]);
-
 document.getElementById('steps').innerHTML=[
 ['','Domínio e regras com testes','Entidades, value objects, regras e use cases em Dart puro, em lib/core e lib/features.','feito'],
 ['','Catálogo em JSON','Conjunto inicial em assets/compendio: armas e armaduras das Tabelas 9 e 10 do Livro Básico, qualidades e ~30 habilidades com textos resumidos.','feito'],
 ['','Banco local com Drift','Isar removido. Tabelas com atualizadoEm e excluidoEm, mappers e repositórios testados com SQLite em memória (49 testes).','feito'],
 ['','Telas ligadas ao domínio','Riverpod liga as telas aos casos de uso. Lista e criação de personagem, ficha em seis páginas, itens e artefatos personalizados. lib/models e lib/screens removidos; 50 testes, incluindo um de widget em tela de celular.','feito'],
-['now','API Django e sincronização','RemoteDataSource com DRF, autenticação e sincronização por atualizadoEm.','próximo']
+['now','Back-end próprio','Em outro repositório. O app continua funcionando sozinho, só no celular.','futuro']
 ].map(([c,t,d,tag])=>'<li class="'+c+'"><div><b>'+t+(tag?'<span class="tag">'+tag+'</span>':'')+'</b>'+d+'</div></li>').join('');
 
 document.getElementById('cp').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(document.getElementById('tree').textContent);e.target.textContent='Copiado'}catch{e.target.textContent='Selecione e copie'}});
