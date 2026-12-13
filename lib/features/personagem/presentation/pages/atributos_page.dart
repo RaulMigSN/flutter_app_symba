@@ -39,7 +39,7 @@ class AtributosPage extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Atributos')),
+      appBar: AppBar(title: TituloDaFicha(nome: p.nome, aba: AbasDaFicha.atributos)),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         child: Column(
@@ -143,15 +143,27 @@ class AtributosPage extends ConsumerWidget {
               spacing: 8,
               runSpacing: 8,
               children: [
-                TextButton(
+                // Mesmo estilo dos outros botões de corrupção: é uma ação, não um rótulo.
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.nights_stay_outlined),
+                  label: const Text('Encerrar cena'),
                   onPressed: p.corrupcao.temporaria == 0
                       ? null
-                      : () => mostrarResultado(
-                          context,
-                          acoes.encerrarCena(),
-                          sucesso: 'Fim de cena: corrupção temporária zerada.',
-                        ),
-                  child: const Text('Encerrar cena'),
+                      : () async {
+                          if (await confirmar(
+                                context,
+                                'Encerrar a cena?',
+                                'A corrupção temporária (${p.corrupcao.temporaria}) volta a 0.',
+                                acao: 'Encerrar',
+                              ) &&
+                              context.mounted) {
+                            await mostrarResultado(
+                              context,
+                              acoes.encerrarCena(),
+                              sucesso: 'Fim de cena: corrupção temporária zerada.',
+                            );
+                          }
+                        },
                 ),
               ],
             ),

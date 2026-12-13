@@ -143,20 +143,18 @@ class HabilidadesPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Habilidades'),
+        title: TituloDaFicha(nome: p.nome, aba: AbasDaFicha.habilidades),
         actions: [
-          TextButton.icon(
-            style: TextButton.styleFrom(foregroundColor: Theme.of(context).appBarTheme.foregroundColor),
+          IconButton(
+            tooltip: 'Histórico de Experiência',
             onPressed: () => _historico(context, p),
             icon: const Icon(Icons.history),
-            label: Text('${xp.disponivel} XP'),
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: BotaoAdicionar(
+        dica: 'Aprender habilidade, poder ou ritual',
         onPressed: () => aprender(titulo: 'Aprender', filtro: (h) => !ehDadivaOuFardo(h)),
-        icon: const Icon(Icons.add),
-        label: const Text('Aprender'),
       ),
       body: ListView(
         padding: const EdgeInsets.only(top: 8, bottom: 96),
@@ -197,7 +195,7 @@ class HabilidadesPage extends ConsumerWidget {
               TipoHabilidade.ritual,
               TipoHabilidade.arquetipica,
             }),
-            vazio: 'Use "Aprender" para gastar a Experiência.',
+            vazio: 'Toque em + para gastar a Experiência.',
           ),
           if (doTipo({TipoHabilidade.traco, TipoHabilidade.tracoMonstruoso}).isNotEmpty)
             secao('Traços', doTipo({TipoHabilidade.traco, TipoHabilidade.tracoMonstruoso})),

@@ -47,7 +47,7 @@ class ArmasArmadurasPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Armas & Armaduras'),
+        title: TituloDaFicha(nome: p.nome, aba: AbasDaFicha.armas),
         actions: [
           IconButton(
             tooltip: 'Qualidades',
@@ -56,9 +56,8 @@ class ArmasArmadurasPage extends ConsumerWidget {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        icon: const Icon(Icons.add),
-        label: const Text('Adicionar'),
+      floatingActionButton: BotaoAdicionar(
+        dica: 'Adicionar arma ou armadura',
         onPressed: () => adicionarDoCatalogo(context, ref, p,
             filtro: (i) => i is Arma || i is Armadura,
             tiposCriaveis: const [TipoDeItem.arma, TipoDeItem.armadura]),

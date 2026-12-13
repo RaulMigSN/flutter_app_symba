@@ -64,7 +64,7 @@ e a seção de vida e corrupção depois.
 depois vida, corrupção e Defesa. Num celular de 360 × 780, os atributos e a
 Vitalidade aparecem sem rolar.
 
-### 3. Cada aba adiciona de um jeito — Média
+### 3. Cada aba adiciona de um jeito — Média · resolvido
 
 **Onde:**
 
@@ -82,7 +82,9 @@ O jogador precisa reaprender o lugar do botão em cada aba.
 inferior direito. Em Habilidades, os "+" das seções podem continuar como
 atalho, mas abrindo a mesma lista já filtrada.
 
-### 4. Nomes diferentes para a mesma aba — Média
+**Feito:** todas as abas usam o mesmo botão flutuante, só com o "+" (`BotaoAdicionar`). O título da aba já diz o que ele adiciona; o nome completo aparece ao segurar o botão e é lido pelo leitor de tela. Em Itens, o dinheiro subiu para o topo para o botão não cobrir nada.
+
+### 4. Nomes diferentes para a mesma aba — Média · resolvido
 
 **Onde:** a aba de itens se chama "Itens" na barra, "Equipamentos" no
 leitor de tela e "Equipamentos Comuns" no título. A de habilidades aparece
@@ -92,7 +94,9 @@ como "Habil." na barra e "Habilidades" no título.
 "Itens" e "Habilidades". Se "Habilidades" não couber na barra, encurtar
 para "Poderes" ou usar só o ícone com o nome no título.
 
-### 5. Na ficha, só a primeira aba mostra de quem é a ficha — Média
+**Feito:** um nome só por aba (`AbasDaFicha`): Ficha, Atributos, Habilidades, Armas, Itens, Artefatos e Notas, iguais na barra, no título e no leitor de tela.
+
+### 5. Na ficha, só a primeira aba mostra de quem é a ficha — Média · resolvido
 
 **Onde:** a aba Ficha tem o nome do personagem no título. As outras mostram
 "Atributos", "Habilidades" e assim por diante.
@@ -103,7 +107,9 @@ referência.
 **Sugestão:** o nome do personagem como título em todas as abas e o nome
 da aba numa linha menor abaixo, como já é feito no detalhe de habilidade.
 
-### 6. Excluir personagem está escondido — Média
+**Feito:** todas as abas mostram o nome do personagem no título e o nome da aba numa linha menor (`TituloDaFicha`).
+
+### 6. Excluir personagem está escondido — Média · resolvido
 
 **Onde:** Ficha → ícone de perfil → Excluir.
 
@@ -114,7 +120,9 @@ na lista para sempre, misturados com os vivos.
 com confirmação. Mortos podem ir para uma seção "Caídos" no fim da lista,
 recolhida, em vez de sumirem: o jogador costuma querer guardar a ficha.
 
-### 7. "Experiência / Não gasto" quebra em duas linhas — Baixa
+**Feito:** segurar o cartão na tela inicial abre "Abrir a ficha" e "Excluir personagem" (com confirmação); a tela avisa "Segure um personagem para mais opções". Os mortos ficam numa seção "Caídos", recolhida, no fim da lista.
+
+### 7. "Experiência / Não gasto" quebra em duas linhas — Baixa · resolvido
 
 **Onde:** aba Ficha, caixa de Experiência.
 
@@ -124,7 +132,9 @@ O rótulo é longo para meia largura e o valor "50 / 50" não diz qual número
 **Sugestão:** dois campos ("Experiência 50", "Para gastar 50"), ou só
 "Para gastar" com o total no detalhe.
 
-### 8. A Experiência aparece duas vezes, e uma é um botão escondido — Baixa
+**Feito:** a caixa virou "Para gastar: 50 de 50 XP".
+
+### 8. A Experiência aparece duas vezes, e uma é um botão escondido — Baixa · resolvido
 
 **Onde:** aba Habilidades. O "50 XP" do topo é o botão do histórico de
 Experiência, mas parece só um número. A caixa logo abaixo repete
@@ -133,7 +143,9 @@ Experiência, mas parece só um número. A caixa logo abaixo repete
 **Sugestão:** tirar o número do topo e pôr um botão "Histórico" na caixa,
 ao lado do "+ XP".
 
-### 9. "Encerrar cena" parece desativado — Baixa
+**Feito:** o número saiu do topo; ficou só o ícone de histórico, com o nome ao segurar.
+
+### 9. "Encerrar cena" parece desativado — Baixa · resolvido
 
 **Onde:** aba Atributos, abaixo da corrupção.
 
@@ -143,7 +155,9 @@ Ele zera a corrupção temporária, então é uma ação que importa.
 **Sugestão:** o mesmo estilo dos botões de corrupção (contorno), e uma
 confirmação curta se houver corrupção temporária a zerar.
 
-### 10. A ficha vazia ocupa a tela com traços — Baixa
+**Feito:** botão com contorno e ícone, como os de corrupção, e confirmação mostrando quanto será zerado.
+
+### 10. A ficha vazia ocupa a tela com traços — Baixa · resolvido
 
 **Onde:** aba Ficha de um personagem recém-criado.
 
@@ -152,6 +166,8 @@ Sombra, Aparência, Histórico, Citação e Idade/Altura/Peso aparecem com "—"
 
 **Sugestão:** esconder os campos vazios e mostrar um único "Completar
 perfil" que leva à edição. Quando preenchidos, voltam a aparecer.
+
+**Feito:** campos vazios não aparecem. Um botão "Completar perfil" leva à edição enquanto faltar algo.
 
 ## O que não é problema
 

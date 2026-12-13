@@ -75,6 +75,15 @@ void main() {
     await esperar(tester);
     expect(find.text('Tilda'), findsOneWidget);
 
+    // Segurar o cartão abre as opções; excluir pede confirmação.
+    await tester.longPress(find.text('Tilda'));
+    await esperar(tester);
+    await tester.tap(find.text('Excluir personagem'));
+    await esperar(tester);
+    await tester.tap(find.widgetWithText(FilledButton, 'Excluir'));
+    await esperar(tester);
+    expect(find.text('Nenhum personagem ainda'), findsOneWidget);
+
     // Encerra os streams do drift antes de fechar o banco.
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));

@@ -31,9 +31,32 @@ class ResumoPage extends ConsumerWidget {
     void abrirPerfil() =>
         Navigator.push(context, MaterialPageRoute(builder: (_) => PerfilPage(personagemId: p.id)));
 
+    void editar() =>
+        Navigator.push(context, MaterialPageRoute(builder: (_) => EditarDadosPage(personagem: p)));
+    bool preenchido((String, String) c) => c.$2.trim().isNotEmpty;
+    final medidas = [
+      if (f.idade != null) '${f.idade} anos',
+      if (f.altura != null) n(f.altura, 'm'),
+      if (f.peso != null) n(f.peso, 'kg'),
+    ].join(' · ');
+    final todos = <(String, String)>[
+      ('Ocupação', p.ocupacao),
+      ('Arquétipo', p.arquetipo?.rotulo ?? ''),
+      ('Idade · Altura · Peso', medidas),
+      ('Citação', f.citacao),
+      ('Sombra', f.sombra),
+      ('Aparência', f.aparencia),
+      ('Histórico', f.historico),
+      ('Objetivo pessoal', f.objetivoPessoal),
+    ];
+    final esquerda = [('Raça', p.raca.rotulo), ...todos.sublist(0, 2).where(preenchido)];
+    final direita = [('Para gastar', '${xp.disponivel} de ${xp.totalGanho} XP'), ...todos.sublist(2, 4).where(preenchido)];
+    final descricoes = todos.sublist(4).where(preenchido).toList();
+    final faltaPerfil = !todos.every(preenchido);
+
     return Scaffold(
       appBar: AppBar(
-        title: Text(p.nome),
+        title: TituloDaFicha(nome: p.nome, aba: AbasDaFicha.ficha),
         actions: [
           IconButton(
             tooltip: 'Perfil completo',
@@ -43,8 +66,7 @@ class ResumoPage extends ConsumerWidget {
           IconButton(
             tooltip: 'Editar dados',
             icon: const Icon(Icons.edit_outlined),
-            onPressed: () =>
-                Navigator.push(context, MaterialPageRoute(builder: (_) => EditarDadosPage(personagem: p))),
+            onPressed: editar,
           ),
         ],
       ),
@@ -58,30 +80,14 @@ class ResumoPage extends ConsumerWidget {
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      CampoRotulado('Raça', p.raca.rotulo),
-                      CampoRotulado('Ocupação', p.ocupacao),
-                      CampoRotulado('Arquétipo', p.arquetipo?.rotulo ?? ''),
-                    ],
+                    children: [for (final (r, t) in esquerda) CampoRotulado(r, t)],
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      CampoRotulado(
-                        'Experiência / Não gasto',
-                        '${xp.totalGanho} / ${xp.disponivel}',
-                        direita: true,
-                      ),
-                      CampoRotulado(
-                        'Idade · Altura · Peso',
-                        '${f.idade == null ? '—' : '${f.idade} anos'} · ${n(f.altura, 'm')} · ${n(f.peso, 'kg')}',
-                        direita: true,
-                      ),
-                      CampoRotulado('Citação', f.citacao, direita: true),
-                    ],
+                    children: [for (final (r, t) in direita) CampoRotulado(r, t, direita: true)],
                   ),
                 ),
               ],
@@ -91,20 +97,13 @@ class ResumoPage extends ConsumerWidget {
             const SizedBox(height: 8),
             Text('Toque no losango para escolher a imagem', style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 24),
-            // Pares lado a lado com a mesma altura, como as linhas da ficha.
-            for (final (esq, dir) in [
-              (('Sombra', f.sombra), ('Aparência', f.aparencia)),
-              (('Histórico', f.historico), ('Objetivo pessoal', f.objetivoPessoal)),
-            ])
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(child: CampoRotulado(esq.$1, esq.$2)),
-                    const SizedBox(width: 10),
-                    Expanded(child: CampoRotulado(dir.$1, dir.$2, direita: true)),
-                  ],
-                ),
+            for (final (r, t) in descricoes) SizedBox(width: double.infinity, child: CampoRotulado(r, t)),
+            // Campos vazios não ocupam a tela: um botão só leva à edição.
+            if (faltaPerfil)
+              OutlinedButton.icon(
+                onPressed: editar,
+                icon: const Icon(Icons.edit_note),
+                label: Text(descricoes.isEmpty ? 'Completar perfil' : 'Completar o resto do perfil'),
               ),
           ],
         ),

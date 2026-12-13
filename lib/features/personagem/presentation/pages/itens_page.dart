@@ -60,100 +60,92 @@ class _ItensPageState extends ConsumerState<ItensPage> {
       ..sort((a, b) => a.item.nome.compareTo(b.item.nome));
     final d = p.dinheiro;
 
-    return GestureDetector(
-      onTap: () => FocusScope.of(context).unfocus(),
-      child: Scaffold(
-        // O botão fica na barra do topo: um botão flutuante cobriria o rodapé do dinheiro.
-        appBar: AppBar(
-          title: const Text('Equipamentos Comuns'),
-          actions: [
-            IconButton(
-              tooltip: 'Adicionar item',
-              icon: const Icon(Icons.add),
-              onPressed: () => adicionarDoCatalogo(context, ref, p,
-                  filtro: (i) => i is Elixir || i is ItemComum,
-                  tiposCriaveis: const [TipoDeItem.comum, TipoDeItem.elixir]),
+    final cores = Theme.of(context).colorScheme;
+
+    // O dinheiro fica no topo, como resumo: assim o botão flutuante de
+    // adicionar não cobre nada, igual nas outras abas.
+    final dinheiro = Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: CaixaChanfrada(
+        cor: cores.surfaceContainer,
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                for (final (rotulo, valor) in [
+                  ('Táleres', d.taleres),
+                  ('Xelins', d.xelins),
+                  ('Ortegas', d.ortegasAvulsas),
+                ])
+                  Expanded(
+                    child: Column(
+                      children: [
+                        Text('$valor', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                        Text(rotulo),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(onPressed: () => _dinheiro(receber: false), child: const Text('Gastar')),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton(onPressed: () => _dinheiro(receber: true), child: const Text('Receber')),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _riquezas,
+              focusNode: _foco,
+              minLines: 1,
+              maxLines: 4,
+              decoration: const InputDecoration(labelText: 'Outras riquezas', border: OutlineInputBorder()),
             ),
           ],
         ),
-        body: Column(
+      ),
+    );
+
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
+      child: Scaffold(
+        appBar: AppBar(title: TituloDaFicha(nome: p.nome, aba: AbasDaFicha.itens)),
+        floatingActionButton: BotaoAdicionar(
+          dica: 'Adicionar item',
+          onPressed: () => adicionarDoCatalogo(context, ref, p,
+              filtro: (i) => i is Elixir || i is ItemComum,
+              tiposCriaveis: const [TipoDeItem.comum, TipoDeItem.elixir]),
+        ),
+        body: ListView(
+          padding: const EdgeInsets.only(bottom: 96),
           children: [
-            Expanded(
-              child: itens.isEmpty
-                  ? const Center(child: Text('Nenhum item. Toque em + no topo para adicionar.'))
-                  : ListView.builder(
-                      padding: const EdgeInsets.only(top: 8, bottom: 16),
-                      itemCount: itens.length,
-                      itemBuilder: (context, index) {
-                        final i = itens[index];
-                        return BotaoDeLista(
-                          titulo: i.item.nome,
-                          detalhe: i.quantidade > 1 ? '× ${i.quantidade}' : null,
-                          onPressed: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (_) => ItemDetalhesPage(personagemId: p.id, itemDoInventarioId: i.id)),
-                          ),
-                        );
-                      },
-                    ),
+            dinheiro,
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: TituloSecao('Equipamento'),
             ),
-            Material(
-              color: Theme.of(context).colorScheme.surfaceContainer,
-              child: SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(
-                        children: [
-                          for (final (rotulo, valor) in [
-                            ('Táleres', d.taleres),
-                            ('Xelins', d.xelins),
-                            ('Ortegas', d.ortegasAvulsas),
-                          ])
-                            Expanded(
-                              child: Column(
-                                children: [
-                                  Text('$valor', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                                  Text(rotulo),
-                                ],
-                              ),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton(
-                                onPressed: () => _dinheiro(receber: false), child: const Text('Gastar')),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: OutlinedButton(
-                                onPressed: () => _dinheiro(receber: true), child: const Text('Receber')),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      TextField(
-                        controller: _riquezas,
-                        focusNode: _foco,
-                        minLines: 2,
-                        maxLines: 4,
-                        decoration: const InputDecoration(
-                          labelText: 'Outras riquezas',
-                          border: OutlineInputBorder(),
-                        ),
-                      ),
-                    ],
-                  ),
+            if (itens.isEmpty)
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Text('Nenhum item. Toque em + para comprar ou incluir um.'),
+              ),
+            for (final i in itens)
+              BotaoDeLista(
+                titulo: i.item.nome,
+                detalhe: i.quantidade > 1 ? '× ${i.quantidade}' : null,
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => ItemDetalhesPage(personagemId: p.id, itemDoInventarioId: i.id)),
                 ),
               ),
-            ),
           ],
         ),
       ),

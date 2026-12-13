@@ -19,12 +19,8 @@ class AnotacoesPage extends ConsumerWidget {
         '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Anotações')),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _editar(context, p.id),
-        icon: const Icon(Icons.edit_note),
-        label: const Text('Nova'),
-      ),
+      appBar: AppBar(title: TituloDaFicha(nome: p.nome, aba: AbasDaFicha.notas)),
+      floatingActionButton: BotaoAdicionar(dica: 'Nova anotação', onPressed: () => _editar(context, p.id)),
       body: p.anotacoes.isEmpty
           ? const Center(
               child: Padding(

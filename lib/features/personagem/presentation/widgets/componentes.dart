@@ -252,3 +252,54 @@ Future<bool> mostrarResultado(BuildContext context, Future<Resultado> acao, {Str
   }
   return r.ok;
 }
+
+/// Nome de cada aba da ficha: o mesmo na barra de baixo, no título e para
+/// o leitor de tela.
+abstract final class AbasDaFicha {
+  static const ficha = 'Ficha';
+  static const atributos = 'Atributos';
+  static const habilidades = 'Habilidades';
+  static const armas = 'Armas';
+  static const itens = 'Itens';
+  static const artefatos = 'Artefatos';
+  static const notas = 'Notas';
+}
+
+/// Título das abas da ficha: o nome do personagem e, embaixo, a aba.
+/// Assim o jogador sempre sabe de quem é a ficha aberta.
+class TituloDaFicha extends StatelessWidget {
+  final String nome;
+  final String aba;
+  const TituloDaFicha({required this.nome, required this.aba, super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final cor = Theme.of(context).appBarTheme.foregroundColor;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(nome, maxLines: 1, overflow: TextOverflow.ellipsis),
+        Text(
+          aba.toUpperCase(),
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                letterSpacing: 1.4,
+                color: cor?.withValues(alpha: .75),
+              ),
+        ),
+      ],
+    );
+  }
+}
+
+/// O botão de adicionar de toda aba da ficha: só o "+", no mesmo lugar. O
+/// título da aba já diz o que ele adiciona; a [dica] aparece ao segurar o
+/// botão e é lida pelo leitor de tela.
+class BotaoAdicionar extends StatelessWidget {
+  final String dica;
+  final VoidCallback onPressed;
+  const BotaoAdicionar({required this.dica, required this.onPressed, super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      FloatingActionButton(tooltip: dica, onPressed: onPressed, child: const Icon(Icons.add));
+}

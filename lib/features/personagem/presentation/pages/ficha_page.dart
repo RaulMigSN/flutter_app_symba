@@ -10,6 +10,7 @@ import 'atributos_page.dart';
 import 'habilidades_page.dart';
 import 'itens_page.dart';
 import 'resumo_page.dart';
+import '../widgets/componentes.dart';
 
 /// A ficha: páginas deslizantes, como na versão original.
 class FichaPage extends ConsumerStatefulWidget {
@@ -24,15 +25,15 @@ class _FichaPageState extends ConsumerState<FichaPage> {
   final _paginas = PageController();
   int _atual = 0;
 
-  // (ícone, rótulo curto da barra, nome completo para o leitor de tela)
+  // Um nome só por aba: o mesmo na barra, no título da página e no leitor de tela.
   static const _abas = [
-    (Icons.person_outline, 'Ficha', 'Ficha'),
-    (Icons.favorite_border, 'Atributos', 'Atributos'),
-    (Icons.auto_awesome_outlined, 'Habil.', 'Habilidades e Poderes'),
-    (Icons.shield_outlined, 'Armas', 'Armas e Armaduras'),
-    (Icons.backpack_outlined, 'Itens', 'Equipamentos'),
-    (Icons.diamond_outlined, 'Artefatos', 'Artefatos'),
-    (Icons.sticky_note_2_outlined, 'Notas', 'Anotações'),
+    (Icons.person_outline, AbasDaFicha.ficha),
+    (Icons.favorite_border, AbasDaFicha.atributos),
+    (Icons.auto_awesome_outlined, AbasDaFicha.habilidades),
+    (Icons.shield_outlined, AbasDaFicha.armas),
+    (Icons.backpack_outlined, AbasDaFicha.itens),
+    (Icons.diamond_outlined, AbasDaFicha.artefatos),
+    (Icons.sticky_note_2_outlined, AbasDaFicha.notas),
   ];
 
   @override
@@ -84,8 +85,7 @@ class _FichaPageState extends ConsumerState<FichaPage> {
             onDestinationSelected: (i) =>
                 _paginas.animateToPage(i, duration: Movimento.medio, curve: Movimento.curva),
             destinations: [
-              for (final (icone, rotulo, nome) in _abas)
-                NavigationDestination(icon: Icon(icone), label: rotulo, tooltip: nome),
+              for (final (icone, nome) in _abas) NavigationDestination(icon: Icon(icone), label: nome),
             ],
           ),
         );

@@ -52,14 +52,10 @@ class ArtefatosPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final p = personagem;
     return Scaffold(
-      appBar: AppBar(title: const Text('Artefatos')),
-      floatingActionButton: FloatingActionButton(
-        tooltip: 'Adicionar artefato',
-        onPressed: () => _adicionar(context, ref),
-        child: const Icon(Icons.add),
-      ),
+      appBar: AppBar(title: TituloDaFicha(nome: p.nome, aba: AbasDaFicha.artefatos)),
+      floatingActionButton: BotaoAdicionar(dica: 'Adicionar artefato', onPressed: () => _adicionar(context, ref)),
       body: p.artefatos.isEmpty
-          ? const Center(child: Text('Nenhum artefato.'))
+          ? const Center(child: Text('Nenhum artefato. Toque em + para incluir um.'))
           : ListView(
               padding: const EdgeInsets.only(top: 8, bottom: 80),
               children: [

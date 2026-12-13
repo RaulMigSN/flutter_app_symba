@@ -5,6 +5,8 @@ import '../../../../core/movimento.dart';
 import '../../domain/entities/personagem.dart';
 import '../../domain/entities/saude_e_anotacoes.dart';
 import '../controllers/ficha_controller.dart';
+import '../widgets/componentes.dart';
+import '../widgets/dialogos.dart';
 import 'criar_personagem_page.dart';
 import 'ficha_page.dart';
 
@@ -16,6 +18,35 @@ class PersonagensPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final lista = ref.watch(personagensProvider);
+
+    void abrir(Personagem p) =>
+        Navigator.push(context, MaterialPageRoute(builder: (_) => FichaPage(personagemId: p.id)));
+
+    // Segurar o cartão: as opções do personagem, sem precisar abrir a ficha.
+    Future<void> opcoes(Personagem p) async {
+      final escolha = await escolherOpcao<String>(context, p.nome, [
+        (valor: 'abrir', titulo: 'Abrir a ficha', detalhe: null, icone: Icons.menu_book_outlined),
+        (valor: 'excluir', titulo: 'Excluir personagem', detalhe: 'Some da lista', icone: Icons.delete_outline),
+      ]);
+      if (!context.mounted) return;
+      switch (escolha) {
+        case 'abrir':
+          abrir(p);
+        case 'excluir':
+          if (await confirmar(context, 'Excluir ${p.nome}?',
+                  'O personagem some da lista. Esta ação não pode ser desfeita pelo app.',
+                  acao: 'Excluir') &&
+              context.mounted) {
+            await ref.read(fichaAcoesProvider(p.id)).excluir();
+            if (context.mounted) avisar(context, '${p.nome} foi excluído.');
+          }
+      }
+    }
+
+    Widget cartao(Personagem p) => Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: _CartaoDePersonagem(personagem: p, onAbrir: () => abrir(p), onOpcoes: () => opcoes(p)),
+        );
 
     Future<void> criar() async {
       final id = await Navigator.push<String>(
@@ -40,14 +71,20 @@ class PersonagensPage extends ConsumerWidget {
                     _CartaoCriar(onCriar: criar),
                     const SizedBox(height: 20),
                     Text('Escolha um para abrir a ficha', style: Theme.of(context).textTheme.titleSmall),
+                    Text('Segure um personagem para mais opções.', style: Theme.of(context).textTheme.bodySmall),
                     const SizedBox(height: 8),
-                    for (final p in personagens)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: _CartaoDePersonagem(
-                          personagem: p,
-                          onAbrir: () => Navigator.push(
-                              context, MaterialPageRoute(builder: (_) => FichaPage(personagemId: p.id))),
+                    for (final p in personagens.where((p) => !p.morto)) cartao(p),
+                    // Os mortos não somem: ficam guardados, recolhidos no fim.
+                    if (personagens.any((p) => p.morto))
+                      Theme(
+                        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                        child: ExpansionTile(
+                          tilePadding: EdgeInsets.zero,
+                          childrenPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.heart_broken_outlined),
+                          title: Text('Caídos (${personagens.where((p) => p.morto).length})'),
+                          subtitle: const Text('Personagens mortos, guardados para lembrar'),
+                          children: [for (final p in personagens.where((p) => p.morto)) cartao(p)],
                         ),
                       ),
                   ],
@@ -125,7 +162,8 @@ class _CartaoCriar extends StatelessWidget {
 class _CartaoDePersonagem extends StatelessWidget {
   final Personagem personagem;
   final VoidCallback onAbrir;
-  const _CartaoDePersonagem({required this.personagem, required this.onAbrir});
+  final VoidCallback onOpcoes;
+  const _CartaoDePersonagem({required this.personagem, required this.onAbrir, required this.onOpcoes});
 
   @override
   Widget build(BuildContext context) {
@@ -144,6 +182,7 @@ class _CartaoDePersonagem extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onAbrir,
+        onLongPress: onOpcoes,
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(
