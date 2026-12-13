@@ -1,5 +1,5 @@
 name: flutter_app_symba
-description: "A new Flutter project."
+description: "Ficha local de personagem para o RPG Symbaroum: guarda as fichas no próprio celular, sem conta e sem internet."
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.0.0+1
 

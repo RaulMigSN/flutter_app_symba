@@ -220,7 +220,7 @@ Defesa, o bônus das habilidades e as fontes da Proteção.
 - **Rolagens e testes:** atributo, ataque, dano, Teste de Morte, iniciativa,
   corrupção de uso de poderes. O app registra o resultado que o jogador informa.
 - **Aventuras, NPCs e monstros:** são do mestre.
-- **Campanha e grupo:** ficam para o servidor Django, que vai guardar as regras
-  da campanha.
+- **Campanha, grupo e contas:** o app é local, no celular do jogador. Não há
+  login, servidor nem envio de dados.
 - **Regras alternativas do GAJ além de Dádivas e Fardos:** desligadas por
   enquanto.

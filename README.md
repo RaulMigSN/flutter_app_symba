@@ -1,42 +1,144 @@
-# flutter_app_symba
+# Symba: ficha de personagem para Symbaroum
 
-Aplicação Flutter para jogadores de RPG de Symbaroum.
+App para o jogador de **Symbaroum** guardar as fichas dos seus personagens no
+próprio celular. Tudo fica no aparelho: não tem conta, não tem servidor e não
+precisa de internet.
 
-## Descrição
-
-Este projeto tem como objetivo fornecer uma interface mobile para jogadores de Symbaroum gerenciarem suas fichas de personagem. A aplicação permite visualizar, editar e salvar fichas, conectando-se a uma API local (backend em Django, veja o repositório `api_symbaroum`).
+O app é a ficha, não a mesa. Ele **não rola dados e não faz testes**: as
+rolagens continuam com o grupo, e o jogador anota no app o que aconteceu (dano,
+cura, corrupção, Experiência). O mestre conta a história e não precisa do app.
 
 ## Funcionalidades
 
-- Visualização e edição de fichas de personagem.
-- Integração com backend Django via API localhost.
-- Acesso às raças e habilidades oficiais do Symbaroum.
-- Personalização completa do personagem.
-- Emissão de ficha em PDF no formato oficial do jogo ou ficha em branco.
+### Personagens
+- Tela inicial com todos os personagens. Cada cartão mostra retrato,
+  Vitalidade, estado (consciente, desmaiado ou morto), Experiência para gastar
+  e dinheiro.
+- **Criação em cinco passos**: conceito, raça, arquétipo, atributos e revisão.
+  Cada passo explica a regra do livro e só deixa avançar quando ela está
+  cumprida.
+- Retrato pela câmera ou pela galeria.
 
-## Tecnologias
+### A ficha, em sete abas
+| Aba | O que tem |
+|---|---|
+| Ficha | Raça, ocupação, arquétipo, Experiência e retrato. |
+| Atributos | Os oito atributos, Vitalidade, Limiar de Dor, corrupção, Defesa e Proteção, cada número com a explicação de onde ele vem. |
+| Habilidades | Habilidades, poderes, rituais, dádivas e fardos, com nível (Novato, Adepto, Mestre) e o texto de cada nível. |
+| Armas | Armas e armaduras: equipar respeitando o número de mãos e uma armadura só. O dano já inclui o bônus das habilidades. |
+| Itens | Inventário com quantidades e dinheiro (táleres, xelins, ortegas). |
+| Artefatos | Artefatos com seus poderes e a forma de vínculo. |
+| Notas | Anotações livres: nomes, pistas, promessas. |
 
-- Flutter (mobile)
-- API REST (localhost, backend Django)
+### Vida e corrupção
+- Dano, cura e ajuste, cada um com motivo, guardados num histórico com data.
+- Chegar a 0 de Vitalidade desmaia o personagem. Ele também pode ser marcado
+  como desmaiado ou morto, e um personagem morto não recebe dano nem cura.
+- Corrupção temporária e permanente, com o estigma ao atingir o limiar e o
+  aviso de abominação.
 
-## Como usar
+### Regras aplicadas
+O app calcula o que fica escrito na ficha e impede o que o livro não permite:
 
-1. Certifique-se de que a API backend (`api_symbaroum`) está rodando em localhost.
-2. Clone este repositório e execute o projeto Flutter:
-   ```sh
-   flutter pub get
-   flutter run
-   ```
-3. Crie ou edite sua ficha de personagem, personalize com raças e habilidades, e salve as alterações.
-4. Gere o PDF da ficha quando desejar.
+- Experiência: o custo para aprender e evoluir, num livro-caixa de ganhos e
+  gastos.
+- Raças: os traços, dádivas e fardos que cada raça recebe, e os traços que
+  ela pode comprar.
+- **Dádivas e Fardos** (Guia Avançado): dádivas custam 5 de Experiência e
+  fardos dão +5.
+  - Combinações contraditórias não podem ser escolhidas juntas.
+  - Passar do número recomendado pelo livro gera um aviso, sem bloquear.
+- Habilidades que mudam a ficha: os valores de Atributo Excepcional (um por
+  atributo), Robusto, Armadurado, Homem-de-Armas, Combatente de Escudo e
+  outras já entram calculados.
+- Habilidades exclusivas de um arquétipo ou ocupação só podem ser aprendidas
+  por quem tem esse arquétipo ou ocupação.
+- Poderes e rituais fora da tradição do personagem dão corrupção permanente.
 
-## Observações
+A lista completa, com a página de cada regra e o que ficou de fora (e por
+quê), está em [docs/regras-dominio.md](docs/regras-dominio.md).
 
-- O projeto está em desenvolvimento inicial.
-- Para o backend, acesse: [api_symbaroum](https://github.com/RaulMigSN/api_symbaroum)
+### Catálogo
+Habilidades, poderes, rituais, dádivas, fardos, traços, armas, armaduras,
+qualidades, elixires, itens e artefatos menores do **Livro Básico** e do
+**Guia Avançado do Jogador**. Dá para criar itens e artefatos próprios.
 
-## Contribuição
+O catálogo traz o nome, os números de jogo, um resumo curto e a página do livro
+onde está a regra. **Não reproduz o texto dos livros**: para as regras completas
+é preciso ter os livros.
 
-Contribuições são bem-vindas! Sinta-se livre para abrir issues ou pull requests.
+## Privacidade
 
-Desenvolvido para a comunidade
+- As fichas ficam num banco SQLite dentro do app, no celular.
+- O app não pede permissão de internet e não envia nada para lugar nenhum.
+- Câmera e galeria só são usadas quando o jogador toca no retrato para
+  escolher uma imagem.
+- Desinstalar o app apaga as fichas.
+
+## Como rodar
+
+Requisitos: [Flutter](https://docs.flutter.dev/get-started/install) 3.38 ou
+mais novo.
+
+```sh
+flutter pub get
+flutter run
+```
+
+Para rodar os testes:
+
+```sh
+flutter test
+```
+
+O código gerado do banco (`*.g.dart`) já está no repositório. Se você mudar as
+tabelas, gere de novo:
+
+```sh
+dart run build_runner build --delete-conflicting-outputs
+```
+
+## Organização do código
+
+```
+lib/
+  core/                 tema, padrão de animações, banco, utilitários
+  features/
+    compendio/          catálogo (habilidades, itens, artefatos)
+    personagem/
+      domain/           entidades e regras do jogo, sem Flutter
+      data/             banco local (Drift)
+      presentation/     telas e componentes
+assets/compendio/       catálogo em JSON
+docs/                   regras aplicadas e análises
+test/                   testes de regras, banco e telas
+```
+
+As regras do jogo ficam em `domain/`, separadas das telas, e são testadas sem
+abrir o app. O código e os nomes do domínio estão em português, como nos
+livros.
+
+## Contribuindo
+
+Contribuições são bem-vindas. Antes de abrir um pull request:
+
+- rode `flutter analyze` e `flutter test`;
+- cite o livro e a página de toda regra nova, como em `docs/regras-dominio.md`;
+- **não copie texto dos livros**: escreva um resumo com suas palavras e indique
+  a página.
+
+## Segurança
+
+Encontrou uma falha? Use o
+[aviso privado de vulnerabilidade](https://github.com/RaulMigSN/flutter_app_symba/security/advisories/new)
+do GitHub em vez de uma issue pública.
+
+O repositório não guarda segredos: chaves de assinatura, arquivos `.env`,
+bancos de dados e PDFs estão no `.gitignore`.
+
+## Aviso
+
+Projeto de fã, sem fins lucrativos e **não oficial**. Symbaroum é uma marca da
+Free League Publishing. Este app não é afiliado nem endossado pela Free League
+nem pelas editoras do jogo. Os nomes de regras e itens são usados só para
+referência; compre os livros para jogar.
