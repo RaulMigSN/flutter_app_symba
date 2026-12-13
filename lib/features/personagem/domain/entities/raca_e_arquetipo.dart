@@ -29,8 +29,7 @@ enum Arquetipo {
 /// Regras opcionais em uso.
 ///
 /// Por enquanto só Dádivas e Fardos, sempre ligada. As outras regras
-/// opcionais do GAJ (Sobrecarga, Talentos...) ficam fora do app. Quando
-/// existir Campanha (com o Django), a configuração passa para ela.
+/// opcionais do GAJ (Sobrecarga, Talentos...) ficam fora do app.
 class RegrasDaCampanha {
   /// Dádivas (5 XP) e Fardos (+5 XP), do Guia Avançado.
   final bool dadivasEFardos;

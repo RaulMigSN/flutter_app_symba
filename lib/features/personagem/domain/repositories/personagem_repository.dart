@@ -2,8 +2,7 @@ import '../entities/personagem.dart';
 
 /// O que o domínio precisa para guardar personagens.
 ///
-/// Implementações previstas: Drift/SQLite (local, agora) e uma combinação
-/// local + Django REST (depois), sincronizando por `id` e `atualizadoEm`.
+/// Implementação: Drift/SQLite, no próprio celular.
 abstract interface class PersonagemRepository {
   Future<List<Personagem>> listar({required String jogadorId});
   Future<Personagem?> obter(String id);
@@ -11,8 +10,8 @@ abstract interface class PersonagemRepository {
   /// Insere ou atualiza.
   Future<void> salvar(Personagem personagem);
 
-  /// Exclusão lógica: a implementação marca `excluidoEm` para que a
-  /// exclusão também chegue ao servidor.
+  /// Exclusão lógica: a implementação marca `excluidoEm` e o personagem
+  /// some das listas, mas continua no banco.
   Future<void> excluir(String id);
 
   Stream<List<Personagem>> observar({required String jogadorId});

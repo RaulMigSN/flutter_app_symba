@@ -36,6 +36,5 @@ final personagemRepositoryProvider = Provider<PersonagemRepository>((ref) => Per
       agora: ref.watch(relogioProvider),
     ));
 
-/// Enquanto o app é só local, há um único jogador. Com o Django, este id
-/// passa a ser o do usuário autenticado.
+/// O app é local: há um único jogador, o dono do celular.
 final jogadorAtualProvider = Provider<String>((ref) => 'local');

@@ -140,7 +140,7 @@ class RetratoEmLosango extends ConsumerWidget {
     try {
       final arquivo = await ImagePicker().pickImage(
         source: escolha == 'camera' ? ImageSource.camera : ImageSource.gallery,
-        // Reduz para não pesar no banco (e, depois, na sincronização).
+        // Reduz para não pesar no banco do celular.
         maxWidth: 1024,
         maxHeight: 1024,
         imageQuality: 85,

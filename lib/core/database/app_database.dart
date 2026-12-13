@@ -3,15 +3,15 @@ import 'package:drift_flutter/drift_flutter.dart';
 
 part 'app_database.g.dart';
 
-/// Colunas de sincronização: toda tabela "de primeira classe" as tem,
-/// para que a futura API Django saiba o que mudou e o que foi excluído.
-mixin Sincronizavel on Table {
+/// Colunas de controle: toda tabela "de primeira classe" sabe quando mudou
+/// e se foi excluída (exclusão lógica, para nada se perder por engano).
+mixin ComControle on Table {
   DateTimeColumn get atualizadoEm => dateTime()();
   DateTimeColumn get excluidoEm => dateTime().nullable()();
 }
 
 @DataClassName('JogadorRow')
-class Jogadores extends Table with Sincronizavel {
+class Jogadores extends Table with ComControle {
   TextColumn get id => text()();
   TextColumn get nome => text()();
 
@@ -20,7 +20,7 @@ class Jogadores extends Table with Sincronizavel {
 }
 
 @DataClassName('PersonagemRow')
-class Personagens extends Table with Sincronizavel {
+class Personagens extends Table with ComControle {
   TextColumn get id => text()();
   TextColumn get jogadorId => text()();
   TextColumn get nome => text()();
@@ -134,7 +134,7 @@ class Anotacoes extends Table {
 
 /// Itens criados pelo jogador, guardados no mesmo JSON do catálogo.
 @DataClassName('ItemPersonalizadoRow')
-class ItensPersonalizados extends Table with Sincronizavel {
+class ItensPersonalizados extends Table with ComControle {
   TextColumn get id => text()();
   TextColumn get json => text()();
 
@@ -143,7 +143,7 @@ class ItensPersonalizados extends Table with Sincronizavel {
 }
 
 @DataClassName('ArtefatoPersonalizadoRow')
-class ArtefatosPersonalizados extends Table with Sincronizavel {
+class ArtefatosPersonalizados extends Table with ComControle {
   TextColumn get id => text()();
   TextColumn get json => text()();
 

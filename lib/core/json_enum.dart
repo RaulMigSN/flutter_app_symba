@@ -1,4 +1,4 @@
-/// Enums em JSON usam snake_case (`poder_mistico`), como a API Django usará.
+/// Enums em JSON usam snake_case (`poder_mistico`), como nos arquivos do catálogo.
 String enumParaJson(Enum valor) => valor.name.replaceAllMapped(
     RegExp(r'[A-Z]'), (m) => '_${m[0]!.toLowerCase()}');
 

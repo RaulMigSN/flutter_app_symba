@@ -5,8 +5,7 @@ import '../../../compendio/domain/entities/enums.dart';
 
 /// Fórmulas e custos do Livro Básico (LB) e do Guia Avançado (GAJ).
 ///
-/// Funções puras: a mesma lista serve de especificação para a validação
-/// que o Django fará no servidor.
+/// Funções puras, testadas sem tela nem banco.
 abstract final class RegrasSymbaroum {
   /// Vitalidade = Vigoroso, nunca abaixo de 10 (LB).
   static int vitalidadeMaxima(int vigoroso) => vigoroso < 10 ? 10 : vigoroso;

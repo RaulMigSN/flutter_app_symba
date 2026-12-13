@@ -8,11 +8,10 @@ import '../domain/entities/enums.dart';
 import '../domain/entities/habilidade.dart';
 import '../domain/entities/item.dart';
 
-/// Conversão entre o catálogo e JSON (snake_case, no formato que um
-/// serializer do Django REST Framework produziria).
+/// Conversão entre o catálogo e JSON (snake_case).
 ///
-/// Usado para os arquivos em `assets/compendio`, para itens personalizados
-/// salvos no banco local e, no futuro, para a API.
+/// Usado para os arquivos em `assets/compendio` e para os itens
+/// personalizados salvos no banco local.
 abstract final class CompendioJson {
   // ===== Habilidades =====
 

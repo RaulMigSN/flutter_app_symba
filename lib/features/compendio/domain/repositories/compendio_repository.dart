@@ -2,8 +2,8 @@ import '../entities/artefato.dart';
 import '../entities/habilidade.dart';
 import '../entities/item.dart';
 
-/// Acesso ao catálogo. Hoje virá de JSON nos assets; depois, de um
-/// endpoint só de leitura no Django, com cache local.
+/// Acesso ao catálogo: JSON nos assets do app, mais os itens e artefatos
+/// personalizados salvos no banco local.
 abstract interface class CompendioRepository {
   Future<List<Habilidade>> habilidades();
   Future<Habilidade?> habilidade(String id);

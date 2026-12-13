@@ -37,7 +37,7 @@ sealed class Item {
   final List<Qualidade> qualidades;
 
   /// Itens criados pelo jogador ficam no catálogo local, mas não vêm
-  /// do catálogo oficial (nem serão sobrescritos por ele no Django).
+  /// do catálogo oficial (e uma atualização dele não os apaga).
   final bool personalizado;
 
   const Item({
