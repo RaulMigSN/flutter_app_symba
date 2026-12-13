@@ -305,3 +305,88 @@ class BotaoAdicionar extends StatelessWidget {
   Widget build(BuildContext context) =>
       FloatingActionButton(tooltip: dica, onPressed: onPressed, child: const Icon(Icons.add));
 }
+
+/// Seção da ficha num container próprio: faixa de título no topo e o
+/// conteúdo embaixo. Separa os grupos (armas, armaduras, dádivas…) para a
+/// tela não virar um texto corrido.
+class PainelDeSecao extends StatelessWidget {
+  final String titulo;
+  final IconData? icone;
+
+  /// Botão no canto da faixa, como o "+" de Dádivas.
+  final Widget? acao;
+
+  /// Mostrado quando [children] está vazio.
+  final String? vazio;
+  final List<Widget> children;
+  final EdgeInsetsGeometry margem;
+  final EdgeInsetsGeometry preenchimento;
+
+  const PainelDeSecao({
+    required this.titulo,
+    this.icone,
+    this.acao,
+    this.vazio,
+    this.children = const [],
+    this.margem = const EdgeInsets.fromLTRB(16, 8, 16, 8),
+    this.preenchimento = const EdgeInsets.symmetric(vertical: 6),
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final cores = tema.colorScheme;
+    return Padding(
+      padding: margem,
+      child: Material(
+        color: cores.surfaceContainerLow,
+        clipBehavior: Clip.antiAlias,
+        shape: BeveledRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+          side: BorderSide(color: cores.outline),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              color: cores.surfaceContainerHigh,
+              constraints: const BoxConstraints(minHeight: 40),
+              padding: EdgeInsets.fromLTRB(14, 4, acao == null ? 14 : 4, 4),
+              child: Row(
+                children: [
+                  if (icone != null) ...[
+                    Icon(icone, size: 18, color: cores.secondary),
+                    const SizedBox(width: 8),
+                  ],
+                  Expanded(
+                    child: Text(
+                      titulo.toUpperCase(),
+                      style: tema.textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.1,
+                        color: cores.secondary,
+                      ),
+                    ),
+                  ),
+                  ?acao,
+                ],
+              ),
+            ),
+            Divider(height: 1, thickness: 1, color: cores.outline),
+            if (children.isEmpty && vazio != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+                child: Text(vazio!, style: tema.textTheme.bodyMedium),
+              )
+            else
+              Padding(
+                padding: preenchimento,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

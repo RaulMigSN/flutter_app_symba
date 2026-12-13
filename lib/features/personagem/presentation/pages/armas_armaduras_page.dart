@@ -25,25 +25,28 @@ class ArmasArmadurasPage extends ConsumerWidget {
 
     // Mesma caixa das listas de Itens, Habilidades e Artefatos.
     Widget linha(ItemDoInventario i) => BotaoDeLista(
-          titulo: i.item.nome,
-          subtitulo: switch (i.item) {
-            Arma a when p.danoDe(a) != a.dano =>
-              resumoDoItem(a).replaceFirst('Dano ${a.dano}', 'Dano ${p.danoDe(a)} (Combatente de Escudo)'),
-            final item => resumoDoItem(item),
-          },
-          fim: IconButton(
-            tooltip: i.equipado ? 'Desequipar' : 'Equipar',
-            icon: Icon(
-              i.equipado ? Icons.check_circle : Icons.radio_button_unchecked,
-              color: i.equipado ? Colors.green : null,
-            ),
-            onPressed: () => mostrarResultado(context, acoes.equipar(i.id, equipar: !i.equipado)),
-          ),
-          onPressed: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => ItemDetalhesPage(personagemId: p.id, itemDoInventarioId: i.id)),
-          ),
-        );
+      titulo: i.item.nome,
+      subtitulo: switch (i.item) {
+        Arma a when p.danoDe(a) != a.dano => resumoDoItem(
+          a,
+        ).replaceFirst('Dano ${a.dano}', 'Dano ${p.danoDe(a)} (Combatente de Escudo)'),
+        final item => resumoDoItem(item),
+      },
+      fim: IconButton(
+        tooltip: i.equipado ? 'Desequipar' : 'Equipar',
+        icon: Icon(
+          i.equipado ? Icons.check_circle : Icons.radio_button_unchecked,
+          color: i.equipado ? Colors.green : null,
+        ),
+        onPressed: () => mostrarResultado(context, acoes.equipar(i.id, equipar: !i.equipado)),
+      ),
+      onPressed: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ItemDetalhesPage(personagemId: p.id, itemDoInventarioId: i.id),
+        ),
+      ),
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -58,26 +61,42 @@ class ArmasArmadurasPage extends ConsumerWidget {
       ),
       floatingActionButton: BotaoAdicionar(
         dica: 'Adicionar arma ou armadura',
-        onPressed: () => adicionarDoCatalogo(context, ref, p,
-            filtro: (i) => i is Arma || i is Armadura,
-            tiposCriaveis: const [TipoDeItem.arma, TipoDeItem.armadura]),
+        onPressed: () => adicionarDoCatalogo(
+          context,
+          ref,
+          p,
+          filtro: (i) => i is Arma || i is Armadura,
+          tiposCriaveis: const [TipoDeItem.arma, TipoDeItem.armadura],
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 96),
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Text(
-              'Defesa ${p.defesa} · mãos ocupadas ${p.maosOcupadas}/${RegrasSymbaroum.maosDisponiveis}',
-              style: Theme.of(context).textTheme.bodyMedium,
+            child: Row(
+              children: [
+                MinorAttributeField(label: 'Defesa', value: '${p.defesa}'),
+                const SizedBox(width: 8),
+                MinorAttributeField(
+                  label: 'Mãos ocupadas',
+                  value: '${p.maosOcupadas}/${RegrasSymbaroum.maosDisponiveis}',
+                ),
+              ],
             ),
           ),
-          const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: TituloSecao('Armas')),
-          if (armas.isEmpty) const _Vazio('Nenhuma arma. Toque em + para adicionar.'),
-          ...armas.map(linha),
-          const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: TituloSecao('Armaduras')),
-          if (armaduras.isEmpty) const _Vazio('Nenhuma armadura.'),
-          ...armaduras.map(linha),
+          PainelDeSecao(
+            titulo: 'Armas (${armas.length})',
+            icone: Icons.gavel,
+            vazio: 'Nenhuma arma. Toque em + para adicionar.',
+            children: armas.map(linha).toList(),
+          ),
+          PainelDeSecao(
+            titulo: 'Armaduras (${armaduras.length})',
+            icone: Icons.shield_outlined,
+            vazio: 'Nenhuma armadura. Ela soma Proteção e pode atrapalhar (Obstrutiva).',
+            children: armaduras.map(linha).toList(),
+          ),
         ],
       ),
     );
@@ -106,13 +125,4 @@ class ArmasArmadurasPage extends ConsumerWidget {
       ),
     );
   }
-}
-
-class _Vazio extends StatelessWidget {
-  final String texto;
-  const _Vazio(this.texto);
-
-  @override
-  Widget build(BuildContext context) =>
-      Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 8), child: Text(texto));
 }

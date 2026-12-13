@@ -39,7 +39,9 @@ class AtributosPage extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: TituloDaFicha(nome: p.nome, aba: AbasDaFicha.atributos)),
+      appBar: AppBar(
+        title: TituloDaFicha(nome: p.nome, aba: AbasDaFicha.atributos),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         child: Column(
@@ -106,92 +108,111 @@ class AtributosPage extends ConsumerWidget {
                 MinorAttributeField(label: 'Corrupção temporária', value: '${p.corrupcao.temporaria}'),
               ],
             ),
-            const SizedBox(height: 8),
-            SecaoDeVida(personagem: p),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              crossAxisAlignment: WrapCrossAlignment.center,
+            PainelDeSecao(
+              titulo: 'Vida',
+              icone: Icons.favorite_border,
+              margem: const EdgeInsets.only(top: 16),
+              preenchimento: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+              children: [SecaoDeVida(personagem: p)],
+            ),
+            PainelDeSecao(
+              titulo: 'Corrupção',
+              icone: Icons.blur_on,
+              margem: const EdgeInsets.only(top: 12),
+              preenchimento: const EdgeInsets.all(12),
               children: [
-                Text('Corrupção', style: Theme.of(context).textTheme.titleSmall),
-                OutlinedButton(
-                  child: const Text('+ Temp.'),
-                  onPressed: () => numero('Corrupção temporária', (n) => acoes.sofrerCorrupcao(n)),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    OutlinedButton(
+                      child: const Text('+ Temp.'),
+                      onPressed: () => numero('Corrupção temporária', (n) => acoes.sofrerCorrupcao(n)),
+                    ),
+                    OutlinedButton(
+                      child: const Text('+ Perm.'),
+                      onPressed: () =>
+                          numero('Corrupção permanente', (n) => acoes.sofrerCorrupcao(n, permanente: true)),
+                    ),
+                  ],
                 ),
-                OutlinedButton(
-                  child: const Text('+ Perm.'),
-                  onPressed: () =>
-                      numero('Corrupção permanente', (n) => acoes.sofrerCorrupcao(n, permanente: true)),
+                const SizedBox(height: 8),
+                Text(
+                  'Total ${p.corrupcao.total} de ${a.resoluto} (Resoluto)',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                if (p.abominacao)
+                  Text(
+                    'A corrupção total passou do Resoluto: o personagem virou uma abominação.',
+                    style: TextStyle(color: cores.error, fontWeight: FontWeight.bold),
+                  )
+                else if (p.marcado)
+                  Text('Marcado pela mácula: o personagem tem um Estigma.', style: TextStyle(color: cores.error)),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    // Mesmo estilo dos outros botões de corrupção: é uma ação, não um rótulo.
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.nights_stay_outlined),
+                      label: const Text('Encerrar cena'),
+                      onPressed: p.corrupcao.temporaria == 0
+                          ? null
+                          : () async {
+                              if (await confirmar(
+                                    context,
+                                    'Encerrar a cena?',
+                                    'A corrupção temporária (${p.corrupcao.temporaria}) volta a 0.',
+                                    acao: 'Encerrar',
+                                  ) &&
+                                  context.mounted) {
+                                await mostrarResultado(
+                                  context,
+                                  acoes.encerrarCena(),
+                                  sucesso: 'Fim de cena: corrupção temporária zerada.',
+                                );
+                              }
+                            },
+                    ),
+                  ],
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            Text(
-              'Total ${p.corrupcao.total} de ${a.resoluto} (Resoluto)',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            if (p.abominacao)
-              Text(
-                'A corrupção total passou do Resoluto: o personagem virou uma abominação.',
-                style: TextStyle(color: cores.error, fontWeight: FontWeight.bold),
-              )
-            else if (p.marcado)
-              Text('Marcado pela mácula: o personagem tem um Estigma.', style: TextStyle(color: cores.error)),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
+            PainelDeSecao(
+              titulo: 'Defesa',
+              icone: Icons.shield_outlined,
+              margem: const EdgeInsets.only(top: 12),
+              preenchimento: const EdgeInsets.all(12),
               children: [
-                // Mesmo estilo dos outros botões de corrupção: é uma ação, não um rótulo.
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.nights_stay_outlined),
-                  label: const Text('Encerrar cena'),
-                  onPressed: p.corrupcao.temporaria == 0
-                      ? null
-                      : () async {
-                          if (await confirmar(
-                                context,
-                                'Encerrar a cena?',
-                                'A corrupção temporária (${p.corrupcao.temporaria}) volta a 0.',
-                                acao: 'Encerrar',
-                              ) &&
-                              context.mounted) {
-                            await mostrarResultado(
-                              context,
-                              acoes.encerrarCena(),
-                              sucesso: 'Fim de cena: corrupção temporária zerada.',
-                            );
-                          }
-                        },
+                Row(
+                  children: [
+                    MinorAttributeField(label: 'Defesa', value: '${p.defesa}'),
+                    const SizedBox(width: 8),
+                    MinorAttributeField(label: 'Proteção', value: '${p.protecao}'),
+                    const SizedBox(width: 8),
+                    MinorAttributeField(label: 'Obstrutiva', value: armadura == null ? '0' : '−${armadura.obstrutiva}'),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  [
+                    'Defesa com ${p.atributoDeDefesa.nome} (${p.atributoDeDefesa.valor})'
+                        '${p.bonusDeDefesaPorHabilidades > 0 ? ', +${p.bonusDeDefesaPorHabilidades} de habilidades' : ''}.',
+                    if (p.protecao.fontes.isEmpty)
+                      'Sem armadura vestida.'
+                    else
+                      'Proteção: ${p.protecao.fontes.join('; ')}.',
+                    if (p.danoExtraDeRobusto case final d?)
+                      'Robusto: +$d de dano em um ataque corpo a corpo por turno.',
+                    if (p.atributosExcepcionais.isNotEmpty)
+                      'Atributo Excepcional já somado: '
+                          '${p.atributosExcepcionais.map((h) => '${Atributos.rotulos[h.escolha]} +${h.bonus}').join(', ')}.',
+                  ].join('\n'),
+                  style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],
-            ),
-            const TituloSecao('Defesa'),
-            Row(
-              children: [
-                MinorAttributeField(label: 'Defesa', value: '${p.defesa}'),
-                const SizedBox(width: 8),
-                MinorAttributeField(label: 'Proteção', value: '${p.protecao}'),
-                const SizedBox(width: 8),
-                MinorAttributeField(
-                  label: 'Obstrutiva',
-                  value: armadura == null ? '0' : '−${armadura.obstrutiva}',
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              [
-                'Defesa com ${p.atributoDeDefesa.nome} (${p.atributoDeDefesa.valor})'
-                    '${p.bonusDeDefesaPorHabilidades > 0 ? ', +${p.bonusDeDefesaPorHabilidades} de habilidades' : ''}.',
-                if (p.protecao.fontes.isEmpty) 'Sem armadura vestida.' else 'Proteção: ${p.protecao.fontes.join('; ')}.',
-                if (p.danoExtraDeRobusto case final d?) 'Robusto: +$d de dano em um ataque corpo a corpo por turno.',
-                if (p.atributosExcepcionais.isNotEmpty)
-                  'Atributo Excepcional já somado: '
-                      '${p.atributosExcepcionais.map((h) => '${Atributos.rotulos[h.escolha]} +${h.bonus}').join(', ')}.',
-              ].join('\n'),
-              style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
         ),

@@ -26,8 +26,7 @@ class PerfilPage extends ConsumerWidget {
           IconButton(
             tooltip: 'Editar dados',
             icon: const Icon(Icons.edit_outlined),
-            onPressed: () => Navigator.push(
-                context, MaterialPageRoute(builder: (_) => EditarDadosPage(personagem: p))),
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => EditarDadosPage(personagem: p))),
           ),
         ],
       ),
@@ -71,8 +70,13 @@ class PerfilPage extends ConsumerWidget {
             CampoRotulado('Histórico', perfil.historico),
             CampoRotulado('Objetivo pessoal', perfil.objetivoPessoal),
             CampoRotulado('Amigos & companheiros', perfil.amigosECompanheiros),
-            TituloSecao(
-              'Estigmas',
+            PainelDeSecao(
+              titulo: 'Estigmas (${p.estigmas.length})',
+              icone: Icons.blur_on,
+              margem: const EdgeInsets.only(top: 8),
+              vazio: p.marcado
+                  ? 'A corrupção permanente atingiu o limiar: escolha um estigma.'
+                  : 'Nenhum estigma. Eles surgem quando a corrupção permanente chega ao limiar.',
               acao: IconButton(
                 tooltip: 'Adicionar estigma',
                 icon: const Icon(Icons.add),
@@ -83,28 +87,30 @@ class PerfilPage extends ConsumerWidget {
                   }
                 },
               ),
+              children: [
+                for (final e in p.estigmas)
+                  ListTile(
+                    title: Text(e),
+                    trailing: IconButton(
+                      tooltip: 'Remover estigma',
+                      icon: const Icon(Icons.close),
+                      onPressed: () => mostrarResultado(context, acoes.removerEstigma(e)),
+                    ),
+                  ),
+              ],
             ),
-            if (p.marcado && p.estigmas.isEmpty)
-              const Text('A corrupção permanente atingiu o limiar: escolha um estigma.'),
-            for (final e in p.estigmas)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(e),
-                trailing: IconButton(
-                  tooltip: 'Remover estigma',
-                  icon: const Icon(Icons.close),
-                  onPressed: () => mostrarResultado(context, acoes.removerEstigma(e)),
-                ),
-              ),
             const SizedBox(height: 32),
             OutlinedButton.icon(
               style: OutlinedButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
               icon: const Icon(Icons.delete_outline),
               label: const Text('Excluir personagem'),
               onPressed: () async {
-                if (await confirmar(context, 'Excluir ${p.nome}?',
-                        'O personagem some da lista. Esta ação não pode ser desfeita pelo app.',
-                        acao: 'Excluir') &&
+                if (await confirmar(
+                      context,
+                      'Excluir ${p.nome}?',
+                      'O personagem some da lista. Esta ação não pode ser desfeita pelo app.',
+                      acao: 'Excluir',
+                    ) &&
                     context.mounted) {
                   await acoes.excluir();
                   if (context.mounted) Navigator.of(context).popUntil((r) => r.isFirst);

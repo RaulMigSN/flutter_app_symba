@@ -25,8 +25,7 @@ class HabilidadesPage extends ConsumerWidget {
     final acoes = ref.read(fichaAcoesProvider(p.id));
     final xp = p.experiencia;
 
-    bool ehDadivaOuFardo(Habilidade h) =>
-        h.tipo == TipoHabilidade.dadiva || h.tipo == TipoHabilidade.fardo;
+    bool ehDadivaOuFardo(Habilidade h) => h.tipo == TipoHabilidade.dadiva || h.tipo == TipoHabilidade.fardo;
 
     Future<void> aprender({required String titulo, required bool Function(Habilidade) filtro}) async {
       final catalogo = (await ref.read(habilidadesDoCatalogoProvider.future)).where(filtro).toList();
@@ -41,8 +40,7 @@ class HabilidadesPage extends ConsumerWidget {
             grupo: (h) => h.tipo.rotulo,
             detalhe: (h) {
               final custo = RegrasSymbaroum.custoParaAprender(h.tipo);
-              final corrompe =
-                  h.tipo.corrompeAoAprender && !h.daTradicao(p.tradicoes);
+              final corrompe = h.tipo.corrompeAoAprender && !h.daTradicao(p.tradicoes);
               return [
                 custo < 0 ? 'Dá +${-custo} XP' : 'Custa $custo XP',
                 if (corrompe) '+1 Corrupção permanente',
@@ -54,8 +52,13 @@ class HabilidadesPage extends ConsumerWidget {
                 ? 'Já tem'
                 : h.id == 'atributo_excepcional' && p.atributosExcepcionais.length == Atributos.nomes.length
                 ? 'Já tem em todos os atributos'
-                : RegrasSymbaroum.impedimento(h,
-                    raca: p.raca, possui: p.idsDasHabilidades, arquetipo: p.arquetipo, ocupacao: p.ocupacao),
+                : RegrasSymbaroum.impedimento(
+                    h,
+                    raca: p.raca,
+                    possui: p.idsDasHabilidades,
+                    arquetipo: p.arquetipo,
+                    ocupacao: p.ocupacao,
+                  ),
           ),
         ),
       );
@@ -82,22 +85,18 @@ class HabilidadesPage extends ConsumerWidget {
     Future<void> ganharXp() async {
       final n = await pedirNumero(context, 'Experiência ganha');
       if (n == null || !context.mounted) return;
-      final motivo = await pedirTexto(
-        context,
-        'Motivo',
-        inicial: 'Aventura',
-        rotulo: 'Ex.: nome da aventura',
-      );
+      final motivo = await pedirTexto(context, 'Motivo', inicial: 'Aventura', rotulo: 'Ex.: nome da aventura');
       if (motivo != null && context.mounted) {
         await mostrarResultado(context, acoes.ganharExperiencia(n, motivo.isEmpty ? 'Aventura' : motivo));
       }
     }
 
     List<HabilidadeAprendida> doTipo(Set<TipoHabilidade> tipos) =>
-        p.habilidades.where((h) => tipos.contains(h.habilidade.tipo)).toList()
-          ..sort((a, b) => a.habilidade.nome.compareTo(b.habilidade.nome) != 0
+        p.habilidades.where((h) => tipos.contains(h.habilidade.tipo)).toList()..sort(
+          (a, b) => a.habilidade.nome.compareTo(b.habilidade.nome) != 0
               ? a.habilidade.nome.compareTo(b.habilidade.nome)
-              : a.chave.compareTo(b.chave));
+              : a.chave.compareTo(b.chave),
+        );
 
     Widget linha(HabilidadeAprendida h) {
       final hab = h.habilidade;
@@ -122,21 +121,14 @@ class HabilidadesPage extends ConsumerWidget {
       );
     }
 
-    Widget secao(String titulo, List<HabilidadeAprendida> itens, {String? vazio, Widget? acao}) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: TituloSecao('$titulo (${itens.length})', acao: acao),
-        ),
-        if (itens.isEmpty && vazio != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Text(vazio, style: Theme.of(context).textTheme.bodySmall),
-          ),
-        ...itens.map(linha),
-      ],
-    );
+    Widget secao(String titulo, List<HabilidadeAprendida> itens, {IconData? icone, String? vazio, Widget? acao}) =>
+        PainelDeSecao(
+          titulo: '$titulo (${itens.length})',
+          icone: icone,
+          acao: acao,
+          vazio: vazio,
+          children: itens.map(linha).toList(),
+        );
 
     final usaGaj = p.regras.dadivasEFardos;
     final avisos = p.avisosDeDadivasEFardos;
@@ -195,31 +187,32 @@ class HabilidadesPage extends ConsumerWidget {
               TipoHabilidade.ritual,
               TipoHabilidade.arquetipica,
             }),
+            icone: Icons.auto_awesome_outlined,
             vazio: 'Toque em + para gastar a Experiência.',
           ),
           if (doTipo({TipoHabilidade.traco, TipoHabilidade.tracoMonstruoso}).isNotEmpty)
-            secao('Traços', doTipo({TipoHabilidade.traco, TipoHabilidade.tracoMonstruoso})),
+            secao('Traços', doTipo({TipoHabilidade.traco, TipoHabilidade.tracoMonstruoso}), icone: Icons.pets_outlined),
           if (usaGaj) ...[
             secao(
               'Dádivas',
               doTipo({TipoHabilidade.dadiva}),
+              icone: Icons.redeem_outlined,
               vazio: '5 XP cada. Algumas podem ser compradas até três vezes.',
               acao: IconButton(
                 tooltip: 'Adquirir dádiva',
                 icon: const Icon(Icons.add),
-                onPressed: () =>
-                    aprender(titulo: 'Adquirir dádiva', filtro: (h) => h.tipo == TipoHabilidade.dadiva),
+                onPressed: () => aprender(titulo: 'Adquirir dádiva', filtro: (h) => h.tipo == TipoHabilidade.dadiva),
               ),
             ),
             secao(
               'Fardos',
               doTipo({TipoHabilidade.fardo}),
+              icone: Icons.anchor,
               vazio: 'Cada fardo dá 5 XP, mas complica a vida do personagem.',
               acao: IconButton(
                 tooltip: 'Assumir fardo',
                 icon: const Icon(Icons.add),
-                onPressed: () =>
-                    aprender(titulo: 'Assumir fardo', filtro: (h) => h.tipo == TipoHabilidade.fardo),
+                onPressed: () => aprender(titulo: 'Assumir fardo', filtro: (h) => h.tipo == TipoHabilidade.fardo),
               ),
             ),
             for (final aviso in avisos)
@@ -262,6 +255,7 @@ class HabilidadesPage extends ConsumerWidget {
 /// cartão por nível alcançado, deslizando.
 class HabilidadeDetalhesPage extends ConsumerWidget {
   final String personagemId;
+
   /// [HabilidadeAprendida.chave] da compra mostrada.
   final String chave;
   const HabilidadeDetalhesPage({required this.personagemId, required this.chave, super.key});
@@ -312,12 +306,7 @@ class HabilidadeDetalhesPage extends ConsumerWidget {
             ].where((t) => t.isNotEmpty).join('\n\n'),
           ),
           for (final d in niveis)
-            CartaoDeTexto(
-              esquerda: d.acao.rotulo,
-              direita: d.nivel.rotulo,
-              titulo: d.nivel.rotulo,
-              texto: d.texto,
-            ),
+            CartaoDeTexto(esquerda: d.acao.rotulo, direita: d.nivel.rotulo, titulo: d.nivel.rotulo, texto: d.texto),
         ],
       ),
       bottomNavigationBar: proximo == null
@@ -346,9 +335,7 @@ class HabilidadeDetalhesPage extends ConsumerWidget {
     NivelHabilidade proximo,
     bool acumula,
   ) async {
-    final custo = acumula
-        ? RegrasSymbaroum.custoParaAcumularDadiva
-        : RegrasSymbaroum.custoParaEvoluir(proximo);
+    final custo = acumula ? RegrasSymbaroum.custoParaAcumularDadiva : RegrasSymbaroum.custoParaEvoluir(proximo);
     if (!await confirmar(
       context,
       acumula ? 'Comprar mais ${h.habilidade.nome}?' : 'Evoluir ${h.habilidade.nome}?',

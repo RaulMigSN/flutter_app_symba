@@ -117,35 +117,41 @@ class _ItensPageState extends ConsumerState<ItensPage> {
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        appBar: AppBar(title: TituloDaFicha(nome: p.nome, aba: AbasDaFicha.itens)),
+        appBar: AppBar(
+          title: TituloDaFicha(nome: p.nome, aba: AbasDaFicha.itens),
+        ),
         floatingActionButton: BotaoAdicionar(
           dica: 'Adicionar item',
-          onPressed: () => adicionarDoCatalogo(context, ref, p,
-              filtro: (i) => i is Elixir || i is ItemComum,
-              tiposCriaveis: const [TipoDeItem.comum, TipoDeItem.elixir]),
+          onPressed: () => adicionarDoCatalogo(
+            context,
+            ref,
+            p,
+            filtro: (i) => i is Elixir || i is ItemComum,
+            tiposCriaveis: const [TipoDeItem.comum, TipoDeItem.elixir],
+          ),
         ),
         body: ListView(
           padding: const EdgeInsets.only(bottom: 96),
           children: [
             dinheiro,
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: TituloSecao('Equipamento'),
+            PainelDeSecao(
+              titulo: 'Equipamento (${itens.length})',
+              icone: Icons.backpack_outlined,
+              vazio: 'Nenhum item. Toque em + para comprar ou incluir um.',
+              children: [
+                for (final i in itens)
+                  BotaoDeLista(
+                    titulo: i.item.nome,
+                    detalhe: i.quantidade > 1 ? '× ${i.quantidade}' : null,
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ItemDetalhesPage(personagemId: p.id, itemDoInventarioId: i.id),
+                      ),
+                    ),
+                  ),
+              ],
             ),
-            if (itens.isEmpty)
-              const Padding(
-                padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: Text('Nenhum item. Toque em + para comprar ou incluir um.'),
-              ),
-            for (final i in itens)
-              BotaoDeLista(
-                titulo: i.item.nome,
-                detalhe: i.quantidade > 1 ? '× ${i.quantidade}' : null,
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => ItemDetalhesPage(personagemId: p.id, itemDoInventarioId: i.id)),
-                ),
-              ),
           ],
         ),
       ),

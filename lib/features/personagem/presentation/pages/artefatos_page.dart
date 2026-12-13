@@ -35,7 +35,9 @@ class ArtefatosPage extends ConsumerWidget {
             label: const Text('Cadastrar artefato'),
             onPressed: () async {
               final criado = await Navigator.push<Artefato>(
-                  context, MaterialPageRoute(builder: (_) => const CriarArtefatoPage()));
+                context,
+                MaterialPageRoute(builder: (_) => const CriarArtefatoPage()),
+              );
               if (criado != null && context.mounted) Navigator.pop(context, criado);
             },
           ),
@@ -43,8 +45,11 @@ class ArtefatosPage extends ConsumerWidget {
       ),
     );
     if (escolhido != null && context.mounted) {
-      await mostrarResultado(context, ref.read(fichaAcoesProvider(personagem.id)).adicionarArtefato(escolhido),
-          sucesso: '${escolhido.titulo} adicionado.');
+      await mostrarResultado(
+        context,
+        ref.read(fichaAcoesProvider(personagem.id)).adicionarArtefato(escolhido),
+        sucesso: '${escolhido.titulo} adicionado.',
+      );
     }
   }
 
@@ -52,26 +57,34 @@ class ArtefatosPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final p = personagem;
     return Scaffold(
-      appBar: AppBar(title: TituloDaFicha(nome: p.nome, aba: AbasDaFicha.artefatos)),
+      appBar: AppBar(
+        title: TituloDaFicha(nome: p.nome, aba: AbasDaFicha.artefatos),
+      ),
       floatingActionButton: BotaoAdicionar(dica: 'Adicionar artefato', onPressed: () => _adicionar(context, ref)),
-      body: p.artefatos.isEmpty
-          ? const Center(child: Text('Nenhum artefato. Toque em + para incluir um.'))
-          : ListView(
-              padding: const EdgeInsets.only(top: 8, bottom: 80),
-              children: [
-                for (final a in p.artefatos)
-                  BotaoDeLista(
-                    titulo: a.artefato.titulo,
-                    subtitulo: a.vinculado ? 'Vinculado com ${a.vinculo.rotulo}' : 'Não vinculado',
-                    fim: a.vinculado ? const Icon(Icons.link, size: 20) : null,
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => ArtefatoDetalhesPage(personagemId: p.id, artefatoId: a.id)),
+      body: ListView(
+        padding: const EdgeInsets.only(top: 8, bottom: 96),
+        children: [
+          PainelDeSecao(
+            titulo: 'Artefatos (${p.artefatos.length})',
+            icone: Icons.diamond_outlined,
+            vazio: 'Nenhum artefato. Toque em + para incluir um.',
+            children: [
+              for (final a in p.artefatos)
+                BotaoDeLista(
+                  titulo: a.artefato.titulo,
+                  subtitulo: a.vinculado ? 'Vinculado com ${a.vinculo.rotulo}' : 'Não vinculado',
+                  fim: a.vinculado ? const Icon(Icons.link, size: 20) : null,
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ArtefatoDetalhesPage(personagemId: p.id, artefatoId: a.id),
                     ),
                   ),
-              ],
-            ),
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -99,13 +112,9 @@ class ArtefatoDetalhesPage extends ConsumerWidget {
               esquerda: poder.acao.rotulo,
               direita: poder.corrupcao == null ? null : 'Corrupção ${poder.corrupcao}',
               titulo: poder.nome,
-              texto: [
-                if (poder.requisito != null) 'Requer: ${poder.requisito}',
-                poder.descricao,
-              ].join('\n\n'),
+              texto: [if (poder.requisito != null) 'Requer: ${poder.requisito}', poder.descricao].join('\n\n'),
             ),
-          if (art.descricao.isEmpty && art.poderes.isEmpty)
-            const CartaoDeTexto(titulo: 'Sem poderes', texto: ''),
+          if (art.descricao.isEmpty && art.poderes.isEmpty) const CartaoDeTexto(titulo: 'Sem poderes', texto: ''),
         ],
       ),
       bottomNavigationBar: a.vinculado
@@ -135,12 +144,20 @@ class ArtefatoDetalhesPage extends ConsumerWidget {
           detalhe: 'Disponível: ${p.experiencia.disponivel}',
           icone: Icons.star_outline,
         ),
-        (valor: FormaVinculo.corrupcao, titulo: FormaVinculo.corrupcao.rotulo, detalhe: null, icone: Icons.water_drop_outlined),
+        (
+          valor: FormaVinculo.corrupcao,
+          titulo: FormaVinculo.corrupcao.rotulo,
+          detalhe: null,
+          icone: Icons.water_drop_outlined,
+        ),
       ],
     );
     if (forma != null && context.mounted) {
-      await mostrarResultado(context, ref.read(fichaAcoesProvider(p.id)).vincularArtefato(a.id, forma),
-          sucesso: '${a.artefato.titulo} vinculado.');
+      await mostrarResultado(
+        context,
+        ref.read(fichaAcoesProvider(p.id)).vincularArtefato(a.id, forma),
+        sucesso: '${a.artefato.titulo} vinculado.',
+      );
     }
   }
 }
@@ -192,8 +209,9 @@ class _CriarArtefatoPageState extends ConsumerState<CriarArtefatoPage> {
       if (texto.isNotEmpty && dado == null) {
         return setState(() => _erro = 'Corrupção de "${p.nome.text}" inválida. Use algo como 1D4.');
       }
-      poderes.add(PoderDeArtefato(
-          nome: p.nome.text.trim(), acao: p.acao, descricao: p.descricao.text.trim(), corrupcao: dado));
+      poderes.add(
+        PoderDeArtefato(nome: p.nome.text.trim(), acao: p.acao, descricao: p.descricao.text.trim(), corrupcao: dado),
+      );
     }
     final artefato = Artefato(
       id: 'pers_${ref.read(geradorDeIdProvider).novo()}',
@@ -210,8 +228,7 @@ class _CriarArtefatoPageState extends ConsumerState<CriarArtefatoPage> {
 
   @override
   Widget build(BuildContext context) {
-    InputDecoration deco(String r, {String? ajuda}) =>
-        InputDecoration(labelText: r, helperText: ajuda);
+    InputDecoration deco(String r, {String? ajuda}) => InputDecoration(labelText: r, helperText: ajuda);
     const espaco = SizedBox(height: 12);
     return Scaffold(
       appBar: AppBar(title: const Text('Novo artefato')),
@@ -252,7 +269,12 @@ class _CriarArtefatoPageState extends ConsumerState<CriarArtefatoPage> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Expanded(child: TextField(controller: p.corrupcao, decoration: deco('Corrupção', ajuda: 'Ex.: 1D4'))),
+                Expanded(
+                  child: TextField(
+                    controller: p.corrupcao,
+                    decoration: deco('Corrupção', ajuda: 'Ex.: 1D4'),
+                  ),
+                ),
               ],
             ),
             espaco,
@@ -263,8 +285,7 @@ class _CriarArtefatoPageState extends ConsumerState<CriarArtefatoPage> {
             label: const Text('Outro poder'),
             onPressed: () => setState(() => _poderes.add(_PoderEmEdicao())),
           ),
-          if (_erro != null)
-            Text(_erro!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          if (_erro != null) Text(_erro!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
           const SizedBox(height: 16),
           FilledButton(onPressed: _salvar, child: const Text('Cadastrar e adicionar')),
         ],
