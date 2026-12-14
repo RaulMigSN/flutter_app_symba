@@ -28,9 +28,20 @@ dev_dependencies:
   flutter_lints: ^5.0.0
   drift_dev: ">=2.28.0 <2.35.0"
   build_runner: ^2.4.13
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
 
   assets:
     - assets/compendio/
+
+# Ícone do app: desenho original em tool/icone (dart run flutter_launcher_icons).
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icone/icone.png"
+  remove_alpha_ios: true
+  adaptive_icon_background: "#1F2A23"
+  adaptive_icon_foreground: "assets/icone/icone_frente.png"
+  min_sdk_android: 21
