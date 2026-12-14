@@ -1,8 +1,8 @@
-# Symba: ficha de personagem para Symbaroum
+# Ficha Symbaroum
 
-App para o jogador de **Symbaroum** guardar as fichas dos seus personagens no
-próprio celular. Tudo fica no aparelho: não tem conta, não tem servidor e não
-precisa de internet.
+**Ficha Symbaroum** é um app para o jogador de **Symbaroum** guardar as fichas
+dos seus personagens no próprio celular. Tudo fica no aparelho: não tem conta,
+não tem servidor e não precisa de internet.
 
 O app é a ficha, não a mesa. Ele **não rola dados e não faz testes**: as
 rolagens continuam com o grupo, e o jogador anota no app o que aconteceu (dano,
@@ -110,6 +110,7 @@ lib/
       data/             banco local (Drift)
       presentation/     telas e componentes
 assets/compendio/       catálogo em JSON
+assets/icone/           ícone do app (desenhado em tool/icone)
 docs/                   regras aplicadas e análises
 test/                   testes de regras, banco e telas
 ```
@@ -149,4 +150,5 @@ regras pertencem aos seus donos (veja o aviso abaixo).
 Projeto de fã, sem fins lucrativos e **não oficial**. Symbaroum é uma marca da
 Free League Publishing. Este app não é afiliado nem endossado pela Free League
 nem pelas editoras do jogo. Os nomes de regras e itens são usados só para
-referência; compre os livros para jogar.
+referência; compre os livros para jogar. O ícone do app é um desenho original
+e não usa o logotipo do jogo.
