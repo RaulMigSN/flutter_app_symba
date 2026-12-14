@@ -21,7 +21,7 @@ class SymbaApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => MaterialApp(
-        title: 'Symba',
+        title: 'Ficha Symbaroum',
         debugShowCheckedModeBanner: false,
         theme: TemaSymbaroum.claro(),
         darkTheme: TemaSymbaroum.escuro(),
