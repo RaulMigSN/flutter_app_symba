@@ -145,6 +145,24 @@ void main() {
     expect(novoPersonagem().passosDeDano(arco), isEmpty);
   });
 
+  test('habilidade importada com outro id, mas com o nome certo, ainda sobe o passo', () {
+    const arco = Arma(id: 'projetil_leve', nome: 'Projétil leve', categoria: CategoriaArma.projetil, dano: Dado(1, 8));
+    const punhos = Arma(id: 'punhos', nome: 'Desarmado', categoria: CategoriaArma.desarmado, dano: Dado(1, 4));
+    Personagem comNome(String id, String nome, NivelHabilidade nivel, [TipoHabilidade tipo = TipoHabilidade.habilidade]) =>
+        novoPersonagem().copyWith(habilidades: [HabilidadeAprendida(Habilidade(id: id, nome: nome, tipo: tipo), nivel)]);
+
+    final atirador = comNome('atirador_novato', 'Atirador', _n);
+    expect(atirador.danoDe(arco).toString(), '1D10');
+    expect(atirador.passosDeDano(arco), [('Atirador', 1)]);
+    // Os passos do traço Arma Natural seguem o nível, também pelo nome.
+    final garras = comNome('garras_e_presas', 'Arma Natural', _a, TipoHabilidade.traco);
+    expect(garras.danoDe(punhos).toString(), '1D8');
+    // Um nome diferente não é confundido com a regra.
+    expect(comNome('atirador_de_elite', 'Atirador de Elite', _n).danoDe(arco).toString(), '1D8');
+    // A lista de habilidades continua comparando só o id.
+    expect(atirador.habilidade('atirador'), isNull);
+  });
+
   test('Lança de Cavalaria com escudo: sem Combatente de Escudo, ainda vale a Haste', () {
     const lanca = Arma(
       id: 'lanca',

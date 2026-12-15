@@ -1,3 +1,4 @@
+import '../../../../core/id_do_nome.dart';
 import '../../../compendio/domain/entities/artefato.dart';
 import '../../../compendio/domain/entities/enums.dart';
 import '../../../compendio/domain/entities/habilidade.dart';
@@ -23,6 +24,11 @@ class HabilidadeAprendida {
   const HabilidadeAprendida(this.habilidade, this.nivel, {this.daRaca = false, this.escolha});
 
   String get habilidadeId => habilidade.id;
+
+  /// É a habilidade que a regra [id] procura: pelo id ou, se o id veio
+  /// diferente (um arquivo importado com outro id), pelo nome. Assim
+  /// "Atirador" com id `atirador_novato` ainda conta como `atirador`.
+  bool eh(String id) => habilidadeId == id || idDoNome(habilidade.nome) == id;
 
   /// Identifica esta compra na ficha. Igual ao id, exceto quando há
   /// [escolha]: o Atributo Excepcional pode ser comprado uma vez por

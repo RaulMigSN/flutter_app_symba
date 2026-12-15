@@ -23,8 +23,9 @@ atualizadas e quantas estavam repetidas no arquivo.
 
 O `id` liga a entrada às fichas: um personagem que aprendeu `atirador` usa a
 entrada de id `atirador`. Use os ids do catálogo do app (o nome em minúsculas,
-sem acento, com `_` no lugar dos espaços) para que os efeitos automáticos da
-ficha, como o dano de Atirador, também valham.
+sem acento, com `_` no lugar dos espaços). Se o id vier diferente, os efeitos
+automáticos da ficha, como o dano de Atirador, ainda valem quando o nome é o
+do livro: "Atirador" com id `atirador_novato` conta como Atirador.
 
 Escreva as descrições com suas palavras. Não copie o texto dos livros.
 

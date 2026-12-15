@@ -1,5 +1,6 @@
 import '../../../../core/dado.dart';
 import '../../../../core/dinheiro.dart';
+import '../../../../core/id_do_nome.dart';
 import '../../../../core/resultado.dart';
 import '../../../compendio/domain/entities/artefato.dart';
 import '../../../compendio/domain/entities/enums.dart';
@@ -159,7 +160,7 @@ class Personagem {
 
   // ===== Efeitos permanentes das habilidades =====
 
-  NivelHabilidade? nivelDe(String habilidadeId) => habilidade(habilidadeId)?.nivel;
+  NivelHabilidade? nivelDe(String habilidadeId) => _daRegra(habilidadeId)?.nivel;
 
   bool _tem(String id, [NivelHabilidade minimo = NivelHabilidade.novato]) {
     final n = nivelDe(id);
@@ -327,7 +328,7 @@ class Personagem {
   /// - Desarmado: o traço monstruoso Arma Natural sobe um passo por nível
   ///   (1D6, 1D8, 1D10) e Guerreiro Natural soma mais um (LB p. 119).
   List<(String, int)> passosDeDano(Arma arma) {
-    String nome(String id) => habilidade(id)!.habilidade.nome;
+    String nome(String id) => _daRegra(id)!.habilidade.nome;
     final c = arma.categoria;
     // Valem uma só; a Lança de Cavalaria (uma mão, qualidade Longa) tem duas candidatas.
     final umPasso = [
@@ -373,6 +374,20 @@ class Personagem {
     }
     for (final h in habilidades) {
       if (h.habilidadeId == chaveOuId) return h;
+    }
+    return null;
+  }
+
+  /// A habilidade que uma regra automática procura: pelo id e, se não
+  /// achar, pelo nome. Uma habilidade importada com outro id, mas com o nome
+  /// certo (ex.: "Atirador" com id `atirador_novato`), ainda ativa a regra.
+  /// Só para as regras: a lista de habilidades continua comparando ids, para
+  /// entradas de mesmo nome e tipos diferentes (Laço de Sangue, dádiva e
+  /// ritual) não se confundirem.
+  HabilidadeAprendida? _daRegra(String id) {
+    if (habilidade(id) case final h?) return h;
+    for (final h in habilidades) {
+      if (h.eh(id)) return h;
     }
     return null;
   }
@@ -554,7 +569,8 @@ class Personagem {
       final daTradicao = nova.daTradicao(tradicoes);
       if (nova.tipo.corrompeAoAprender &&
           !daTradicao &&
-          !RegrasSymbaroum.aprendeSemCorrupcao(raca, nova.id)) {
+          !RegrasSymbaroum.aprendeSemCorrupcao(raca, nova.id) &&
+          !RegrasSymbaroum.aprendeSemCorrupcao(raca, idDoNome(nova.nome))) {
         r = r.sofrerCorrupcaoPermanente(
             RegrasSymbaroum.corrupcaoAoAprenderForaDaTradicao);
       }
