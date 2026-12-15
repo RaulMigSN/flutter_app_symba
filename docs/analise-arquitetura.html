@@ -124,8 +124,8 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 <section class="band" id="diagrama"><div class="in">
 <h2>Diagrama revisado: catálogo de um lado, o que é do personagem do outro</h2>
 <p>A ideia certa do diagrama antigo (<code>Habilidade</code> como catálogo e <code>Aprende</code> como o que o personagem possui) passa a valer para tudo: habilidades, itens e artefatos. O personagem guarda só referências, nível, quantidade e estado.</p>
-<div class="wide"><svg id="uml" role="img" aria-label="Diagrama de classes do domínio: Personagem compõe Atributos, Corrupção, Experiência, Perfil e Dinheiro, e possui habilidades aprendidas (inclusive dádivas e fardos, alguns dados pela raça através de ConcessaoRacial), itens de inventário e artefatos que referenciam o catálogo de habilidades, itens e artefatos."></svg></div>
-<figcaption>Caixas douradas são catálogo (dados de referência, que mais tarde podem vir do servidor). Caixas tracejadas são value objects sem identidade própria. Losango: composição. Triângulo: herança. Campos com <code>/</code> são calculados, nunca salvos. Dinheiro, Perfil e Raça aparecem como tipos dos campos de Personagem.</figcaption>
+<div class="wide"><svg id="uml" role="img" aria-label="Diagrama de classes do domínio: Personagem compõe Atributos, Corrupção, Experiência, Perfil e Dinheiro, e possui habilidades aprendidas (inclusive dádivas e fardos, alguns dados pela raça do catálogo), itens de inventário e artefatos que referenciam o catálogo de habilidades, itens e artefatos."></svg></div>
+<figcaption>Caixas douradas são catálogo (dados de referência, que mais tarde podem vir do servidor). Caixas tracejadas são value objects sem identidade própria. Losango: composição. Triângulo: herança. Campos com <code>/</code> são calculados, nunca salvos. Dinheiro e Perfil aparecem como tipos dos campos de Personagem.</figcaption>
 <h3>O que mudou em relação ao diagrama antigo</h3>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Antes</th><th>Agora</th><th>Por quê</th></tr></thead>
@@ -259,7 +259,7 @@ const B=[
 {id:'per',x:346,y:140,w:300,s:'entidade',t:'Personagem',a:['id: String (UUID)','jogadorId: String','nome, ocupacao: String','raca: Raca · arquetipo: Arquetipo?','perfil: Perfil','atributos: Atributos','vitalidadeAtual: int','corrupcao: Corrupcao','experiencia: Experiencia','dinheiro: Dinheiro','estigmas: List<String>','estado: EstadoDeSaude','regras: RegrasDaCampanha','atualizadoEm: DateTime','/atributosEfetivos · /vitalidadeMaxima','/limiarDeDor · /limiarCorrupcao','/defesa · /protecao: Protecao','/marcado · /abominacao','aprender() · sofrerDano() · curar()','marcarEstado() · salvarAnotacao()','equipar() · vincularArtefato()']},
 {id:'perf',x:346,y:560,w:300,s:'value object',t:'Perfil',vo:1,a:['idade: int · altura, peso: double','aparencia, historico: String','sombra, citacao: String','objetivoPessoal: String','amigosECompanheiros: String','imagem: bytes?']},
 {id:'din',x:346,y:730,w:300,s:'value object',t:'Dinheiro',vo:1,a:['ortegas: int','/taleres · /xelins','somar() · gastar() · formatar()']},
-{id:'raca',x:346,y:840,w:300,s:'enum',t:'Raca',vo:1,a:['raças jogáveis','concessoesDaRaca() → ConcessaoRacial']},
+{id:'raca',x:346,y:840,w:300,s:'catálogo',t:'Raca',c:1,a:['id, nome, descricao: String','fixas, escolhaEntre: List<id>','opcionais: List<id> (10 XP cada)','semCorrupcao: List<id>','caseira: bool (conteúdo caseiro)']},
 {id:'atr',x:16,y:140,w:290,s:'value object',t:'Atributos',vo:1,a:['astuto, discreto, persuasivo, preciso','rapido, resoluto, vigilante, vigoroso','validarCriacao(): List<String>']},
 {id:'cor',x:16,y:250,w:290,s:'value object',t:'Corrupcao',vo:1,a:['permanente, temporaria: int','/total: int','limparTemporaria()']},
 {id:'exp',x:16,y:360,w:290,s:'value object',t:'Experiencia',vo:1,a:['lancamentos: List<LancamentoXp>','/totalGanho: int','/disponivel: int']},
@@ -281,7 +281,6 @@ const B=[
 {id:'elix',x:1256,y:470,w:150,s:'catálogo',t:'Elixir',c:1,a:['efeito']},
 {id:'com',x:1426,y:470,w:160,s:'catálogo',t:'ItemComum',c:1,a:['descricao']},
 {id:'artf',x:1066,y:640,w:250,s:'catálogo',t:'Artefato',c:1,a:['id, titulo: String','descricao: String','poderes: List']},
-{id:'conc',x:696,y:800,w:320,s:'value object',t:'ConcessaoRacial',vo:1,a:['fixas: List<id> (de graça)','escolhaEntre: List<id> (escolhe uma)','opcionais: List<id> (10 XP na criação)']},
 {id:'tipo',x:1066,y:800,w:520,s:'enum',t:'TipoHabilidade',vo:1,a:['habilidade, poderMistico, ritual, arquetipica, traco, tracoMonstruoso','dadiva: custa 5 XP (GAJ)','fardo: dá +5 XP (GAJ)']},
 {id:'pod',x:1356,y:640,w:230,s:'catálogo',t:'PoderDeArtefato',c:1,a:['nome, requisito: String','acao: TipoAcao','corrupcao: Dado']}
 ];
@@ -290,7 +289,7 @@ const E=[
 ['per','hap','co','0..*'],['per','inv','co','0..*'],['per','art','co','0..*'],
 ['hap','hab','as','','ref. id'],['hab','desc','co','0..3'],['inv','item','as','','ref. id'],['item','qual','as','0..*'],
 ['arma','item','in'],['armd','item','in'],['elix','item','in'],['com','item','in'],
-['art','artf','as','','ref. id'],['per','rv','co','0..*'],['per','est','as'],['per','ano','co','0..*'],['raca','conc','as'],['conc','tipo','as'],['artf','pod','co','1..*']
+['art','artf','as','','ref. id'],['per','rv','co','0..*'],['per','est','as'],['per','ano','co','0..*'],['per','raca','as','','ref. id'],['artf','pod','co','1..*']
 ];
 const L=16,H0=38,box={};
 B.forEach(b=>{b.h=H0+b.a.length*L+8;box[b.id]=b});
