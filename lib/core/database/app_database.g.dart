@@ -4636,6 +4636,645 @@ class ArtefatosPersonalizadosCompanion
   }
 }
 
+class $EntradasDoCatalogoTable extends EntradasDoCatalogo
+    with TableInfo<$EntradasDoCatalogoTable, EntradaDoCatalogoRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $EntradasDoCatalogoTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _atualizadoEmMeta = const VerificationMeta(
+    'atualizadoEm',
+  );
+  @override
+  late final GeneratedColumn<DateTime> atualizadoEm = GeneratedColumn<DateTime>(
+    'atualizado_em',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _excluidoEmMeta = const VerificationMeta(
+    'excluidoEm',
+  );
+  @override
+  late final GeneratedColumn<DateTime> excluidoEm = GeneratedColumn<DateTime>(
+    'excluido_em',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _tipoMeta = const VerificationMeta('tipo');
+  @override
+  late final GeneratedColumn<String> tipo = GeneratedColumn<String>(
+    'tipo',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _jsonMeta = const VerificationMeta('json');
+  @override
+  late final GeneratedColumn<String> json = GeneratedColumn<String>(
+    'json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _origemMeta = const VerificationMeta('origem');
+  @override
+  late final GeneratedColumn<String> origem = GeneratedColumn<String>(
+    'origem',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    atualizadoEm,
+    excluidoEm,
+    tipo,
+    id,
+    json,
+    origem,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'entradas_do_catalogo';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<EntradaDoCatalogoRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('atualizado_em')) {
+      context.handle(
+        _atualizadoEmMeta,
+        atualizadoEm.isAcceptableOrUnknown(
+          data['atualizado_em']!,
+          _atualizadoEmMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_atualizadoEmMeta);
+    }
+    if (data.containsKey('excluido_em')) {
+      context.handle(
+        _excluidoEmMeta,
+        excluidoEm.isAcceptableOrUnknown(data['excluido_em']!, _excluidoEmMeta),
+      );
+    }
+    if (data.containsKey('tipo')) {
+      context.handle(
+        _tipoMeta,
+        tipo.isAcceptableOrUnknown(data['tipo']!, _tipoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tipoMeta);
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('json')) {
+      context.handle(
+        _jsonMeta,
+        json.isAcceptableOrUnknown(data['json']!, _jsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_jsonMeta);
+    }
+    if (data.containsKey('origem')) {
+      context.handle(
+        _origemMeta,
+        origem.isAcceptableOrUnknown(data['origem']!, _origemMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_origemMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {tipo, id};
+  @override
+  EntradaDoCatalogoRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return EntradaDoCatalogoRow(
+      atualizadoEm: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}atualizado_em'],
+      )!,
+      excluidoEm: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}excluido_em'],
+      ),
+      tipo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tipo'],
+      )!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      json: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}json'],
+      )!,
+      origem: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}origem'],
+      )!,
+    );
+  }
+
+  @override
+  $EntradasDoCatalogoTable createAlias(String alias) {
+    return $EntradasDoCatalogoTable(attachedDatabase, alias);
+  }
+}
+
+class EntradaDoCatalogoRow extends DataClass
+    implements Insertable<EntradaDoCatalogoRow> {
+  final DateTime atualizadoEm;
+  final DateTime? excluidoEm;
+
+  /// habilidade, qualidade, item ou artefato.
+  final String tipo;
+  final String id;
+  final String json;
+
+  /// app (veio embutido), importado ou manual.
+  final String origem;
+  const EntradaDoCatalogoRow({
+    required this.atualizadoEm,
+    this.excluidoEm,
+    required this.tipo,
+    required this.id,
+    required this.json,
+    required this.origem,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['atualizado_em'] = Variable<DateTime>(atualizadoEm);
+    if (!nullToAbsent || excluidoEm != null) {
+      map['excluido_em'] = Variable<DateTime>(excluidoEm);
+    }
+    map['tipo'] = Variable<String>(tipo);
+    map['id'] = Variable<String>(id);
+    map['json'] = Variable<String>(json);
+    map['origem'] = Variable<String>(origem);
+    return map;
+  }
+
+  EntradasDoCatalogoCompanion toCompanion(bool nullToAbsent) {
+    return EntradasDoCatalogoCompanion(
+      atualizadoEm: Value(atualizadoEm),
+      excluidoEm: excluidoEm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(excluidoEm),
+      tipo: Value(tipo),
+      id: Value(id),
+      json: Value(json),
+      origem: Value(origem),
+    );
+  }
+
+  factory EntradaDoCatalogoRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return EntradaDoCatalogoRow(
+      atualizadoEm: serializer.fromJson<DateTime>(json['atualizadoEm']),
+      excluidoEm: serializer.fromJson<DateTime?>(json['excluidoEm']),
+      tipo: serializer.fromJson<String>(json['tipo']),
+      id: serializer.fromJson<String>(json['id']),
+      json: serializer.fromJson<String>(json['json']),
+      origem: serializer.fromJson<String>(json['origem']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'atualizadoEm': serializer.toJson<DateTime>(atualizadoEm),
+      'excluidoEm': serializer.toJson<DateTime?>(excluidoEm),
+      'tipo': serializer.toJson<String>(tipo),
+      'id': serializer.toJson<String>(id),
+      'json': serializer.toJson<String>(json),
+      'origem': serializer.toJson<String>(origem),
+    };
+  }
+
+  EntradaDoCatalogoRow copyWith({
+    DateTime? atualizadoEm,
+    Value<DateTime?> excluidoEm = const Value.absent(),
+    String? tipo,
+    String? id,
+    String? json,
+    String? origem,
+  }) => EntradaDoCatalogoRow(
+    atualizadoEm: atualizadoEm ?? this.atualizadoEm,
+    excluidoEm: excluidoEm.present ? excluidoEm.value : this.excluidoEm,
+    tipo: tipo ?? this.tipo,
+    id: id ?? this.id,
+    json: json ?? this.json,
+    origem: origem ?? this.origem,
+  );
+  EntradaDoCatalogoRow copyWithCompanion(EntradasDoCatalogoCompanion data) {
+    return EntradaDoCatalogoRow(
+      atualizadoEm: data.atualizadoEm.present
+          ? data.atualizadoEm.value
+          : this.atualizadoEm,
+      excluidoEm: data.excluidoEm.present
+          ? data.excluidoEm.value
+          : this.excluidoEm,
+      tipo: data.tipo.present ? data.tipo.value : this.tipo,
+      id: data.id.present ? data.id.value : this.id,
+      json: data.json.present ? data.json.value : this.json,
+      origem: data.origem.present ? data.origem.value : this.origem,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EntradaDoCatalogoRow(')
+          ..write('atualizadoEm: $atualizadoEm, ')
+          ..write('excluidoEm: $excluidoEm, ')
+          ..write('tipo: $tipo, ')
+          ..write('id: $id, ')
+          ..write('json: $json, ')
+          ..write('origem: $origem')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(atualizadoEm, excluidoEm, tipo, id, json, origem);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is EntradaDoCatalogoRow &&
+          other.atualizadoEm == this.atualizadoEm &&
+          other.excluidoEm == this.excluidoEm &&
+          other.tipo == this.tipo &&
+          other.id == this.id &&
+          other.json == this.json &&
+          other.origem == this.origem);
+}
+
+class EntradasDoCatalogoCompanion
+    extends UpdateCompanion<EntradaDoCatalogoRow> {
+  final Value<DateTime> atualizadoEm;
+  final Value<DateTime?> excluidoEm;
+  final Value<String> tipo;
+  final Value<String> id;
+  final Value<String> json;
+  final Value<String> origem;
+  final Value<int> rowid;
+  const EntradasDoCatalogoCompanion({
+    this.atualizadoEm = const Value.absent(),
+    this.excluidoEm = const Value.absent(),
+    this.tipo = const Value.absent(),
+    this.id = const Value.absent(),
+    this.json = const Value.absent(),
+    this.origem = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  EntradasDoCatalogoCompanion.insert({
+    required DateTime atualizadoEm,
+    this.excluidoEm = const Value.absent(),
+    required String tipo,
+    required String id,
+    required String json,
+    required String origem,
+    this.rowid = const Value.absent(),
+  }) : atualizadoEm = Value(atualizadoEm),
+       tipo = Value(tipo),
+       id = Value(id),
+       json = Value(json),
+       origem = Value(origem);
+  static Insertable<EntradaDoCatalogoRow> custom({
+    Expression<DateTime>? atualizadoEm,
+    Expression<DateTime>? excluidoEm,
+    Expression<String>? tipo,
+    Expression<String>? id,
+    Expression<String>? json,
+    Expression<String>? origem,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (atualizadoEm != null) 'atualizado_em': atualizadoEm,
+      if (excluidoEm != null) 'excluido_em': excluidoEm,
+      if (tipo != null) 'tipo': tipo,
+      if (id != null) 'id': id,
+      if (json != null) 'json': json,
+      if (origem != null) 'origem': origem,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  EntradasDoCatalogoCompanion copyWith({
+    Value<DateTime>? atualizadoEm,
+    Value<DateTime?>? excluidoEm,
+    Value<String>? tipo,
+    Value<String>? id,
+    Value<String>? json,
+    Value<String>? origem,
+    Value<int>? rowid,
+  }) {
+    return EntradasDoCatalogoCompanion(
+      atualizadoEm: atualizadoEm ?? this.atualizadoEm,
+      excluidoEm: excluidoEm ?? this.excluidoEm,
+      tipo: tipo ?? this.tipo,
+      id: id ?? this.id,
+      json: json ?? this.json,
+      origem: origem ?? this.origem,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (atualizadoEm.present) {
+      map['atualizado_em'] = Variable<DateTime>(atualizadoEm.value);
+    }
+    if (excluidoEm.present) {
+      map['excluido_em'] = Variable<DateTime>(excluidoEm.value);
+    }
+    if (tipo.present) {
+      map['tipo'] = Variable<String>(tipo.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (json.present) {
+      map['json'] = Variable<String>(json.value);
+    }
+    if (origem.present) {
+      map['origem'] = Variable<String>(origem.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EntradasDoCatalogoCompanion(')
+          ..write('atualizadoEm: $atualizadoEm, ')
+          ..write('excluidoEm: $excluidoEm, ')
+          ..write('tipo: $tipo, ')
+          ..write('id: $id, ')
+          ..write('json: $json, ')
+          ..write('origem: $origem, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $FontesDoCatalogoTable extends FontesDoCatalogo
+    with TableInfo<$FontesDoCatalogoTable, FonteDoCatalogoRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FontesDoCatalogoTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _arquivoMeta = const VerificationMeta(
+    'arquivo',
+  );
+  @override
+  late final GeneratedColumn<String> arquivo = GeneratedColumn<String>(
+    'arquivo',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _assinaturaMeta = const VerificationMeta(
+    'assinatura',
+  );
+  @override
+  late final GeneratedColumn<String> assinatura = GeneratedColumn<String>(
+    'assinatura',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [arquivo, assinatura];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'fontes_do_catalogo';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FonteDoCatalogoRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('arquivo')) {
+      context.handle(
+        _arquivoMeta,
+        arquivo.isAcceptableOrUnknown(data['arquivo']!, _arquivoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_arquivoMeta);
+    }
+    if (data.containsKey('assinatura')) {
+      context.handle(
+        _assinaturaMeta,
+        assinatura.isAcceptableOrUnknown(data['assinatura']!, _assinaturaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_assinaturaMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {arquivo};
+  @override
+  FonteDoCatalogoRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FonteDoCatalogoRow(
+      arquivo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}arquivo'],
+      )!,
+      assinatura: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}assinatura'],
+      )!,
+    );
+  }
+
+  @override
+  $FontesDoCatalogoTable createAlias(String alias) {
+    return $FontesDoCatalogoTable(attachedDatabase, alias);
+  }
+}
+
+class FonteDoCatalogoRow extends DataClass
+    implements Insertable<FonteDoCatalogoRow> {
+  final String arquivo;
+  final String assinatura;
+  const FonteDoCatalogoRow({required this.arquivo, required this.assinatura});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['arquivo'] = Variable<String>(arquivo);
+    map['assinatura'] = Variable<String>(assinatura);
+    return map;
+  }
+
+  FontesDoCatalogoCompanion toCompanion(bool nullToAbsent) {
+    return FontesDoCatalogoCompanion(
+      arquivo: Value(arquivo),
+      assinatura: Value(assinatura),
+    );
+  }
+
+  factory FonteDoCatalogoRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FonteDoCatalogoRow(
+      arquivo: serializer.fromJson<String>(json['arquivo']),
+      assinatura: serializer.fromJson<String>(json['assinatura']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'arquivo': serializer.toJson<String>(arquivo),
+      'assinatura': serializer.toJson<String>(assinatura),
+    };
+  }
+
+  FonteDoCatalogoRow copyWith({String? arquivo, String? assinatura}) =>
+      FonteDoCatalogoRow(
+        arquivo: arquivo ?? this.arquivo,
+        assinatura: assinatura ?? this.assinatura,
+      );
+  FonteDoCatalogoRow copyWithCompanion(FontesDoCatalogoCompanion data) {
+    return FonteDoCatalogoRow(
+      arquivo: data.arquivo.present ? data.arquivo.value : this.arquivo,
+      assinatura: data.assinatura.present
+          ? data.assinatura.value
+          : this.assinatura,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FonteDoCatalogoRow(')
+          ..write('arquivo: $arquivo, ')
+          ..write('assinatura: $assinatura')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(arquivo, assinatura);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FonteDoCatalogoRow &&
+          other.arquivo == this.arquivo &&
+          other.assinatura == this.assinatura);
+}
+
+class FontesDoCatalogoCompanion extends UpdateCompanion<FonteDoCatalogoRow> {
+  final Value<String> arquivo;
+  final Value<String> assinatura;
+  final Value<int> rowid;
+  const FontesDoCatalogoCompanion({
+    this.arquivo = const Value.absent(),
+    this.assinatura = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FontesDoCatalogoCompanion.insert({
+    required String arquivo,
+    required String assinatura,
+    this.rowid = const Value.absent(),
+  }) : arquivo = Value(arquivo),
+       assinatura = Value(assinatura);
+  static Insertable<FonteDoCatalogoRow> custom({
+    Expression<String>? arquivo,
+    Expression<String>? assinatura,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (arquivo != null) 'arquivo': arquivo,
+      if (assinatura != null) 'assinatura': assinatura,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FontesDoCatalogoCompanion copyWith({
+    Value<String>? arquivo,
+    Value<String>? assinatura,
+    Value<int>? rowid,
+  }) {
+    return FontesDoCatalogoCompanion(
+      arquivo: arquivo ?? this.arquivo,
+      assinatura: assinatura ?? this.assinatura,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (arquivo.present) {
+      map['arquivo'] = Variable<String>(arquivo.value);
+    }
+    if (assinatura.present) {
+      map['assinatura'] = Variable<String>(assinatura.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FontesDoCatalogoCompanion(')
+          ..write('arquivo: $arquivo, ')
+          ..write('assinatura: $assinatura, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4656,6 +5295,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $ItensPersonalizadosTable(this);
   late final $ArtefatosPersonalizadosTable artefatosPersonalizados =
       $ArtefatosPersonalizadosTable(this);
+  late final $EntradasDoCatalogoTable entradasDoCatalogo =
+      $EntradasDoCatalogoTable(this);
+  late final $FontesDoCatalogoTable fontesDoCatalogo = $FontesDoCatalogoTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4671,6 +5315,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     anotacoes,
     itensPersonalizados,
     artefatosPersonalizados,
+    entradasDoCatalogo,
+    fontesDoCatalogo,
   ];
 }
 
@@ -8483,6 +9129,397 @@ typedef $$ArtefatosPersonalizadosTableProcessedTableManager =
       ArtefatoPersonalizadoRow,
       PrefetchHooks Function()
     >;
+typedef $$EntradasDoCatalogoTableCreateCompanionBuilder =
+    EntradasDoCatalogoCompanion Function({
+      required DateTime atualizadoEm,
+      Value<DateTime?> excluidoEm,
+      required String tipo,
+      required String id,
+      required String json,
+      required String origem,
+      Value<int> rowid,
+    });
+typedef $$EntradasDoCatalogoTableUpdateCompanionBuilder =
+    EntradasDoCatalogoCompanion Function({
+      Value<DateTime> atualizadoEm,
+      Value<DateTime?> excluidoEm,
+      Value<String> tipo,
+      Value<String> id,
+      Value<String> json,
+      Value<String> origem,
+      Value<int> rowid,
+    });
+
+class $$EntradasDoCatalogoTableFilterComposer
+    extends Composer<_$AppDatabase, $EntradasDoCatalogoTable> {
+  $$EntradasDoCatalogoTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<DateTime> get atualizadoEm => $composableBuilder(
+    column: $table.atualizadoEm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get excluidoEm => $composableBuilder(
+    column: $table.excluidoEm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tipo => $composableBuilder(
+    column: $table.tipo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get json => $composableBuilder(
+    column: $table.json,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get origem => $composableBuilder(
+    column: $table.origem,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$EntradasDoCatalogoTableOrderingComposer
+    extends Composer<_$AppDatabase, $EntradasDoCatalogoTable> {
+  $$EntradasDoCatalogoTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<DateTime> get atualizadoEm => $composableBuilder(
+    column: $table.atualizadoEm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get excluidoEm => $composableBuilder(
+    column: $table.excluidoEm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tipo => $composableBuilder(
+    column: $table.tipo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get json => $composableBuilder(
+    column: $table.json,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get origem => $composableBuilder(
+    column: $table.origem,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$EntradasDoCatalogoTableAnnotationComposer
+    extends Composer<_$AppDatabase, $EntradasDoCatalogoTable> {
+  $$EntradasDoCatalogoTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<DateTime> get atualizadoEm => $composableBuilder(
+    column: $table.atualizadoEm,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get excluidoEm => $composableBuilder(
+    column: $table.excluidoEm,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get tipo =>
+      $composableBuilder(column: $table.tipo, builder: (column) => column);
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get json =>
+      $composableBuilder(column: $table.json, builder: (column) => column);
+
+  GeneratedColumn<String> get origem =>
+      $composableBuilder(column: $table.origem, builder: (column) => column);
+}
+
+class $$EntradasDoCatalogoTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $EntradasDoCatalogoTable,
+          EntradaDoCatalogoRow,
+          $$EntradasDoCatalogoTableFilterComposer,
+          $$EntradasDoCatalogoTableOrderingComposer,
+          $$EntradasDoCatalogoTableAnnotationComposer,
+          $$EntradasDoCatalogoTableCreateCompanionBuilder,
+          $$EntradasDoCatalogoTableUpdateCompanionBuilder,
+          (
+            EntradaDoCatalogoRow,
+            BaseReferences<
+              _$AppDatabase,
+              $EntradasDoCatalogoTable,
+              EntradaDoCatalogoRow
+            >,
+          ),
+          EntradaDoCatalogoRow,
+          PrefetchHooks Function()
+        > {
+  $$EntradasDoCatalogoTableTableManager(
+    _$AppDatabase db,
+    $EntradasDoCatalogoTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$EntradasDoCatalogoTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$EntradasDoCatalogoTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$EntradasDoCatalogoTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<DateTime> atualizadoEm = const Value.absent(),
+                Value<DateTime?> excluidoEm = const Value.absent(),
+                Value<String> tipo = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<String> json = const Value.absent(),
+                Value<String> origem = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => EntradasDoCatalogoCompanion(
+                atualizadoEm: atualizadoEm,
+                excluidoEm: excluidoEm,
+                tipo: tipo,
+                id: id,
+                json: json,
+                origem: origem,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required DateTime atualizadoEm,
+                Value<DateTime?> excluidoEm = const Value.absent(),
+                required String tipo,
+                required String id,
+                required String json,
+                required String origem,
+                Value<int> rowid = const Value.absent(),
+              }) => EntradasDoCatalogoCompanion.insert(
+                atualizadoEm: atualizadoEm,
+                excluidoEm: excluidoEm,
+                tipo: tipo,
+                id: id,
+                json: json,
+                origem: origem,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$EntradasDoCatalogoTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $EntradasDoCatalogoTable,
+      EntradaDoCatalogoRow,
+      $$EntradasDoCatalogoTableFilterComposer,
+      $$EntradasDoCatalogoTableOrderingComposer,
+      $$EntradasDoCatalogoTableAnnotationComposer,
+      $$EntradasDoCatalogoTableCreateCompanionBuilder,
+      $$EntradasDoCatalogoTableUpdateCompanionBuilder,
+      (
+        EntradaDoCatalogoRow,
+        BaseReferences<
+          _$AppDatabase,
+          $EntradasDoCatalogoTable,
+          EntradaDoCatalogoRow
+        >,
+      ),
+      EntradaDoCatalogoRow,
+      PrefetchHooks Function()
+    >;
+typedef $$FontesDoCatalogoTableCreateCompanionBuilder =
+    FontesDoCatalogoCompanion Function({
+      required String arquivo,
+      required String assinatura,
+      Value<int> rowid,
+    });
+typedef $$FontesDoCatalogoTableUpdateCompanionBuilder =
+    FontesDoCatalogoCompanion Function({
+      Value<String> arquivo,
+      Value<String> assinatura,
+      Value<int> rowid,
+    });
+
+class $$FontesDoCatalogoTableFilterComposer
+    extends Composer<_$AppDatabase, $FontesDoCatalogoTable> {
+  $$FontesDoCatalogoTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get arquivo => $composableBuilder(
+    column: $table.arquivo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get assinatura => $composableBuilder(
+    column: $table.assinatura,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$FontesDoCatalogoTableOrderingComposer
+    extends Composer<_$AppDatabase, $FontesDoCatalogoTable> {
+  $$FontesDoCatalogoTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get arquivo => $composableBuilder(
+    column: $table.arquivo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get assinatura => $composableBuilder(
+    column: $table.assinatura,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$FontesDoCatalogoTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FontesDoCatalogoTable> {
+  $$FontesDoCatalogoTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get arquivo =>
+      $composableBuilder(column: $table.arquivo, builder: (column) => column);
+
+  GeneratedColumn<String> get assinatura => $composableBuilder(
+    column: $table.assinatura,
+    builder: (column) => column,
+  );
+}
+
+class $$FontesDoCatalogoTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FontesDoCatalogoTable,
+          FonteDoCatalogoRow,
+          $$FontesDoCatalogoTableFilterComposer,
+          $$FontesDoCatalogoTableOrderingComposer,
+          $$FontesDoCatalogoTableAnnotationComposer,
+          $$FontesDoCatalogoTableCreateCompanionBuilder,
+          $$FontesDoCatalogoTableUpdateCompanionBuilder,
+          (
+            FonteDoCatalogoRow,
+            BaseReferences<
+              _$AppDatabase,
+              $FontesDoCatalogoTable,
+              FonteDoCatalogoRow
+            >,
+          ),
+          FonteDoCatalogoRow,
+          PrefetchHooks Function()
+        > {
+  $$FontesDoCatalogoTableTableManager(
+    _$AppDatabase db,
+    $FontesDoCatalogoTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FontesDoCatalogoTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FontesDoCatalogoTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FontesDoCatalogoTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> arquivo = const Value.absent(),
+                Value<String> assinatura = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FontesDoCatalogoCompanion(
+                arquivo: arquivo,
+                assinatura: assinatura,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String arquivo,
+                required String assinatura,
+                Value<int> rowid = const Value.absent(),
+              }) => FontesDoCatalogoCompanion.insert(
+                arquivo: arquivo,
+                assinatura: assinatura,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$FontesDoCatalogoTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FontesDoCatalogoTable,
+      FonteDoCatalogoRow,
+      $$FontesDoCatalogoTableFilterComposer,
+      $$FontesDoCatalogoTableOrderingComposer,
+      $$FontesDoCatalogoTableAnnotationComposer,
+      $$FontesDoCatalogoTableCreateCompanionBuilder,
+      $$FontesDoCatalogoTableUpdateCompanionBuilder,
+      (
+        FonteDoCatalogoRow,
+        BaseReferences<
+          _$AppDatabase,
+          $FontesDoCatalogoTable,
+          FonteDoCatalogoRow
+        >,
+      ),
+      FonteDoCatalogoRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -8510,4 +9547,8 @@ class $AppDatabaseManager {
         _db,
         _db.artefatosPersonalizados,
       );
+  $$EntradasDoCatalogoTableTableManager get entradasDoCatalogo =>
+      $$EntradasDoCatalogoTableTableManager(_db, _db.entradasDoCatalogo);
+  $$FontesDoCatalogoTableTableManager get fontesDoCatalogo =>
+      $$FontesDoCatalogoTableTableManager(_db, _db.fontesDoCatalogo);
 }

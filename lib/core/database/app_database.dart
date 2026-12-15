@@ -151,6 +151,34 @@ class ArtefatosPersonalizados extends Table with ComControle {
   Set<Column> get primaryKey => {id};
 }
 
+/// Catálogo guardado no aparelho (schema 5): habilidades, qualidades, itens e
+/// artefatos, cada entrada no mesmo JSON dos arquivos do catálogo. Vem do
+/// catálogo embutido no app, de um arquivo importado ou do cadastro manual.
+@DataClassName('EntradaDoCatalogoRow')
+class EntradasDoCatalogo extends Table with ComControle {
+  /// habilidade, qualidade, item ou artefato.
+  TextColumn get tipo => text()();
+  TextColumn get id => text()();
+  TextColumn get json => text()();
+
+  /// app (veio embutido), importado ou manual.
+  TextColumn get origem => text()();
+
+  @override
+  Set<Column> get primaryKey => {tipo, id};
+}
+
+/// Assinatura de cada arquivo do catálogo embutido já copiado para o banco
+/// (schema 5). Só copia de novo quando o arquivo muda numa versão do app.
+@DataClassName('FonteDoCatalogoRow')
+class FontesDoCatalogo extends Table {
+  TextColumn get arquivo => text()();
+  TextColumn get assinatura => text()();
+
+  @override
+  Set<Column> get primaryKey => {arquivo};
+}
+
 @DriftDatabase(tables: [
   Jogadores,
   Personagens,
@@ -162,6 +190,8 @@ class ArtefatosPersonalizados extends Table with ComControle {
   Anotacoes,
   ItensPersonalizados,
   ArtefatosPersonalizados,
+  EntradasDoCatalogo,
+  FontesDoCatalogo,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
@@ -170,7 +200,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.local() => AppDatabase(driftDatabase(name: 'symba'));
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -189,6 +219,11 @@ class AppDatabase extends _$AppDatabase {
             await m.alterTable(TableMigration(habilidadesAprendidas, columnTransformer: {
               habilidadesAprendidas.escolha: coalesce([habilidadesAprendidas.escolha, const Constant('')]),
             }));
+          }
+          // 4 → 5: catálogo no banco do aparelho.
+          if (de < 5) {
+            await m.createTable(entradasDoCatalogo);
+            await m.createTable(fontesDoCatalogo);
           }
         },
         beforeOpen: (_) async {

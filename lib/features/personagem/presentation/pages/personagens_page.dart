@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/movimento.dart';
 import '../../../../core/preferencias.dart';
+import '../../../compendio/presentation/catalogo_page.dart';
 import '../../domain/entities/personagem.dart';
 import '../../domain/entities/saude_e_anotacoes.dart';
 import '../controllers/ficha_controller.dart';
@@ -61,6 +62,16 @@ class PersonagensPage extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Seus personagens'),
         actions: [
+          IconButton(
+            tooltip: 'Catálogo',
+            icon: const Icon(Icons.menu_book_outlined),
+            onPressed: () async {
+              await Navigator.push(context, MaterialPageRoute(builder: (_) => const CatalogoPage()));
+              // As fichas resolvem as habilidades pelo catálogo: leem de novo.
+              ref.invalidate(personagensProvider);
+              ref.invalidate(fichaProvider);
+            },
+          ),
           IconButton(
             tooltip: 'Tema: ${ref.watch(modoDoTemaProvider).rotulo}',
             icon: Icon(ref.watch(modoDoTemaProvider).icone),

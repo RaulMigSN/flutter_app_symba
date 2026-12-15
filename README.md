@@ -60,18 +60,29 @@ quê), está em [docs/regras-dominio.md](docs/regras-dominio.md).
 
 ### Catálogo
 Habilidades, poderes, rituais, dádivas, fardos, traços, armas, armaduras,
-qualidades, elixires, itens e artefatos menores do **Livro Básico** e do
-**Guia Avançado do Jogador**. Dá para criar itens e artefatos próprios.
+qualidades, elixires, itens e artefatos ficam guardados no próprio celular, na
+tela **Catálogo** (ícone de livro na tela inicial). O catálogo chega ao app de
+três jeitos:
+
+- **Importar um arquivo** JSON ou XML. Importar de novo uma entrada com o
+  mesmo id atualiza essa entrada. O formato está em
+  [docs/formato-do-catalogo.md](docs/formato-do-catalogo.md).
+- **Cadastrar à mão** uma habilidade, poder, ritual, traço, dádiva, fardo ou
+  item. Itens e artefatos também podem ser criados direto na ficha.
+- **Embutido no app**, quando ele é gerado com o catálogo completo. Na
+  primeira vez que o app abre, o catálogo é copiado para o banco do celular e
+  fica lá, mesmo que uma versão futura do app venha sem ele. O que o jogador
+  importou ou cadastrou não é apagado.
+
+O catálogo completo do Livro Básico e do Guia Avançado do Jogador **não fica
+neste repositório**. Quem tem os arquivos coloca `habilidades.json`,
+`itens.json` e `artefatos.json` em `assets/compendio/`, pasta que o Git
+ignora, para gerar o app com ele embutido. Sem eles, o app começa com o
+catálogo vazio.
 
 O catálogo traz o nome, os números de jogo, um resumo curto e a página do livro
 onde está a regra. **Não reproduz o texto dos livros**: para as regras completas
 é preciso ter os livros.
-
-O catálogo completo **não fica neste repositório**. Quem clona o projeto recebe
-só um catálogo de exemplo, em `assets/compendio_exemplo/`, com nomes e números
-suficientes para o app rodar e os testes passarem. Quem tem o catálogo completo
-coloca os arquivos `habilidades.json`, `itens.json` e `artefatos.json` em
-`assets/compendio/`, pasta que o Git ignora; o app passa a usá-los sozinho.
 
 ## Privacidade
 
@@ -97,8 +108,9 @@ Para rodar os testes:
 flutter test
 ```
 
-Sem o catálogo completo em `assets/compendio/`, os testes que conferem o
-conteúdo dos livros aparecem como pulados; os outros rodam com o exemplo.
+Os testes usam um catálogo mínimo escrito para eles, em `test/fixtures/`. Sem
+o catálogo completo em `assets/compendio/`, os testes que conferem o conteúdo
+dos livros aparecem como pulados.
 
 O código gerado do banco (`*.g.dart`) já está no repositório. Se você mudar as
 tabelas, gere de novo:
@@ -118,8 +130,7 @@ lib/
       domain/           entidades e regras do jogo, sem Flutter
       data/             banco local (Drift)
       presentation/     telas e componentes
-assets/compendio/       catálogo completo em JSON (fora do Git)
-assets/compendio_exemplo/  catálogo de exemplo, usado sem o completo
+assets/compendio/       catálogo completo em JSON, quando houver (fora do Git)
 assets/icone/           ícone do app (desenhado em tool/icone)
 docs/                   regras aplicadas e análises
 test/                   testes de regras, banco e telas

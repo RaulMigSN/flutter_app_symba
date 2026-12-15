@@ -20,6 +20,8 @@ dependencies:
   flutter_riverpod: ^2.6.1
   image_picker: ^1.2.3
   shared_preferences: ^2.5.5
+  xml: ^6.6.1
+  file_picker: ^13.6.0
 
 dev_dependencies:
   flutter_test:
@@ -34,9 +36,9 @@ flutter:
   uses-material-design: true
 
   assets:
-    # Catálogo completo: fora do Git (veja o README). Sem ele, vale o exemplo.
+    # Catálogo completo: fora do Git (veja o README). Quando está aqui, vai
+    # embutido no app e é copiado para o banco; sem ele, o jogador importa.
     - assets/compendio/
-    - assets/compendio_exemplo/
 
 # Ícone do app: desenho original em tool/icone (dart run flutter_launcher_icons).
 flutter_launcher_icons:

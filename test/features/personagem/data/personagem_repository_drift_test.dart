@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:drift/native.dart';
 import 'package:flutter_app_symba/core/dado.dart';
 import 'package:flutter_app_symba/core/database/app_database.dart';
@@ -13,6 +11,7 @@ import 'package:flutter_app_symba/features/personagem/domain/entities/posses.dar
 import 'package:flutter_app_symba/features/personagem/domain/entities/saude_e_anotacoes.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../fixtures/catalogo_de_teste.dart';
 import '../domain/fixtures.dart';
 
 void main() {
@@ -24,7 +23,7 @@ void main() {
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
     compendio = CompendioRepositoryImpl(
-      lerAsset: (caminho) => File(caminho).readAsString(),
+      lerAsset: lerCatalogoDeTeste,
       db: db,
       agora: () => momento,
     );
@@ -40,7 +39,7 @@ void main() {
     poderes: [PoderDeArtefato(nome: 'Luar', acao: TipoAcao.livre, corrupcao: Dado.d4())],
   );
 
-  /// Um personagem com um pouco de tudo, montado com o catálogo real.
+  /// Um personagem com um pouco de tudo, montado com o catálogo de teste.
   Future<Personagem> fichaCompleta() async {
     final h = {for (final x in await compendio.habilidades()) x.id: x};
     final i = {for (final x in await compendio.itens()) x.id: x};

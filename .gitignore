@@ -52,7 +52,7 @@ local.properties
 coverage/
 
 # Catálogo completo do jogo: fica só no computador, fora do repositório público.
-# O app usa assets/compendio_exemplo/ quando ele não existe.
+# Sem ele, o app começa com o catálogo vazio e o jogador importa um arquivo.
 /assets/compendio/*
 !/assets/compendio/.gitkeep
 

@@ -10,15 +10,18 @@ import 'package:flutter_app_symba/features/personagem/domain/entities/raca_e_arq
 import 'package:flutter_app_symba/features/personagem/domain/rules/regras_symbaroum.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../fixtures/catalogo_de_teste.dart';
+
 /// O catálogo completo fica fora do repositório. Sem ele, os testes que
-/// conferem o conteúdo dos livros são pulados e o resto usa o exemplo.
+/// conferem o conteúdo dos livros são pulados e o resto usa o catálogo de
+/// teste.
 final temCatalogoCompleto = File('assets/compendio/habilidades.json').existsSync();
 final semCatalogo = temCatalogoCompleto ? false : 'catálogo completo ausente (assets/compendio)';
-final pasta = temCatalogoCompleto ? 'assets/compendio' : 'assets/compendio_exemplo';
 
 void main() {
-  final itensJson = File('$pasta/itens.json').readAsStringSync();
-  final habilidadesJson = File('$pasta/habilidades.json').readAsStringSync();
+  final itensJson = temCatalogoCompleto ? File('assets/compendio/itens.json').readAsStringSync() : itensDeTeste;
+  final habilidadesJson =
+      temCatalogoCompleto ? File('assets/compendio/habilidades.json').readAsStringSync() : habilidadesDeTeste;
   final itens = {for (final i in CompendioJson.lerItens(itensJson)) i.id: i};
 
   test('enums viram snake_case e voltam', () {
@@ -43,5 +46,4 @@ void main() {
     expect(volta.personalizado, isTrue);
     expect(volta.qualidades.single.nome, 'Flexível');
   });
-
 }

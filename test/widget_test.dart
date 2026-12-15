@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_app_symba/core/database/app_database.dart';
@@ -7,6 +5,8 @@ import 'package:flutter_app_symba/core/di/providers.dart';
 import 'package:flutter_app_symba/main.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'fixtures/catalogo_de_teste.dart';
 
 /// Avança o relógio sem exigir que tudo pare (há indicadores de carregamento).
 Future<void> esperar(WidgetTester tester) async {
@@ -27,8 +27,8 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         bancoProvider.overrideWithValue(db),
-        // Leitura síncrona: IO real não termina dentro do relógio falso do teste.
-        leitorDeAssetProvider.overrideWithValue((c) async => File(c).readAsStringSync()),
+        // Catálogo de teste, como se viesse embutido no app.
+        leitorDeAssetProvider.overrideWithValue(lerCatalogoDeTeste),
       ],
       child: const SymbaApp(),
     ));
@@ -85,6 +85,44 @@ void main() {
     expect(find.text('Nenhum personagem ainda'), findsOneWidget);
 
     // Encerra os streams do drift antes de fechar o banco.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('app sem catálogo: cadastra uma habilidade à mão pelo Catálogo', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        bancoProvider.overrideWithValue(db),
+        leitorDeAssetProvider.overrideWithValue(lerSemCatalogo),
+      ],
+      child: const SymbaApp(),
+    ));
+    await esperar(tester);
+
+    await tester.tap(find.byTooltip('Catálogo'));
+    await esperar(tester);
+    expect(find.textContaining('O catálogo está vazio'), findsOneWidget);
+
+    await tester.tap(find.text('Cadastrar habilidade'));
+    await esperar(tester);
+    await tester.enterText(find.widgetWithText(TextField, 'Nome'), 'Atirador');
+    await tester.pump();
+    await tester.enterText(find.widgetWithText(TextField, 'O que faz').first, 'Dano um passo acima.');
+    await tester.dragUntilVisible(find.text('Salvar no catálogo'), find.byType(ListView), const Offset(0, -300));
+    await tester.tap(find.text('Salvar no catálogo'));
+    await esperar(tester);
+
+    // De volta ao Catálogo, com a habilidade contada.
+    expect(find.text('Habilidades, poderes, traços, dádivas e fardos'), findsOneWidget);
+    final salva = (await db.select(db.entradasDoCatalogo).get()).single;
+    expect((salva.id, salva.origem), ('atirador', 'manual'));
+
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });

@@ -150,11 +150,15 @@ dívidas. Fica no banco local junto do personagem.
 
 ### Catálogo
 
-Fica em `assets/compendio/*.json`, fora do repositório público (está no
-`.gitignore`). Sem esses arquivos, o app usa `assets/compendio_exemplo/`, que
-tem só nomes e números: as raças com o que elas concedem, as habilidades da
-seção 3 e as armas e armaduras básicas. Os textos são resumos ou referências de
-página, para o jogador conferir no livro; o app não copia o texto dos livros.
+Fica no banco do celular (tabela `entradas_do_catalogo`, schema 5). Entra por
+três caminhos: o catálogo embutido no app (`assets/compendio/*.json`, fora do
+repositório público), um arquivo JSON ou XML importado pelo jogador
+([formato](formato-do-catalogo.md)) e o cadastro manual. O embutido é copiado
+quando o arquivo muda numa versão do app e nunca sobrescreve o que o jogador
+importou ou cadastrou. Os textos são resumos ou referências de página, para o
+jogador conferir no livro; o app não copia o texto dos livros.
+
+A tabela abaixo descreve o catálogo completo do Livro Básico e do Guia Avançado.
 
 | Parte | Conteúdo |
 |---|---|

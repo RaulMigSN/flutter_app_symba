@@ -68,7 +68,18 @@ class _EscolherDoCatalogoPageState<T> extends State<EscolherDoCatalogoPage<T>> {
             Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: widget.acaoExtra),
           Expanded(
             child: filtradas.isEmpty
-                ? const Center(child: Text('Nada encontrado.'))
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(
+                        widget.opcoes.isEmpty
+                            ? 'O catálogo ainda não tem nada aqui. Importe um arquivo ou cadastre à mão '
+                                'em Catálogo, na tela inicial.'
+                            : 'Nada encontrado.',
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  )
                 : ListView(
                     children: [
                       for (final g in grupos.entries) ...[
