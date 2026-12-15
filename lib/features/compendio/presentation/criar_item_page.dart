@@ -12,10 +12,13 @@ enum TipoDeItem {
   arma('Arma'),
   armadura('Armadura'),
   elixir('Elixir'),
-  comum('Item comum');
+  comum('Item comum', curto: 'Comum');
 
   final String rotulo;
-  const TipoDeItem(this.rotulo);
+
+  /// Para o seletor de tipo, onde quatro rótulos dividem a largura da tela.
+  final String curto;
+  const TipoDeItem(this.rotulo, {String? curto}) : curto = curto ?? rotulo;
 }
 
 /// Cria um item personalizado, salva no catálogo local e o devolve.
@@ -23,9 +26,14 @@ class CriarItemPage extends ConsumerStatefulWidget {
   final TipoDeItem tipoInicial;
   final List<TipoDeItem> tipos;
 
+  /// Aberto pela ficha: o item criado também entra no personagem. Pela tela
+  /// Catálogo, ele só vai para o catálogo.
+  final bool paraOPersonagem;
+
   const CriarItemPage({
     this.tipoInicial = TipoDeItem.comum,
     this.tipos = TipoDeItem.values,
+    this.paraOPersonagem = true,
     super.key,
   });
 
@@ -96,8 +104,18 @@ class _CriarItemPageState extends ConsumerState<CriarItemPage> {
         padding: const EdgeInsets.all(16),
         children: [
           if (widget.tipos.length > 1) ...[
+            // Sem o sinal de marcado e com pouca margem: os quatro tipos cabem
+            // na largura do celular sem quebrar as palavras ao meio.
             SegmentedButton<TipoDeItem>(
-              segments: [for (final t in widget.tipos) ButtonSegment(value: t, label: Text(t.rotulo))],
+              showSelectedIcon: false,
+              style: const ButtonStyle(
+                padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 4)),
+                visualDensity: VisualDensity.compact,
+              ),
+              segments: [
+                for (final t in widget.tipos)
+                  ButtonSegment(value: t, label: Text(t.curto, softWrap: false, overflow: TextOverflow.fade)),
+              ],
               selected: {_tipo},
               onSelectionChanged: (s) => setState(() => _tipo = s.single),
             ),
@@ -169,7 +187,10 @@ class _CriarItemPageState extends ConsumerState<CriarItemPage> {
               child: Text(_erro!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ),
           const SizedBox(height: 16),
-          FilledButton(onPressed: () => _salvar(qualidades), child: const Text('Criar e adicionar')),
+          FilledButton(
+            onPressed: () => _salvar(qualidades),
+            child: Text(widget.paraOPersonagem ? 'Criar e adicionar ao personagem' : 'Salvar no catálogo'),
+          ),
         ],
       ),
     );

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/di/providers.dart';
 import '../../personagem/presentation/widgets/componentes.dart';
 import 'compendio_providers.dart';
+import 'criar_artefato_page.dart';
 import 'criar_habilidade_page.dart';
 import 'criar_item_page.dart';
 
@@ -113,7 +114,22 @@ class CatalogoPage extends ConsumerWidget {
                 subtitulo: 'Arma, armadura, elixir ou item comum.',
                 fim: const Icon(Icons.edit_note),
                 onPressed: () async {
-                  await Navigator.push(context, MaterialPageRoute(builder: (_) => const CriarItemPage()));
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const CriarItemPage(paraOPersonagem: false)),
+                  );
+                  recarregarCatalogo(ref);
+                },
+              ),
+              BotaoDeLista(
+                titulo: 'Cadastrar artefato',
+                subtitulo: 'Com os poderes, a ação e a corrupção de cada um.',
+                fim: const Icon(Icons.edit_note),
+                onPressed: () async {
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const CriarArtefatoPage(paraOPersonagem: false)),
+                  );
                   recarregarCatalogo(ref);
                 },
               ),

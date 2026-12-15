@@ -68,8 +68,9 @@ três jeitos:
   mesmo id, ou com o mesmo nome e tipo de uma que já existe, atualiza a
   existente. O formato está em
   [docs/formato-do-catalogo.md](docs/formato-do-catalogo.md).
-- **Cadastrar à mão** uma habilidade, poder, ritual, traço, dádiva, fardo ou
-  item. Itens e artefatos também podem ser criados direto na ficha.
+- **Cadastrar à mão** uma habilidade, poder, ritual, traço, dádiva, fardo,
+  item ou artefato. Itens e artefatos também podem ser criados direto na
+  ficha; por ali, já entram no personagem.
 - **Embutido no app**, quando ele é gerado com o catálogo completo. Na
   primeira vez que o app abre, o catálogo é copiado para o banco do celular e
   fica lá, mesmo que uma versão futura do app venha sem ele. O que o jogador
