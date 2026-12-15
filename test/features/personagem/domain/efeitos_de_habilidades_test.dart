@@ -127,38 +127,38 @@ void main() {
   });
 
   test('Atirador, Arremessar Aço, Empunhadura Dupla e Haste sobem o dado um passo', () {
-    const arco = Arma(id: 'projetil_leve', nome: 'Projétil leve', categoria: CategoriaArma.projetil, dano: Dado(1, 8));
+    const projetil = Arma(id: 'projetil_leve', nome: 'Projétil leve', categoria: CategoriaArma.projetil, dano: Dado(1, 8));
     const arbalesta =
         Arma(id: 'projetil_pesado', nome: 'Projétil pesado', categoria: CategoriaArma.projetil, dano: Dado(1, 10, bonus: 1));
     const funda = Arma(id: 'funda', nome: 'Funda', categoria: CategoriaArma.projetil, dano: Dado(1, 6));
     const faca = Arma(id: 'faca', nome: 'Faca', categoria: CategoriaArma.arremesso, dano: Dado(1, 6));
     const acha = Arma(id: 'arma_pesada', nome: 'Arma pesada', categoria: CategoriaArma.pesada, dano: Dado(1, 10));
     final atirador = com({'atirador': _n});
-    expect(atirador.danoDe(arco).toString(), '1D10');
+    expect(atirador.danoDe(projetil).toString(), '1D10');
     expect(atirador.danoDe(arbalesta).toString(), '1D12+1');
     expect(atirador.danoDe(funda).toString(), '1D6');
-    expect(atirador.passosDeDano(arco), [('atirador', 1)]);
+    expect(atirador.passosDeDano(projetil), [('atirador', 1)]);
     expect(atirador.danoDe(faca).toString(), '1D6');
     expect(com({'arremessar_aco': _n}).danoDe(faca).toString(), '1D8');
     expect(com({'forca_da_empunhadura_dupla': _n}).danoDe(acha).toString(), '1D12');
     expect(com({'maestria_em_armas_de_haste': _n}).danoDe(bordao).toString(), '1D8');
-    expect(novoPersonagem().passosDeDano(arco), isEmpty);
+    expect(novoPersonagem().passosDeDano(projetil), isEmpty);
   });
 
   test('habilidade importada com outro id, mas com o nome certo, ainda sobe o passo', () {
-    const arco = Arma(id: 'projetil_leve', nome: 'Projétil leve', categoria: CategoriaArma.projetil, dano: Dado(1, 8));
+    const projetil = Arma(id: 'projetil_leve', nome: 'Projétil leve', categoria: CategoriaArma.projetil, dano: Dado(1, 8));
     const punhos = Arma(id: 'punhos', nome: 'Desarmado', categoria: CategoriaArma.desarmado, dano: Dado(1, 4));
     Personagem comNome(String id, String nome, NivelHabilidade nivel, [TipoHabilidade tipo = TipoHabilidade.habilidade]) =>
         novoPersonagem().copyWith(habilidades: [HabilidadeAprendida(Habilidade(id: id, nome: nome, tipo: tipo), nivel)]);
 
     final atirador = comNome('atirador_novato', 'Atirador', _n);
-    expect(atirador.danoDe(arco).toString(), '1D10');
-    expect(atirador.passosDeDano(arco), [('Atirador', 1)]);
+    expect(atirador.danoDe(projetil).toString(), '1D10');
+    expect(atirador.passosDeDano(projetil), [('Atirador', 1)]);
     // Os passos do traço Arma Natural seguem o nível, também pelo nome.
     final garras = comNome('garras_e_presas', 'Arma Natural', _a, TipoHabilidade.traco);
     expect(garras.danoDe(punhos).toString(), '1D8');
     // Um nome diferente não é confundido com a regra.
-    expect(comNome('atirador_de_elite', 'Atirador de Elite', _n).danoDe(arco).toString(), '1D8');
+    expect(comNome('atirador_de_elite', 'Atirador de Elite', _n).danoDe(projetil).toString(), '1D8');
     // A lista de habilidades continua comparando só o id.
     expect(atirador.habilidade('atirador'), isNull);
   });

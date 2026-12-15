@@ -1,9 +1,5 @@
-import 'dart:convert';
-import 'dart:io';
 
-import 'package:flutter_app_symba/core/dado.dart';
 import 'package:flutter_app_symba/core/json_enum.dart';
-import 'package:flutter_app_symba/features/compendio/data/arquivo_do_catalogo.dart';
 import 'package:flutter_app_symba/features/compendio/data/compendio_json.dart';
 import 'package:flutter_app_symba/features/compendio/domain/entities/enums.dart';
 import 'package:flutter_app_symba/features/compendio/domain/entities/item.dart';
@@ -12,18 +8,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../fixtures/catalogo_de_teste.dart';
 
-/// O catálogo completo fica fora do repositório. Sem ele, os testes que
-/// conferem o conteúdo dos livros são pulados e o resto usa o catálogo de
-/// teste.
-final temCatalogoCompleto = File('assets/compendio/habilidades.json').existsSync();
-final semCatalogo = temCatalogoCompleto ? false : 'catálogo completo ausente (assets/compendio)';
+/// Só o catálogo de teste, inventado. As conferências do catálogo completo
+/// ficam em test/local/, fora do Git, junto com o catálogo.
 
 void main() {
-  final itensJson = temCatalogoCompleto ? File('assets/compendio/itens.json').readAsStringSync() : itensDeTeste;
-  final habilidadesJson =
-      temCatalogoCompleto ? File('assets/compendio/habilidades.json').readAsStringSync() : habilidadesDeTeste;
-  final itens = {for (final i in CompendioJson.lerItens(itensJson)) i.id: i};
-
+  final itensJson = itensDeTeste;
   test('enums viram snake_case e voltam', () {
     expect(enumParaJson(TipoHabilidade.poderMistico), 'poder_mistico');
     expect(enumParaJson(CategoriaArma.umaMao), 'uma_mao');

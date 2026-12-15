@@ -60,3 +60,6 @@ coverage/
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Testes que conferem o catálogo completo (dados dos livros), só na máquina
+/test/local/
