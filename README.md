@@ -68,8 +68,8 @@ O app calcula o que fica escrito na ficha e impede o que o livro não permite:
   gastos.
 - Vida e corrupção: dano, cura e ajuste com histórico; desmaio ao chegar a 0;
   corrupção temporária e permanente, com estigma e aviso de abominação.
-- Raças: os traços, dádivas e fardos que cada raça recebe, e os traços
-  opcionais que ela pode comprar.
+- Raças: o que a raça dá de graça na criação e o que ela deixa comprar por
+  10 de Experiência. As raças vêm do catálogo, não do código.
 - **Dádivas e Fardos** (Guia Avançado): dádivas custam 5 de Experiência e
   fardos dão +5; combinações contraditórias são bloqueadas.
 - Habilidades que mudam a ficha, como Atributo Excepcional, Robusto,
@@ -81,11 +81,20 @@ A lista completa, com a página de cada regra e o que ficou de fora (e por
 quê), está em [docs/regras-dominio.md](docs/regras-dominio.md).
 
 ### Catálogo
-Habilidades, poderes, rituais, dádivas, fardos, traços, armas, armaduras,
-qualidades, elixires, itens e artefatos ficam guardados no celular, na tela
-**Catálogo** (ícone de livro na tela inicial). Dali o jogador importa um
-arquivo JSON ou XML, ou cadastra entradas à mão. Nada é duplicado: uma
+Raças, habilidades, poderes, rituais, dádivas, fardos, traços, armas,
+armaduras, qualidades, elixires, itens e artefatos ficam guardados no celular,
+na tela **Catálogo** (ícone de livro na tela inicial). Dali o jogador importa
+um arquivo JSON ou XML, ou cadastra entradas à mão. Nada é duplicado: uma
 entrada com o mesmo id, ou com o mesmo nome e tipo, atualiza a que já existe.
+
+### Conteúdo oficial e conteúdo caseiro
+O app foi feito para funcionar com o conteúdo oficial dos livros: as regras
+automáticas (custos, corrupção, dano, o que cada raça recebe) são pensadas e
+testadas para ele. Conteúdo **caseiro** (homebrew), como uma raça ou uma
+habilidade inventada pela mesa, também entra na ficha, e o app aplica o que
+foi cadastrado. Mas ele **não garante** que esse conteúdo funcione junto com
+as regras como o oficial funciona. Raças cadastradas no app ficam marcadas
+como caseiras.
 
 ## Como usar na sua mesa
 
@@ -159,6 +168,7 @@ Se você já tem os arquivos do catálogo da sua mesa, coloque-os em
 | `habilidades.json` | `habilidades` |
 | `itens.json` | `qualidades` e `itens` |
 | `artefatos.json` | `artefatos` |
+| `racas.json` | `racas` |
 
 Assim o catálogo já vem dentro do app e é copiado para o celular na primeira
 vez que ele abre. A pasta está no `.gitignore`, então esses arquivos nunca vão
@@ -183,8 +193,12 @@ continuam no celular, desde que a chave de assinatura seja a mesma.
 O catálogo pode ser montado de três jeitos, e eles se somam:
 
 - **Cadastrar à mão no app:** tela inicial → ícone de livro (**Catálogo**) →
-  **Cadastrar habilidade**, **Cadastrar item** ou **Cadastrar artefato**. Bom
-  para poucas entradas.
+  **Cadastrar habilidade**, **Cadastrar item**, **Cadastrar artefato** ou
+  **Cadastrar raça**. Bom para poucas entradas. Na raça, você diz o que ela dá
+  de graça (traços, dádivas e fardos), uma dádiva à escolha, se houver, e os
+  traços ou habilidades que ela deixa comprar por 10 de Experiência, o custo
+  de uma habilidade. Sem nenhuma raça no catálogo, a criação de personagem
+  pede para cadastrar ou importar uma.
 - **Importar um arquivo JSON ou XML:** tela **Catálogo** → **Importar
   arquivo**. Bom para o grupo todo: uma pessoa monta o arquivo e manda para os
   outros.
@@ -194,7 +208,7 @@ O catálogo pode ser montado de três jeitos, e eles se somam:
 
 Há um catálogo de exemplo nos dois formatos, com uma entrada de cada tipo
 (habilidade, poder místico, dádiva, fardo, qualidade, arma, armadura, elixir,
-item comum e artefato):
+item comum, artefato e raça):
 
 - [docs/exemplos/catalogo-da-mesa.json](docs/exemplos/catalogo-da-mesa.json)
 - [docs/exemplos/catalogo-da-mesa.xml](docs/exemplos/catalogo-da-mesa.xml)
@@ -208,8 +222,8 @@ ou `.xml`.
 
 #### Em JSON
 
-Um objeto com qualquer uma das listas `habilidades`, `qualidades`, `itens` e
-`artefatos`. Um arquivo só com `itens` também vale.
+Um objeto com qualquer uma das listas `habilidades`, `qualidades`, `itens`,
+`artefatos` e `racas`. Um arquivo só com `itens` também vale.
 
 ```json
 {
@@ -241,6 +255,16 @@ Um objeto com qualquer uma das listas `habilidades`, `qualidades`, `itens` e
         { "nome": "Luar", "acao": "livre", "corrupcao": "1D4", "descricao": "Ilumina como uma vela." }
       ]
     }
+  ],
+  "racas": [
+    {
+      "id": "povo_do_brejo",
+      "nome": "Povo do Brejo",
+      "descricao": "Gente das terras alagadas, de poucas palavras.",
+      "caseira": true,
+      "fixas": ["amigo_dos_corvos", "divida_com_o_bando"],
+      "opcionais": ["olho_de_rastreador"]
+    }
   ]
 }
 ```
@@ -268,6 +292,11 @@ em `<nivel>` e os poderes de um artefato em `<poder>`.
   <artefato id="amuleto_da_lua_velha" titulo="Amuleto da Lua Velha" menor="true">
     <poder nome="Luar" acao="livre" corrupcao="1D4">Ilumina como uma vela.</poder>
   </artefato>
+
+  <raca id="povo_do_brejo" nome="Povo do Brejo" caseira="true"
+        fixas="amigo_dos_corvos divida_com_o_bando" opcionais="olho_de_rastreador">
+    <descricao>Gente das terras alagadas, de poucas palavras.</descricao>
+  </raca>
 </catalogo>
 ```
 
@@ -285,6 +314,7 @@ em `<nivel>` e os poderes de um artefato em `<poder>`.
 | `peso` da armadura | `leve`, `media`, `pesada` |
 | Dados | `1D4`, `1D8`, `1D6+1` |
 | Preço | `preco_ortegas`, em ortegas: 1 táler = 10 xelins = 100 ortegas |
+| Raça | `fixas` (de graça), `escolha_entre` (dádivas, uma de graça), `opcionais` (traços ou habilidades por 10 XP cada) e `sem_corrupcao` (poderes que ela aprende sem corrupção): ids de habilidades do catálogo. `caseira: true` marca conteúdo caseiro. |
 
 Todos os campos, os obrigatórios e os opcionais, estão em
 [docs/formato-do-catalogo.md](docs/formato-do-catalogo.md).

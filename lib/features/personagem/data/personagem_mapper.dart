@@ -45,11 +45,13 @@ class CatalogoResolvido {
   final Map<String, Habilidade> habilidades;
   final Map<String, Item> itens;
   final Map<String, Artefato> artefatos;
+  final Map<String, Raca> racas;
 
   const CatalogoResolvido({
     required this.habilidades,
     required this.itens,
     required this.artefatos,
+    this.racas = const {},
   });
 }
 
@@ -61,7 +63,7 @@ abstract final class PersonagemMapper {
         jogadorId: p.jogadorId,
         nome: p.nome,
         ocupacao: Value(p.ocupacao),
-        raca: enumParaJson(p.raca),
+        raca: p.raca.id,
         arquetipo: Value(p.arquetipo == null ? null : enumParaJson(p.arquetipo!)),
         astuto: p.atributos.astuto,
         discreto: p.atributos.discreto,
@@ -161,7 +163,7 @@ abstract final class PersonagemMapper {
       jogadorId: r.jogadorId,
       nome: r.nome,
       ocupacao: r.ocupacao,
-      raca: enumDeJson(Raca.values, r.raca),
+      raca: c.racas[r.raca] ?? Raca.foraDoCatalogo(r.raca),
       arquetipo: enumDeJsonOuNulo(Arquetipo.values, r.arquetipo),
       perfil: perfilDeJson(jsonDecode(r.perfilJson) as Map<String, dynamic>, imagem: r.imagem),
       atributos: Atributos(

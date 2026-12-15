@@ -40,25 +40,6 @@ abstract final class RegrasSymbaroum {
   static const dadivasRecomendadas = 3;
   static const fardosRecomendados = 2;
 
-  /// O que cada raça recebe e o que pode comprar na criação.
-  ///
-  /// [ConcessaoRacial.fixas] vêm de graça: traços como Vida Longa e, com o
-  /// GAJ, as dádivas e fardos que antes eram traços (GAJ p. 48 e 50).
-  /// [ConcessaoRacial.opcionais] são traços que "custam uma habilidade" no
-  /// Livro Básico: o jogador decide se compra com a Experiência inicial.
-  static ConcessaoRacial concessoesDaRaca(Raca raca) => switch (raca) {
-        Raca.ambriano => const ConcessaoRacial(),
-        Raca.barbaro => const ConcessaoRacial(),
-        Raca.cambiante => const ConcessaoRacial(),
-        Raca.goblin => const ConcessaoRacial(),
-        Raca.ogro => const ConcessaoRacial(),
-        Raca.elfo => const ConcessaoRacial(),
-        Raca.anao => const ConcessaoRacial(),
-        Raca.humanoSequestrado => const ConcessaoRacial(),
-        Raca.troll => const ConcessaoRacial(),
-        Raca.mortoVivo => const ConcessaoRacial(),
-      };
-
   /// Pares que não podem ficar juntos. O GAJ não traz uma lista; são os
   /// pares cujas regras se contradizem: movimento rápido e lento, Testes de
   /// Morte com o melhor e com o pior de dois dados, a classe mais alta e
@@ -79,10 +60,13 @@ abstract final class RegrasSymbaroum {
   ///
   /// Traços de raça e traços monstruosos só vêm da própria raça, de
   /// Sangue Negro ou de Laço de Sangue (traço de outra raça).
+  /// [tracosDeRacas] são os traços opcionais de todas as raças do catálogo,
+  /// que Laço de Sangue deixa comprar.
   static String? impedimento(
     Habilidade nova, {
     required Raca raca,
     required Set<String> possui,
+    Set<String> tracosDeRacas = const {},
     Arquetipo? arquetipo,
     String ocupacao = '',
   }) {
@@ -101,10 +85,9 @@ abstract final class RegrasSymbaroum {
     final exige = exigencias[nova.id];
     if (exige != null && !possui.contains(exige)) return 'Exige o fardo ${_nomeDe(exige)}.';
     if (nova.tipo == TipoHabilidade.traco || nova.tipo == TipoHabilidade.tracoMonstruoso) {
-      final daRaca = concessoesDaRaca(raca);
-      final permitido = daRaca.opcionais.contains(nova.id) ||
+      final permitido = raca.opcionais.contains(nova.id) ||
           (possui.contains('sangue_negro') && tracosDoSangueNegro.contains(nova.id)) ||
-          (possui.contains('laco_de_sangue') && _tracosCompraveis.contains(nova.id));
+          (possui.contains('laco_de_sangue') && tracosDeRacas.contains(nova.id));
       if (!permitido) return 'Só pela raça, Sangue Negro ou Laço de Sangue.';
     }
     return null;
@@ -129,8 +112,6 @@ abstract final class RegrasSymbaroum {
     return b.toString();
   }
 
-  static final _tracosCompraveis = {for (final r in Raca.values) ...concessoesDaRaca(r).opcionais};
-
   static String _nomeDe(String id) => const {
         'pes_leves': 'Pés Leves',
         'lento': 'Lento',
@@ -150,9 +131,9 @@ abstract final class RegrasSymbaroum {
     return Dinheiro.inicial;
   }
 
-  /// Habilidades que a raça aprende sem corrupção.
-  static bool aprendeSemCorrupcao(Raca raca, String habilidadeId) =>
-      false;
+  /// Habilidades que a raça aprende sem corrupção ([Raca.semCorrupcao],
+  /// vindo do catálogo).
+  static bool aprendeSemCorrupcao(Raca raca, String habilidadeId) => raca.semCorrupcao.contains(habilidadeId);
 
   /// XP para subir ao [destino]: Adepto 20, Mestre 30 (LB).
   static int custoParaEvoluir(NivelHabilidade destino) => switch (destino) {
@@ -178,17 +159,4 @@ abstract final class RegrasSymbaroum {
   static const maosDisponiveis = 2;
 
   static int _metadeParaCima(int valor) => (valor + 1) ~/ 2;
-}
-
-/// O que vem com a raça (ids do catálogo): [fixas] sempre, uma entre
-/// [escolhaEntre] (quando a raça dá uma à escolha) e, se o jogador quiser,
-/// [opcionais] comprados por 10 de Experiência cada na criação.
-class ConcessaoRacial {
-  final List<String> fixas;
-  final List<String> escolhaEntre;
-  final List<String> opcionais;
-
-  const ConcessaoRacial({this.fixas = const [], this.escolhaEntre = const [], this.opcionais = const []});
-
-  bool get vazia => fixas.isEmpty && escolhaEntre.isEmpty && opcionais.isEmpty;
 }

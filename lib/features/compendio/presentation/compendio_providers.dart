@@ -4,6 +4,7 @@ import '../../../core/di/providers.dart';
 import '../domain/entities/artefato.dart';
 import '../domain/entities/habilidade.dart';
 import '../domain/entities/item.dart';
+import '../domain/entities/raca.dart';
 import '../domain/repositories/compendio_repository.dart';
 
 final habilidadesDoCatalogoProvider = FutureProvider<List<Habilidade>>(
@@ -19,6 +20,9 @@ final artefatosDoCatalogoProvider =
 final qualidadesDoCatalogoProvider =
     FutureProvider<List<Qualidade>>((ref) => ref.watch(compendioRepositoryProvider).qualidades());
 
+final racasDoCatalogoProvider =
+    FutureProvider<List<Raca>>((ref) => ref.watch(compendioRepositoryProvider).racas());
+
 final resumoDoCatalogoProvider =
     FutureProvider<ResumoDoCatalogo>((ref) => ref.watch(compendioRepositoryProvider).resumo());
 
@@ -28,5 +32,6 @@ void recarregarCatalogo(WidgetRef ref) {
   ref.invalidate(itensDoCatalogoProvider);
   ref.invalidate(artefatosDoCatalogoProvider);
   ref.invalidate(qualidadesDoCatalogoProvider);
+  ref.invalidate(racasDoCatalogoProvider);
   ref.invalidate(resumoDoCatalogoProvider);
 }

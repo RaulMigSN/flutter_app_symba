@@ -3,11 +3,11 @@ import 'dart:io';
 
 import 'package:flutter_app_symba/core/dado.dart';
 import 'package:flutter_app_symba/core/json_enum.dart';
+import 'package:flutter_app_symba/features/compendio/data/arquivo_do_catalogo.dart';
 import 'package:flutter_app_symba/features/compendio/data/compendio_json.dart';
 import 'package:flutter_app_symba/features/compendio/domain/entities/enums.dart';
 import 'package:flutter_app_symba/features/compendio/domain/entities/item.dart';
 import 'package:flutter_app_symba/features/personagem/domain/entities/raca_e_arquetipo.dart';
-import 'package:flutter_app_symba/features/personagem/domain/rules/regras_symbaroum.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../fixtures/catalogo_de_teste.dart';
@@ -29,6 +29,26 @@ void main() {
     expect(enumParaJson(CategoriaArma.umaMao), 'uma_mao');
     expect(enumDeJson(Tradicao.values, 'canto_do_troll'), Tradicao.cantoDoTroll);
     expect(() => enumDeJson(Tradicao.values, 'xamanismo'), throwsFormatException);
+  });
+
+  test('raça vai e volta do JSON, com a marca de caseira', () {
+    const r = Raca(
+      id: 'povo_do_vale',
+      nome: 'Povo do Vale',
+      descricao: 'Inventada.',
+      fixas: ['a'],
+      escolhaEntre: ['b', 'c'],
+      opcionais: ['d'],
+      semCorrupcao: ['d'],
+      caseira: true,
+    );
+    final volta = CompendioJson.racaDeJson(CompendioJson.racaParaJson(r));
+    expect(volta.fixas, ['a']);
+    expect(volta.escolhaEntre, ['b', 'c']);
+    expect(volta.opcionais, ['d']);
+    expect(volta.semCorrupcao, ['d']);
+    expect(volta.caseira, isTrue);
+    expect(CompendioJson.racaDeJson({'id': 'x', 'nome': 'X'}).caseira, isFalse);
   });
 
   test('item personalizado faz ida e volta pelo JSON', () {

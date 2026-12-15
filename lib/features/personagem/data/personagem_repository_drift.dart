@@ -97,6 +97,7 @@ class PersonagemRepositoryDrift implements PersonagemRepository {
       habilidades: {for (final h in await compendio.habilidades()) h.id: h},
       itens: {for (final i in await compendio.itens()) i.id: i},
       artefatos: {for (final a in await compendio.artefatos()) a.id: a},
+      racas: {for (final r in await compendio.racas()) r.id: r},
     );
     return PersonagemMapper.paraDominio(linhas, catalogo);
   }

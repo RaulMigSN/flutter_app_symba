@@ -10,6 +10,7 @@ import 'compendio_providers.dart';
 import 'criar_artefato_page.dart';
 import 'criar_habilidade_page.dart';
 import 'criar_item_page.dart';
+import 'criar_raca_page.dart';
 
 /// O catálogo guardado no aparelho: quanto tem e como aumentar, importando
 /// um arquivo JSON ou XML ou cadastrando à mão.
@@ -70,8 +71,8 @@ class CatalogoPage extends ConsumerWidget {
                 const Center(child: CircularProgressIndicator())
               else if (resumo.vazio)
                 const Text(
-                  'O catálogo está vazio. Importe um arquivo ou cadastre as habilidades e os itens '
-                  'que o personagem usa.',
+                  'O catálogo está vazio. Importe um arquivo ou cadastre as raças, as habilidades e os '
+                  'itens que o personagem usa.',
                 )
               else
                 ...comDivisores([
@@ -80,6 +81,7 @@ class CatalogoPage extends ConsumerWidget {
                     ('Itens', resumo.itens),
                     ('Qualidades de itens', resumo.qualidades),
                     ('Artefatos', resumo.artefatos),
+                    ('Raças', resumo.racas),
                   ])
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -134,6 +136,19 @@ class CatalogoPage extends ConsumerWidget {
                   recarregarCatalogo(ref);
                 },
               ),
+              BotaoDeLista(
+                titulo: 'Cadastrar raça',
+                subtitulo: 'O que ela dá de graça e o que pode comprar por 10 XP.',
+                fim: const Icon(Icons.edit_note),
+                onPressed: () async {
+                  await Navigator.push(context, MaterialPageRoute(builder: (_) => const CriarRacaPage()));
+                  recarregarCatalogo(ref);
+                },
+              ),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 6, 16, 4),
+                child: Text(avisoDeConteudoCaseiro),
+              ),
             ],
           ),
           PainelDeSecao(
@@ -142,13 +157,13 @@ class CatalogoPage extends ConsumerWidget {
             preenchimento: const EdgeInsets.fromLTRB(16, 10, 16, 12),
             children: [
               const Text(
-                'JSON: um objeto com as listas "habilidades", "qualidades", "itens" e "artefatos", '
+                'JSON: um objeto com as listas "habilidades", "qualidades", "itens", "artefatos" e "racas", '
                 'como os arquivos do catálogo do app. Pode ter só uma delas.',
               ),
               const SizedBox(height: 8),
               const Text(
                 'XML: tudo dentro de <catalogo>, uma tag por entrada (<habilidade>, <qualidade>, '
-                '<item>, <artefato>) com os mesmos campos como atributos. Os níveis vão em <nivel> '
+                '<item>, <artefato>, <raca>) com os mesmos campos como atributos. Os níveis vão em <nivel> '
                 'e os poderes de artefato em <poder>.',
               ),
               const SizedBox(height: 8),

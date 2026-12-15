@@ -41,4 +41,9 @@
     <descricao>Exemplo inventado: um disco de prata gasto, frio ao toque.</descricao>
     <poder nome="Luar" acao="livre" corrupcao="1D4" requisito="Saber ao menos um poder místico">Ilumina em volta como uma vela, por uma cena.</poder>
   </artefato>
+
+  <raca id="povo_do_brejo" nome="Povo do Brejo" caseira="true"
+        fixas="amigo_dos_corvos divida_com_o_bando" opcionais="olho_de_rastreador">
+    <descricao>Exemplo inventado: gente das terras alagadas, de poucas palavras.</descricao>
+  </raca>
 </catalogo>

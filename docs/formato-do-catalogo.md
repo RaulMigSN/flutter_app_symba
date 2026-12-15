@@ -6,8 +6,8 @@ habilidades, só itens ou tudo junto.
 
 ## Nada é duplicado
 
-Cada habilidade, traço, dádiva, item, qualidade ou artefato existe uma vez só
-no catálogo:
+Cada raça, habilidade, traço, dádiva, item, qualidade ou artefato existe uma
+vez só no catálogo:
 
 - Uma entrada com o `id` de uma que já existe **atualiza** essa entrada.
 - Uma entrada com outro `id`, mas com o **mesmo nome e o mesmo tipo** de uma
@@ -33,7 +33,7 @@ Escreva as descrições com suas palavras. Não copie o texto dos livros.
 
 Há um catálogo de exemplo completo nos dois formatos, com uma entrada de cada
 tipo (habilidade, poder místico, dádiva, fardo, qualidade, arma, armadura,
-elixir, item comum e artefato):
+elixir, item comum, artefato e raça):
 
 - [exemplos/catalogo-da-mesa.json](exemplos/catalogo-da-mesa.json)
 - [exemplos/catalogo-da-mesa.xml](exemplos/catalogo-da-mesa.xml)
@@ -43,8 +43,8 @@ dos livros. Copie um deles, troque pelas entradas da sua mesa e importe no app.
 
 ## JSON
 
-Um objeto com qualquer uma das listas `habilidades`, `qualidades`, `itens` e
-`artefatos`. Um arquivo só com `itens`, por exemplo, também vale.
+Um objeto com qualquer uma das listas `habilidades`, `qualidades`, `itens`,
+`artefatos` e `racas`. Um arquivo só com `itens`, por exemplo, também vale.
 
 ```json
 {
@@ -73,6 +73,16 @@ Um objeto com qualquer uma das listas `habilidades`, `qualidades`, `itens` e
       "menor": true,
       "poderes": [{ "nome": "Luar", "acao": "livre", "corrupcao": "1D4", "descricao": "Ilumina como uma vela." }]
     }
+  ],
+  "racas": [
+    {
+      "id": "povo_do_brejo",
+      "nome": "Povo do Brejo",
+      "descricao": "Gente das terras alagadas, de poucas palavras.",
+      "caseira": true,
+      "fixas": ["amigo_dos_corvos", "divida_com_o_bando"],
+      "opcionais": ["olho_de_rastreador"]
+    }
   ]
 }
 ```
@@ -80,11 +90,12 @@ Um objeto com qualquer uma das listas `habilidades`, `qualidades`, `itens` e
 ## XML
 
 Tudo dentro de `<catalogo>`. Cada entrada é uma tag (`<habilidade>`,
-`<qualidade>`, `<item>`, `<artefato>`), soltas ou agrupadas em `<habilidades>`,
-`<itens>` e assim por diante. Os campos podem ser atributos ou tags de texto,
-com os mesmos nomes do JSON. Os níveis vão em `<nivel>`, os poderes de
-artefato em `<poder>`, e as listas `tradicoes` e `qualidades` são separadas
-por espaço ou vírgula.
+`<qualidade>`, `<item>`, `<artefato>`, `<raca>`), soltas ou agrupadas em
+`<habilidades>`, `<itens>`, `<racas>` e assim por diante. Os campos podem ser
+atributos ou tags de texto, com os mesmos nomes do JSON. Os níveis vão em
+`<nivel>`, os poderes de artefato em `<poder>`, e as listas (`tradicoes`,
+`qualidades`, `fixas`, `escolha_entre`, `opcionais`, `sem_corrupcao`) são
+separadas por espaço ou vírgula.
 
 ```xml
 <catalogo>
@@ -98,6 +109,10 @@ por espaço ou vírgula.
   <artefato id="amuleto_da_lua_velha" titulo="Amuleto da Lua Velha" menor="true">
     <poder nome="Luar" acao="livre" corrupcao="1D4">Ilumina como uma vela.</poder>
   </artefato>
+  <raca id="povo_do_brejo" nome="Povo do Brejo" caseira="true"
+        fixas="amigo_dos_corvos divida_com_o_bando" opcionais="olho_de_rastreador">
+    <descricao>Gente das terras alagadas, de poucas palavras.</descricao>
+  </raca>
 </catalogo>
 ```
 
@@ -109,6 +124,7 @@ por espaço ou vírgula.
 | Qualidade | `id`, `nome` | `descricao`, `mistica`, `bonus_defesa` |
 | Item | `id`, `nome`, `tipo` | `descricao`, `preco_ortegas`, `qualidades` (ids); arma: `categoria`, `dano`, `maos`; armadura: `peso`, `protecao`, `obstrutiva`; elixir: `efeito` |
 | Artefato | `id`, `titulo` | `descricao`, `menor`, `poderes` (`nome`, `acao`, `corrupcao`, `requisito`, `descricao`) |
+| Raça | `id`, `nome` | `descricao`, `fonte`, `pagina`, `fixas`, `escolha_entre`, `opcionais`, `sem_corrupcao`, `caseira` |
 
 Valores aceitos:
 
@@ -122,6 +138,20 @@ Valores aceitos:
   `desarmado`, `curta`, `uma_mao`, `longa`, `pesada`, `arremesso`, `projetil`,
   `escudo`. `peso`: `leve`, `media`, `pesada`.
 - Dados como `1D8`, `1D6+1`. Preço em ortegas (1 táler = 100 ortegas).
+- Raça: as listas guardam ids de habilidades do catálogo. `fixas` vêm de graça
+  na criação (fardos dão +5 de Experiência); de `escolha_entre`, o jogador
+  escolhe uma dádiva de graça; `opcionais` são traços ou habilidades que o
+  jogador pode comprar na criação por 10 de Experiência cada, o custo de uma
+  habilidade; `sem_corrupcao` são poderes que a raça aprende sem ganhar
+  corrupção. Laço de Sangue deixa comprar os `opcionais` de qualquer raça.
+
+## Conteúdo oficial e conteúdo caseiro
+
+As regras automáticas do app são feitas para o conteúdo oficial dos livros.
+Conteúdo caseiro (homebrew) entra na ficha e o app aplica o que foi
+cadastrado, mas não garante que funcione junto com as regras como o oficial.
+Marque uma raça caseira com `caseira: true`; as raças cadastradas no app já
+vêm marcadas.
 
 Se uma entrada estiver errada, nada do arquivo é importado, e o app diz qual
 entrada e qual campo corrigir.

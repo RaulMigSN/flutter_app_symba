@@ -1,19 +1,5 @@
-/// Raças jogáveis do Livro Básico e do Guia Avançado do Jogador.
-enum Raca {
-  ambriano('Humano ambriano'),
-  barbaro('Humano bárbaro'),
-  cambiante('Cambiante'),
-  goblin('Goblin'),
-  ogro('Ogro'),
-  elfo('Elfo'),
-  anao('Anão'),
-  humanoSequestrado('Humano sequestrado'),
-  troll('Troll'),
-  mortoVivo('Morto-vivo');
-
-  final String rotulo;
-  const Raca(this.rotulo);
-}
+// As raças vêm do catálogo, não do código: veja compendio/domain/entities/raca.dart.
+export '../../../compendio/domain/entities/raca.dart';
 
 /// Arquétipos. O Caçador vem do Guia Avançado do Jogador.
 enum Arquetipo {

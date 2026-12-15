@@ -46,6 +46,12 @@ void main() {
       await tester.tap(find.text('Próximo: $proximo'));
       await esperar(tester);
       expect(find.textContaining(proximo), findsWidgets);
+      if (proximo == 'Raça') {
+        // As raças vêm do catálogo; sem escolher uma, não avança.
+        expect(find.text('Escolha uma raça para continuar.'), findsOneWidget);
+        await tester.tap(find.text('Povo do Vale'));
+        await esperar(tester);
+      }
     }
     await tester.tap(find.text('Criar personagem'));
     await esperar(tester);
@@ -122,6 +128,77 @@ void main() {
     expect(find.text('Habilidades, poderes, traços, dádivas e fardos'), findsOneWidget);
     final salva = (await db.select(db.entradasDoCatalogo).get()).single;
     expect((salva.id, salva.origem), ('atirador', 'manual'));
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('sem raças no catálogo: cadastra uma raça caseira na criação e cria o personagem', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        bancoProvider.overrideWithValue(db),
+        // Catálogo de teste sem o arquivo de raças.
+        leitorDeAssetProvider.overrideWithValue(
+          (c) => c.endsWith('racas.json') ? lerSemCatalogo(c) : lerCatalogoDeTeste(c),
+        ),
+      ],
+      child: const SymbaApp(),
+    ));
+    await esperar(tester);
+
+    await tester.tap(find.text('Criar meu primeiro personagem'));
+    await esperar(tester);
+    await tester.enterText(find.widgetWithText(TextField, 'Nome'), 'Tilda');
+    await tester.pump();
+    await tester.tap(find.text('Próximo: Raça'));
+    await esperar(tester);
+    expect(find.textContaining('O catálogo não tem raças'), findsOneWidget);
+    expect(find.text('Escolha uma raça para continuar.'), findsOneWidget);
+
+    // Cadastra a raça, com uma habilidade que ela deixa comprar por 10 XP.
+    await tester.tap(find.text('Cadastrar raça'));
+    await esperar(tester);
+    expect(find.textContaining('Conteúdo caseiro'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextField, 'Nome'), 'Povo do Vale');
+    await tester.pump();
+    await tester.dragUntilVisible(find.text('Pode comprar (10 XP cada)'), find.byType(ListView), const Offset(0, -200));
+    await tester.ensureVisible(find.byTooltip('Adicionar').at(2));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Adicionar').at(2));
+    await esperar(tester);
+    await tester.tap(find.text('Teurgia'));
+    await esperar(tester);
+    await tester.dragUntilVisible(find.text('Salvar no catálogo'), find.byType(ListView), const Offset(0, -300));
+    await tester.tap(find.text('Salvar no catálogo'));
+    await esperar(tester);
+
+    // Volta à criação com a raça escolhida e marcada como caseira.
+    expect(find.text('Povo do Vale (caseira)'), findsOneWidget);
+    expect(find.text('Escolha uma raça para continuar.'), findsNothing);
+    await tester.dragUntilVisible(find.widgetWithText(FilterChip, 'Teurgia'), find.byType(ListView).last,
+        const Offset(0, -200));
+    await tester.tap(find.widgetWithText(FilterChip, 'Teurgia'));
+    await esperar(tester);
+    for (final proximo in ['Arquétipo', 'Atributos', 'Revisão']) {
+      await tester.tap(find.text('Próximo: $proximo'));
+      await esperar(tester);
+    }
+    expect(find.text('Teurgia'), findsOneWidget); // na revisão, em "Da raça"
+    await tester.tap(find.text('Criar personagem'));
+    await esperar(tester);
+
+    final p = (await db.select(db.personagens).get()).single;
+    expect(p.raca, 'caseira_povo_do_vale');
+    final h = (await db.select(db.habilidadesAprendidas).get()).single;
+    expect((h.habilidadeId, h.daRaca), ('teurgia', true));
+    final xp = (await db.select(db.lancamentosXp).get()).fold(0, (soma, l) => soma + l.valor);
+    expect(xp, 40); // 50 iniciais menos 10 da habilidade da raça
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));

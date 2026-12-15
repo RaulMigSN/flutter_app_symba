@@ -29,6 +29,7 @@ class HabilidadesPage extends ConsumerWidget {
 
     Future<void> aprender({required String titulo, required bool Function(Habilidade) filtro}) async {
       final catalogo = (await ref.read(habilidadesDoCatalogoProvider.future)).where(filtro).toList();
+      final tracosDeRacas = {for (final r in await ref.read(racasDoCatalogoProvider.future)) ...r.opcionais};
       if (!context.mounted) return;
       final escolhida = await Navigator.push<Habilidade>(
         context,
@@ -56,6 +57,7 @@ class HabilidadesPage extends ConsumerWidget {
                     h,
                     raca: p.raca,
                     possui: p.idsDasHabilidades,
+                    tracosDeRacas: tracosDeRacas,
                     arquetipo: p.arquetipo,
                     ocupacao: p.ocupacao,
                   ),
@@ -74,7 +76,7 @@ class HabilidadesPage extends ConsumerWidget {
         }
         await mostrarResultado(
           context,
-          acoes.aprender(escolhida, escolha: escolha),
+          acoes.aprender(escolhida, escolha: escolha, tracosDeRacas: tracosDeRacas),
           sucesso: escolhida.tipo == TipoHabilidade.fardo
               ? '${p.nome} recebeu o fardo ${escolhida.nome} (+5 XP).'
               : '${p.nome} aprendeu ${escolhida.nome}.',

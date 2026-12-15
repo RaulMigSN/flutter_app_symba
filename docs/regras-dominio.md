@@ -85,10 +85,11 @@ No seletor, uma entrada bloqueada aparece apagada com o motivo.
 | Experiência inicial | 50 XP para escolher habilidades. | LB, GAJ |
 | Vitalidade inicial | Começa cheia. | LB |
 | Dinheiro inicial | 5 táleres. Pária começa com 5 xelins e Privilegiado com 50 táleres. | LB |
-| Raça e arquétipo | 10 raças do LB e do GAJ; arquétipo opcional. | LB, GAJ |
+| Raça e arquétipo | Raças vêm do catálogo (embutido, importado ou cadastrado à mão); o app não traz nenhuma no código. Arquétipo opcional. | LB, GAJ |
 | Passo a passo | Cinco passos (conceito, raça, arquétipo, atributos, revisão), cada um com a regra explicada; só avança quando o passo está válido. | — |
-| O que a raça dá de graça | O que a raça concede sem custo, mais uma dádiva à escolha quando houver. Fardo da raça dá +5 XP. | LB, GAJ |
-| O que a raça deixa comprar | Opcionais da raça, comprados na criação por 10 XP cada, o custo de uma habilidade. | LB, GAJ |
+| O que a raça dá de graça | O que a raça do catálogo lista em `fixas`, mais uma dádiva de `escolha_entre`, se houver. Fardo da raça dá +5 XP. | LB, GAJ |
+| O que a raça deixa comprar | Os `opcionais` da raça, traços ou habilidades, comprados na criação por 10 XP cada, o custo de uma habilidade. | LB, GAJ |
+| Raça caseira | Cadastrada pela mesa e marcada como caseira. O app aplica o que ela diz, sem garantir que funcione com as regras como o conteúdo oficial. | — |
 
 ### Vida
 
@@ -135,6 +136,7 @@ dívidas. Fica no banco local junto do personagem.
 |---|---|---|
 | Temporária e permanente | Somadas no total; a temporária zera ao encerrar a cena. | LB |
 | Aprender poder ou ritual | +1 permanente, exceto se for de uma tradição do personagem. Poderes de várias tradições contam todas. | LB |
+| Poderes da raça sem corrupção | O que a raça lista em `sem_corrupcao` não corrompe ao aprender. | GAJ |
 | Estigmas | Lista livre; a ficha avisa quando o personagem fica marcado. | LB |
 
 ### Equipamento, dinheiro e artefatos

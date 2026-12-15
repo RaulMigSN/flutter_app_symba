@@ -10,6 +10,21 @@ import 'package:flutter_app_symba/features/personagem/domain/entities/raca_e_arq
 
 final agora = DateTime(2026, 12, 11, 20);
 
+/// Raças inventadas para os testes (as dos livros vêm só do catálogo).
+const povoDoVale = Raca(id: 'povo_do_vale', nome: 'Povo do Vale');
+const filhosDaBruma = Raca(
+  id: 'filhos_da_bruma',
+  nome: 'Filhos da Bruma',
+  opcionais: ['pele_de_casca', 'olho_de_rastreador'],
+);
+const gentesDaPedra = Raca(
+  id: 'gentes_da_pedra',
+  nome: 'Gentes da Pedra',
+  fixas: ['memoria_de_pedra', 'paria'],
+  opcionais: ['eco_da_pedra'],
+  semCorrupcao: ['eco_da_pedra'],
+);
+
 /// Uma distribuição válida (soma 80, um único 15).
 const atributosTilda = Atributos(
   astuto: 13,
@@ -30,7 +45,7 @@ Personagem novoPersonagem({
       id: 'p1',
       jogadorId: 'j1',
       nome: 'Tilda',
-      raca: Raca.ogro,
+      raca: povoDoVale,
       atributos: atributos,
       agora: agora,
       regras: regras,

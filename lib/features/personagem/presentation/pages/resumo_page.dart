@@ -49,7 +49,7 @@ class ResumoPage extends ConsumerWidget {
       ('Histórico', f.historico),
       ('Objetivo pessoal', f.objetivoPessoal),
     ];
-    final esquerda = [('Raça', p.raca.rotulo), ...todos.sublist(0, 2).where(preenchido)];
+    final esquerda = [('Raça', p.raca.nome), ...todos.sublist(0, 2).where(preenchido)];
     final direita = [('Para gastar', '${xp.disponivel} de ${xp.totalGanho} XP'), ...todos.sublist(2, 4).where(preenchido)];
     final descricoes = todos.sublist(4).where(preenchido).toList();
     final faltaPerfil = !todos.every(preenchido);

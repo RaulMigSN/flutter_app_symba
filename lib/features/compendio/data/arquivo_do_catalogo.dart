@@ -9,7 +9,8 @@ enum TipoDeEntrada {
   habilidade('habilidades'),
   qualidade('qualidades'),
   item('itens'),
-  artefato('artefatos');
+  artefato('artefatos'),
+  raca('racas');
 
   /// Chave da lista no arquivo JSON.
   final String chave;
@@ -32,7 +33,7 @@ class ArquivoDoCatalogo {
       nomeDoArquivo.toLowerCase().endsWith('.xml') ? deXml(conteudo) : deJson(conteudo);
 
   /// O mesmo formato dos arquivos do catálogo: um objeto com qualquer uma
-  /// das listas `habilidades`, `qualidades`, `itens` e `artefatos`.
+  /// das listas `habilidades`, `qualidades`, `itens`, `artefatos` e `racas`.
   /// [aceitaVazio] vale para o catálogo embutido, que pode ter uma lista vazia.
   static ArquivoDoCatalogo deJson(String conteudo, {bool aceitaVazio = false}) {
     final Object? raiz;
@@ -92,8 +93,8 @@ class ArquivoDoCatalogo {
   }
 
   static const _inteiros = {'pagina', 'preco_ortegas', 'maos', 'obstrutiva', 'bonus_defesa'};
-  static const _logicos = {'acumulavel', 'mistica', 'menor', 'personalizado'};
-  static const _listas = {'tradicoes', 'qualidades'};
+  static const _logicos = {'acumulavel', 'mistica', 'menor', 'personalizado', 'caseira'};
+  static const _listas = {'tradicoes', 'qualidades', 'fixas', 'escolha_entre', 'opcionais', 'sem_corrupcao'};
 
   static Object _valor(String chave, String texto) {
     if (_inteiros.contains(chave)) {
@@ -141,7 +142,7 @@ class ArquivoDoCatalogo {
   }) {
     if (!aceitaVazio && entradas.values.every((l) => l.isEmpty)) {
       throw const FormatException(
-          'Nenhuma entrada encontrada. O arquivo precisa ter habilidades, qualidades, itens ou artefatos.');
+          'Nenhuma entrada encontrada. O arquivo precisa ter habilidades, qualidades, itens, artefatos ou raças.');
     }
     for (final MapEntry(key: tipo, value: lista) in entradas.entries) {
       for (final (i, j) in lista.indexed) {
@@ -156,6 +157,8 @@ class ArquivoDoCatalogo {
               CompendioJson.itemDeJson(j, const {});
             case TipoDeEntrada.artefato:
               CompendioJson.artefatoDeJson(j);
+            case TipoDeEntrada.raca:
+              CompendioJson.racaDeJson(j);
           }
         } catch (e) {
           final motivo = switch (e) {

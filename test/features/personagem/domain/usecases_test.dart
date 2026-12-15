@@ -1,6 +1,5 @@
 import 'package:flutter_app_symba/core/relogio_e_ids.dart';
 import 'package:flutter_app_symba/features/personagem/domain/entities/personagem.dart';
-import 'package:flutter_app_symba/features/personagem/domain/entities/raca_e_arquetipo.dart';
 import 'package:flutter_app_symba/features/personagem/domain/repositories/personagem_repository.dart';
 import 'package:flutter_app_symba/features/personagem/domain/usecases/alterar_personagem.dart';
 import 'package:flutter_app_symba/features/personagem/domain/usecases/criar_personagem.dart';
@@ -57,7 +56,7 @@ void main() {
   Future<Personagem> criar() async => (await CriarPersonagem(repo, ids, tempo)(
         jogadorId: 'j1',
         nome: 'Tilda',
-        raca: Raca.ogro,
+        raca: povoDoVale,
         atributos: atributosTilda,
       ))
           .valor;
@@ -72,7 +71,7 @@ void main() {
     final r = await CriarPersonagem(repo, ids, tempo)(
       jogadorId: 'j1',
       nome: 'Tilda',
-      raca: Raca.ogro,
+      raca: povoDoVale,
       atributos: atributosTilda.copyWith(astuto: 3),
     );
     expect(r.ok, isFalse);

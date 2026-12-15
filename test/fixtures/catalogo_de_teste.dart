@@ -45,12 +45,24 @@ final itensDeTeste = jsonEncode({
 
 final artefatosDeTeste = jsonEncode({'artefatos': <Object>[]});
 
+/// Raça inventada: as dos livros não ficam no repositório.
+final racasDeTeste = jsonEncode({
+  'racas': [
+    {
+      'id': 'povo_do_vale',
+      'nome': 'Povo do Vale',
+      'descricao': 'Raça inventada para os testes.',
+    },
+  ],
+});
+
 /// Leitor de assets com o catálogo de teste, como se o app tivesse sido
 /// gerado com ele embutido.
 Future<String> lerCatalogoDeTeste(String caminho) async => switch (caminho) {
       'assets/compendio/habilidades.json' => habilidadesDeTeste,
       'assets/compendio/itens.json' => itensDeTeste,
       'assets/compendio/artefatos.json' => artefatosDeTeste,
+      'assets/compendio/racas.json' => racasDeTeste,
       _ => throw StateError('Asset não encontrado: $caminho'),
     };
 

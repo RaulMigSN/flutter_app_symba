@@ -228,7 +228,7 @@ class _CartaoDePersonagem extends StatelessWidget {
                     Text(p.nome, style: tema.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
                     Text(
                       [
-                        p.raca.rotulo,
+                        p.raca.nome,
                         if (p.arquetipo != null) p.arquetipo!.rotulo,
                         if (p.ocupacao.isNotEmpty) p.ocupacao,
                       ].join(' · '),

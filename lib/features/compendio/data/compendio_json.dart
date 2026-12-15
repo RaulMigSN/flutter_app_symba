@@ -7,6 +7,7 @@ import '../domain/entities/artefato.dart';
 import '../domain/entities/enums.dart';
 import '../domain/entities/habilidade.dart';
 import '../domain/entities/item.dart';
+import '../domain/entities/raca.dart';
 
 /// Conversão entre o catálogo e JSON (snake_case).
 ///
@@ -161,6 +162,36 @@ abstract final class CompendioJson {
           Elixir e => {'tipo': 'elixir', 'efeito': e.efeito},
           ItemComum _ => {'tipo': 'comum'},
         },
+      };
+
+  // ===== Raças =====
+
+  static List<String> _lista(Object? v) => [for (final x in (v as List?) ?? const []) x as String];
+
+  static Raca racaDeJson(Map<String, dynamic> j) => Raca(
+        id: j['id'] as String,
+        nome: j['nome'] as String,
+        descricao: (j['descricao'] as String?) ?? '',
+        fonte: j['fonte'] as String?,
+        pagina: j['pagina'] as int?,
+        fixas: _lista(j['fixas']),
+        escolhaEntre: _lista(j['escolha_entre']),
+        opcionais: _lista(j['opcionais']),
+        semCorrupcao: _lista(j['sem_corrupcao']),
+        caseira: (j['caseira'] as bool?) ?? false,
+      );
+
+  static Map<String, dynamic> racaParaJson(Raca r) => {
+        'id': r.id,
+        'nome': r.nome,
+        if (r.descricao.isNotEmpty) 'descricao': r.descricao,
+        if (r.fonte != null) 'fonte': r.fonte,
+        if (r.pagina != null) 'pagina': r.pagina,
+        if (r.fixas.isNotEmpty) 'fixas': r.fixas,
+        if (r.escolhaEntre.isNotEmpty) 'escolha_entre': r.escolhaEntre,
+        if (r.opcionais.isNotEmpty) 'opcionais': r.opcionais,
+        if (r.semCorrupcao.isNotEmpty) 'sem_corrupcao': r.semCorrupcao,
+        if (r.caseira) 'caseira': true,
       };
 
   // ===== Artefatos =====

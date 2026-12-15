@@ -91,5 +91,15 @@
         }
       ]
     }
+  ],
+  "racas": [
+    {
+      "id": "povo_do_brejo",
+      "nome": "Povo do Brejo",
+      "descricao": "Exemplo inventado: gente das terras alagadas, de poucas palavras.",
+      "caseira": true,
+      "fixas": ["amigo_dos_corvos", "divida_com_o_bando"],
+      "opcionais": ["olho_de_rastreador"]
+    }
   ]
 }

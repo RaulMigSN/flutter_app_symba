@@ -1,6 +1,7 @@
 import '../entities/artefato.dart';
 import '../entities/habilidade.dart';
 import '../entities/item.dart';
+import '../entities/raca.dart';
 
 /// Quantas entradas o catálogo do aparelho tem, por tipo.
 class ResumoDoCatalogo {
@@ -8,10 +9,17 @@ class ResumoDoCatalogo {
   final int qualidades;
   final int itens;
   final int artefatos;
+  final int racas;
 
-  const ResumoDoCatalogo({this.habilidades = 0, this.qualidades = 0, this.itens = 0, this.artefatos = 0});
+  const ResumoDoCatalogo({
+    this.habilidades = 0,
+    this.qualidades = 0,
+    this.itens = 0,
+    this.artefatos = 0,
+    this.racas = 0,
+  });
 
-  bool get vazio => habilidades + qualidades + itens + artefatos == 0;
+  bool get vazio => habilidades + qualidades + itens + artefatos + racas == 0;
 }
 
 /// O que uma importação fez. Cada habilidade, traço, item ou artefato
@@ -44,6 +52,11 @@ abstract interface class CompendioRepository {
   Future<List<Artefato>> artefatos();
   Future<Artefato?> artefato(String id);
 
+  /// Raças jogáveis. O app não traz raças no código: sem catálogo, a lista
+  /// vem vazia.
+  Future<List<Raca>> racas();
+  Future<Raca?> raca(String id);
+
   Future<ResumoDoCatalogo> resumo();
 
   /// Importa um arquivo JSON ou XML (pelo [nomeDoArquivo]). Nada é
@@ -55,6 +68,9 @@ abstract interface class CompendioRepository {
 
   /// Habilidade, poder, ritual, traço, dádiva ou fardo cadastrado à mão.
   Future<void> salvarHabilidade(Habilidade habilidade);
+
+  /// Raça cadastrada à mão.
+  Future<void> salvarRaca(Raca raca);
 
   /// Itens e artefatos criados pelo jogador.
   Future<void> salvarItemPersonalizado(Item item);

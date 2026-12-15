@@ -83,8 +83,8 @@ class Personagem {
     Perfil perfil = const Perfil(),
     RegrasDaCampanha regras = const RegrasDaCampanha(),
 
-    /// Dádivas e fardos que a raça dá de graça (veja
-    /// `RegrasSymbaroum.concessoesDaRaca`). Fardos da raça também dão
+    /// Dádivas e fardos que a raça dá de graça ([Raca.fixas] e a escolhida
+    /// em [Raca.escolhaEntre]). Fardos da raça também dão
     /// 5 de Experiência, como diz o GAJ sobre o Pária (p. 56).
     List<Habilidade> concessoesRaciais = const [],
 
@@ -96,10 +96,9 @@ class Personagem {
     if (nome.trim().isEmpty) return const Falha('O personagem precisa de um nome.');
     final erros = atributos.validarCriacao();
     if (erros.isNotEmpty) return Falha(erros.join(' '));
-    final permitidos = RegrasSymbaroum.concessoesDaRaca(raca).opcionais;
     for (final h in opcionaisRaciais) {
-      if (!permitidos.contains(h.id)) {
-        return Falha('${raca.rotulo} não pode comprar ${h.nome} como traço da raça.');
+      if (!raca.opcionais.contains(h.id)) {
+        return Falha('${raca.nome} não pode comprar ${h.nome} como traço da raça.');
       }
     }
     final lancamentos = [
@@ -531,7 +530,14 @@ class Personagem {
   /// personagem dão 1 de Corrupção permanente.
   /// [escolha]: o atributo do Atributo Excepcional (uma das
   /// `Atributos.nomes`). Ele pode ser comprado de novo para outro atributo.
-  Resultado<Personagem> aprender(Habilidade nova, {required DateTime agora, String? escolha}) {
+  /// [tracosDeRacas]: os traços opcionais de todas as raças do catálogo,
+  /// que Laço de Sangue deixa comprar.
+  Resultado<Personagem> aprender(
+    Habilidade nova, {
+    required DateTime agora,
+    String? escolha,
+    Set<String> tracosDeRacas = const {},
+  }) {
     final excepcional = nova.id == EfeitosDeHabilidades.atributoExcepcional;
     if (excepcional && !Atributos.nomes.contains(escolha)) {
       return const Falha('Escolha qual atributo o Atributo Excepcional aumenta.');
@@ -550,7 +556,11 @@ class Personagem {
       return const Falha('Dádivas e Fardos estão desligados nesta campanha.');
     }
     final impedimento = RegrasSymbaroum.impedimento(nova,
-        raca: raca, possui: idsDasHabilidades, arquetipo: arquetipo, ocupacao: ocupacao);
+        raca: raca,
+        possui: idsDasHabilidades,
+        tracosDeRacas: tracosDeRacas,
+        arquetipo: arquetipo,
+        ocupacao: ocupacao);
     if (impedimento != null) return Falha('${nova.nome}: $impedimento');
 
     final custo = RegrasSymbaroum.custoParaAprender(nova.tipo);

@@ -49,7 +49,7 @@ void main() {
         id: 'x',
         jogadorId: 'j',
         nome: 'Teste',
-        raca: Raca.goblin,
+        raca: povoDoVale,
         atributos: atributosTilda.copyWith(discreto: 4, rapido: 15),
         agora: agora,
       );
@@ -61,7 +61,7 @@ void main() {
 
     test('recusa nome vazio', () {
       final r = Personagem.criar(
-          id: 'x', jogadorId: 'j', nome: '  ', raca: Raca.elfo, atributos: atributosTilda, agora: agora);
+          id: 'x', jogadorId: 'j', nome: '  ', raca: povoDoVale, atributos: atributosTilda, agora: agora);
       expect(erro(r), contains('nome'));
     });
   });
@@ -282,7 +282,7 @@ void main() {
           id: 'a1',
           jogadorId: 'j1',
           nome: 'Torvi',
-          raca: Raca.anao,
+          raca: gentesDaPedra,
           atributos: atributosTilda,
           agora: agora,
           regras: regras,
@@ -302,46 +302,58 @@ void main() {
       expect(p.experiencia.disponivel, 50);
     });
 
-    test('concessões de cada raça', () {
-    });
-
     Resultado<Personagem> cambiante(List<Habilidade> opcionais) => Personagem.criar(
           id: 'c1',
           jogadorId: 'j1',
           nome: 'Miro',
-          raca: Raca.cambiante,
+          raca: filhosDaBruma,
           atributos: atributosTilda,
           agora: agora,
           opcionaisRaciais: opcionais,
         );
 
     test('traço da raça é opcional e custa uma habilidade na criação', () {
-      const metamorfo = Habilidade(id: 'pele_de_casca', nome: 'Pele de Casca', tipo: TipoHabilidade.traco);
+      const pele = Habilidade(id: 'pele_de_casca', nome: 'Pele de Casca', tipo: TipoHabilidade.traco);
       expect(cambiante([]).valor.habilidades, isEmpty);
-      final p = cambiante([metamorfo]).valor;
+      final p = cambiante([pele]).valor;
       expect(p.habilidade('pele_de_casca')!.daRaca, isTrue);
       expect(p.experiencia.disponivel, 40);
     });
 
-    test('não compra traço opcional de outra raça', () {
-      const robusto = Habilidade(id: 'robusto', nome: 'Robusto', tipo: TipoHabilidade.traco);
-      expect(erro(cambiante([robusto])), contains('não pode comprar Robusto'));
+    test('a raça pode ligar uma habilidade comum, que custa 10 XP na criação', () {
+      const olho = Habilidade(id: 'olho_de_rastreador', nome: 'Olho de Rastreador', tipo: TipoHabilidade.habilidade);
+      final p = cambiante([olho]).valor;
+      expect(p.habilidade('olho_de_rastreador')!.daRaca, isTrue);
+      expect(p.experiencia.disponivel, 40);
     });
 
-    test('poder da raça sem corrupção não corrompe ela, mas corrompe os outros', () {
-      const retribuicao = Habilidade(
+    test('não compra traço opcional de outra raça', () {
+      const casco = Habilidade(id: 'casco_duro', nome: 'Casco Duro', tipo: TipoHabilidade.traco);
+      expect(erro(cambiante([casco])), contains('não pode comprar Casco Duro'));
+    });
+
+    test('poder que a raça aprende sem corrupção não corrompe ela, mas corrompe os outros', () {
+      const eco = Habilidade(
           id: 'eco_da_pedra', nome: 'Eco da Pedra', tipo: TipoHabilidade.poderMistico, tradicoes: [Tradicao.feiticaria]);
       final a = Personagem.criar(
         id: 'a2',
         jogadorId: 'j1',
         nome: 'Torvi',
-        raca: Raca.anao,
+        raca: gentesDaPedra,
         atributos: atributosTilda,
         agora: agora,
-        opcionaisRaciais: [retribuicao],
+        opcionaisRaciais: [eco],
       ).valor;
       expect(a.corrupcao.permanente, 0);
-      expect(novoPersonagem().aprender(retribuicao, agora: agora).valor.corrupcao.permanente, 1);
+      expect(novoPersonagem().aprender(eco, agora: agora).valor.corrupcao.permanente, 1);
+    });
+
+    test('Laço de Sangue compra traços das raças do catálogo', () {
+      const laco = Habilidade(id: 'laco_de_sangue', nome: 'Laço de Sangue', tipo: TipoHabilidade.dadiva);
+      const pele = Habilidade(id: 'pele_de_casca', nome: 'Pele de Casca', tipo: TipoHabilidade.traco);
+      final p = novoPersonagem().aprender(laco, agora: agora).valor;
+      expect(erro(p.aprender(pele, agora: agora)), contains('Só pela raça'));
+      expect(p.aprender(pele, agora: agora, tracosDeRacas: {...filhosDaBruma.opcionais}), isA<Sucesso<Personagem>>());
     });
 
     test('dádiva acumulável sobe de +1 a +3 por 5 de Experiência', () {
@@ -402,7 +414,7 @@ void main() {
         id: 'r1',
         jogadorId: 'j1',
         nome: 'Odila',
-        raca: Raca.ambriano,
+        raca: povoDoVale,
         atributos: atributosTilda,
         agora: agora,
         concessoesRaciais: [privilegiado],

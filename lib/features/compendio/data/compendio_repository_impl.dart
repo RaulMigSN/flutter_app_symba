@@ -8,6 +8,7 @@ import '../../../core/relogio_e_ids.dart';
 import '../domain/entities/artefato.dart';
 import '../domain/entities/habilidade.dart';
 import '../domain/entities/item.dart';
+import '../domain/entities/raca.dart';
 import '../domain/repositories/compendio_repository.dart';
 import 'arquivo_do_catalogo.dart';
 import 'compendio_json.dart';
@@ -40,7 +41,7 @@ class CompendioRepositoryImpl implements CompendioRepository {
   CompendioRepositoryImpl({required this.lerAsset, required this.db, required this.agora});
 
   static const pastaDoCatalogo = 'assets/compendio';
-  static const arquivosDoApp = ['habilidades.json', 'itens.json', 'artefatos.json'];
+  static const arquivosDoApp = ['habilidades.json', 'itens.json', 'artefatos.json', 'racas.json'];
 
   Future<void>? _copiaDoApp;
 
@@ -87,7 +88,7 @@ class CompendioRepositoryImpl implements CompendioRepository {
   /// têm o mesmo nome, mas tipos diferentes, e continuam separados.
   static String chaveDoNome(TipoDeEntrada tipo, Map<String, dynamic> j) => switch (tipo) {
         TipoDeEntrada.habilidade || TipoDeEntrada.item => '${j['tipo']}|${idDoNome('${j['nome']}')}',
-        TipoDeEntrada.qualidade => idDoNome('${j['nome']}'),
+        TipoDeEntrada.qualidade || TipoDeEntrada.raca => idDoNome('${j['nome']}'),
         TipoDeEntrada.artefato => idDoNome('${j['titulo']}'),
       };
 
@@ -193,11 +194,28 @@ class CompendioRepositoryImpl implements CompendioRepository {
       (await artefatos()).where((a) => a.id == id).firstOrNull;
 
   @override
+  Future<List<Raca>> racas() async =>
+      [for (final j in await _entradas(TipoDeEntrada.raca)) CompendioJson.racaDeJson(j)];
+
+  @override
+  Future<Raca?> raca(String id) async => (await racas()).where((r) => r.id == id).firstOrNull;
+
+  @override
+  Future<void> salvarRaca(Raca raca) async {
+    await _garantirCatalogoDoApp();
+    await _gravar(
+      ArquivoDoCatalogo({TipoDeEntrada.raca: [CompendioJson.racaParaJson(raca)]}),
+      OrigemDoCatalogo.manual,
+    );
+  }
+
+  @override
   Future<ResumoDoCatalogo> resumo() async => ResumoDoCatalogo(
         habilidades: (await _entradas(TipoDeEntrada.habilidade)).length,
         qualidades: (await _entradas(TipoDeEntrada.qualidade)).length,
         itens: (await itens()).length,
         artefatos: (await artefatos()).length,
+        racas: (await _entradas(TipoDeEntrada.raca)).length,
       );
 
   @override

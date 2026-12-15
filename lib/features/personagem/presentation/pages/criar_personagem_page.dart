@@ -5,6 +5,7 @@ import '../../../../core/movimento.dart';
 import '../../../../core/resultado.dart';
 import '../../../compendio/domain/entities/enums.dart';
 import '../../../compendio/presentation/compendio_providers.dart';
+import '../../../compendio/presentation/criar_raca_page.dart';
 import '../../domain/entities/atributos.dart';
 import '../../domain/entities/raca_e_arquetipo.dart';
 import '../../domain/rules/regras_symbaroum.dart';
@@ -56,20 +57,6 @@ const _passos = <_Passo>[
   ),
 ];
 
-/// Resumos próprios de cada raça, para ajudar na escolha.
-const _sobreARaca = <Raca, String>{
-  Raca.ambriano: '',
-  Raca.barbaro: '',
-  Raca.cambiante: '',
-  Raca.goblin: '',
-  Raca.ogro: '',
-  Raca.elfo: '',
-  Raca.anao: '',
-  Raca.humanoSequestrado: '',
-  Raca.troll: '',
-  Raca.mortoVivo: '',
-};
-
 const _sobreOArquetipo = <Arquetipo, String>{
   Arquetipo.guerreiro: 'Luta na linha de frente e protege o grupo.',
   Arquetipo.mistico: 'Poderes e rituais, ao preço da corrupção.',
@@ -94,7 +81,8 @@ class _CriarPersonagemPageState extends ConsumerState<CriarPersonagemPage> {
   final _ocupacao = TextEditingController();
   final _paginas = PageController();
   int _passo = 0;
-  Raca _raca = Raca.ambriano;
+  /// As raças vêm do catálogo; sem nenhuma escolhida, não avança.
+  Raca? _raca;
   Arquetipo? _arquetipo;
   bool _salvando = false;
 
@@ -131,13 +119,15 @@ class _CriarPersonagemPageState extends ConsumerState<CriarPersonagemPage> {
   }
 
   List<String> get _concessoesEscolhidas {
-    final c = RegrasSymbaroum.concessoesDaRaca(_raca);
+    final c = _raca;
+    if (c == null) return const [];
     return [...c.fixas, if (c.escolhaEntre.isNotEmpty) _escolhaRacial ?? c.escolhaEntre.first];
   }
 
   /// O que impede de avançar no passo atual (nulo se pode avançar).
   String? get _pendencia => switch (_passo) {
         0 when _nome.text.trim().isEmpty => 'Dê um nome ao personagem para continuar.',
+        1 when _raca == null => 'Escolha uma raça para continuar.',
         3 when _atributos.validarCriacao().isNotEmpty => _atributos.validarCriacao().first,
         _ => null,
       };
@@ -161,7 +151,7 @@ class _CriarPersonagemPageState extends ConsumerState<CriarPersonagemPage> {
     final catalogo = {for (final h in await ref.read(habilidadesDoCatalogoProvider.future)) h.id: h};
     final r = await ref.read(novoPersonagemProvider)(
       nome: _nome.text,
-      raca: _raca,
+      raca: _raca!,
       atributos: _atributos,
       ocupacao: _ocupacao.text.trim(),
       arquetipo: _arquetipo,
@@ -312,30 +302,65 @@ class _CriarPersonagemPageState extends ConsumerState<CriarPersonagemPage> {
         ),
       ];
 
-  List<Widget> _escolhaDaRaca() => [
+  void _escolherRaca(Raca? r) => setState(() {
+        _raca = r;
+        _escolhaRacial = null;
+        _opcionaisRaciais.clear();
+      });
+
+  Future<void> _cadastrarRaca() async {
+    final nova = await Navigator.push<Raca>(context, MaterialPageRoute(builder: (_) => const CriarRacaPage()));
+    if (nova != null) _escolherRaca(nova);
+  }
+
+  List<Widget> _escolhaDaRaca() {
+    final racas = ref.watch(racasDoCatalogoProvider).valueOrNull;
+    final raca = _raca;
+    return [
+      if (racas == null)
+        const Center(child: CircularProgressIndicator())
+      else if (racas.isEmpty)
+        const Text(
+          'O catálogo não tem raças. O app não traz as raças dos livros: importe um arquivo '
+          'de catálogo com elas (na tela Catálogo) ou cadastre a raça aqui.',
+        )
+      else
         RadioGroup<Raca>(
-          groupValue: _raca,
-          onChanged: (r) => setState(() {
-            _raca = r!;
-            _escolhaRacial = null;
-            _opcionaisRaciais.clear();
-          }),
+          groupValue: raca,
+          onChanged: _escolherRaca,
           child: Column(
             children: [
               ...comDivisores([
-                for (final r in Raca.values)
+                for (final r in racas)
                   RadioListTile<Raca>(
                     value: r,
                     contentPadding: EdgeInsets.zero,
-                    title: Text(r.rotulo),
-                    subtitle: Text(_sobreARaca[r]!),
+                    title: Text(r.caseira ? '${r.nome} (caseira)' : r.nome),
+                    subtitle: switch ([if (r.descricao.isNotEmpty) r.descricao, ?r.referencia].join(' · ')) {
+                      '' => null,
+                      final t => Text(t),
+                    },
                   ),
               ]),
             ],
           ),
         ),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          icon: const Icon(Icons.add),
+          label: const Text('Cadastrar raça'),
+          onPressed: _cadastrarRaca,
+        ),
+      ),
+      if (raca != null) ...[
+        if (raca.caseira)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(avisoDeConteudoCaseiro, style: Theme.of(context).textTheme.bodySmall),
+          ),
         _ConcessoesDaRaca(
-          raca: _raca,
+          raca: raca,
           escolha: _escolhaRacial,
           onEscolher: (id) => setState(() => _escolhaRacial = id),
           opcionais: _opcionaisRaciais,
@@ -343,7 +368,9 @@ class _CriarPersonagemPageState extends ConsumerState<CriarPersonagemPage> {
             () => _opcionaisRaciais.contains(id) ? _opcionaisRaciais.remove(id) : _opcionaisRaciais.add(id),
           ),
         ),
-      ];
+      ],
+    ];
+  }
 
   List<Widget> _escolhaDoArquetipo() => [
         RadioGroup<Arquetipo?>(
@@ -458,7 +485,7 @@ class _CriarPersonagemPageState extends ConsumerState<CriarPersonagemPage> {
     return [
       CampoRotulado('Nome', _nome.text.trim()),
       CampoRotulado('Ocupação', _ocupacao.text.trim(), ocultarVazio: true),
-      CampoRotulado('Raça', _raca.rotulo),
+      CampoRotulado('Raça', _raca?.nome ?? ''),
       CampoRotulado('Arquétipo', _arquetipo?.rotulo ?? 'Nenhum por enquanto'),
       if (daRaca.isNotEmpty) CampoRotulado('Da raça', daRaca.join(', ')),
       CampoRotulado(
@@ -503,8 +530,10 @@ class _ConcessoesDaRaca extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final concessao = RegrasSymbaroum.concessoesDaRaca(raca);
-    if (concessao.vazia) return const SizedBox(height: 12);
+    final concessao = raca;
+    if (concessao.fixas.isEmpty && concessao.escolhaEntre.isEmpty && concessao.opcionais.isEmpty) {
+      return const SizedBox(height: 12);
+    }
     final catalogo = {
       for (final h in ref.watch(habilidadesDoCatalogoProvider).valueOrNull ?? const []) h.id: h,
     };
@@ -512,6 +541,7 @@ class _ConcessoesDaRaca extends ConsumerWidget {
     String tipo(String id) => switch (catalogo[id]?.tipo) {
           TipoHabilidade.fardo => 'fardo, +5 XP',
           TipoHabilidade.dadiva => 'dádiva',
+          null => 'fora do catálogo',
           _ => 'traço',
         };
     final rotulo = Theme.of(context).textTheme.labelSmall?.copyWith(

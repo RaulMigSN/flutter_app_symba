@@ -6,6 +6,7 @@ import 'package:flutter_app_symba/core/database/app_database.dart';
 import 'package:flutter_app_symba/features/compendio/data/compendio_repository_impl.dart';
 import 'package:flutter_app_symba/features/compendio/domain/entities/enums.dart';
 import 'package:flutter_app_symba/features/compendio/domain/entities/habilidade.dart';
+import 'package:flutter_app_symba/features/compendio/domain/entities/raca.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../fixtures/catalogo_de_teste.dart';
@@ -114,13 +115,27 @@ void main() {
   test('os exemplos de docs/exemplos importam, em JSON e em XML, com o mesmo conteúdo', () async {
     final r = repo(lerSemCatalogo);
     final json = await r.importar('catalogo-da-mesa.json', File('docs/exemplos/catalogo-da-mesa.json').readAsStringSync());
-    expect((json.novas, json.atualizadas), (10, 0));
+    expect((json.novas, json.atualizadas), (11, 0));
     final resumo = await r.resumo();
-    expect((resumo.habilidades, resumo.qualidades, resumo.itens, resumo.artefatos), (4, 1, 4, 1));
+    expect((resumo.habilidades, resumo.qualidades, resumo.itens, resumo.artefatos, resumo.racas), (4, 1, 4, 1, 1));
     // O XML traz as mesmas entradas: só atualiza.
     final xml = await r.importar('catalogo-da-mesa.xml', File('docs/exemplos/catalogo-da-mesa.xml').readAsStringSync());
-    expect((xml.novas, xml.atualizadas), (0, 10));
+    expect((xml.novas, xml.atualizadas), (0, 11));
     expect((await r.artefatos()).single.poderes.single.nome, 'Luar');
+    final raca = (await r.racas()).single;
+    expect(raca.fixas, ['amigo_dos_corvos', 'divida_com_o_bando']);
+    expect(raca.opcionais, ['olho_de_rastreador']);
+    expect(raca.caseira, isTrue);
+  });
+
+  test('sem catálogo não há raças; a raça cadastrada à mão fica no catálogo como caseira', () async {
+    final r = repo(lerSemCatalogo);
+    expect(await r.racas(), isEmpty);
+    await r.salvarRaca(const Raca(id: 'caseira_povo_do_vale', nome: 'Povo do Vale', opcionais: ['x'], caseira: true));
+    final lida = (await r.raca('caseira_povo_do_vale'))!;
+    expect(lida.opcionais, ['x']);
+    expect(lida.caseira, isTrue);
+    expect((await r.resumo()).racas, 1);
   });
 
   test('cadastro manual com o nome de uma entrada existente atualiza essa entrada', () async {
