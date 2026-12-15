@@ -67,6 +67,12 @@ O catálogo traz o nome, os números de jogo, um resumo curto e a página do liv
 onde está a regra. **Não reproduz o texto dos livros**: para as regras completas
 é preciso ter os livros.
 
+O catálogo completo **não fica neste repositório**. Quem clona o projeto recebe
+só um catálogo de exemplo, em `assets/compendio_exemplo/`, com nomes e números
+suficientes para o app rodar e os testes passarem. Quem tem o catálogo completo
+coloca os arquivos `habilidades.json`, `itens.json` e `artefatos.json` em
+`assets/compendio/`, pasta que o Git ignora; o app passa a usá-los sozinho.
+
 ## Privacidade
 
 - As fichas ficam num banco SQLite dentro do app, no celular.
@@ -91,6 +97,9 @@ Para rodar os testes:
 flutter test
 ```
 
+Sem o catálogo completo em `assets/compendio/`, os testes que conferem o
+conteúdo dos livros aparecem como pulados; os outros rodam com o exemplo.
+
 O código gerado do banco (`*.g.dart`) já está no repositório. Se você mudar as
 tabelas, gere de novo:
 
@@ -109,7 +118,8 @@ lib/
       domain/           entidades e regras do jogo, sem Flutter
       data/             banco local (Drift)
       presentation/     telas e componentes
-assets/compendio/       catálogo em JSON
+assets/compendio/       catálogo completo em JSON (fora do Git)
+assets/compendio_exemplo/  catálogo de exemplo, usado sem o completo
 assets/icone/           ícone do app (desenhado em tool/icone)
 docs/                   regras aplicadas e análises
 test/                   testes de regras, banco e telas
@@ -135,7 +145,7 @@ Encontrou uma falha? Use o
 do GitHub em vez de uma issue pública.
 
 O repositório não guarda segredos: chaves de assinatura, arquivos `.env`,
-bancos de dados e PDFs estão no `.gitignore`.
+bancos de dados, PDFs e o catálogo completo estão no `.gitignore`.
 
 ## Licença
 

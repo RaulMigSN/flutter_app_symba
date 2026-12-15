@@ -51,6 +51,11 @@ local.properties
 *.db
 coverage/
 
+# Catálogo completo do jogo: fica só no computador, fora do repositório público.
+# O app usa assets/compendio_exemplo/ quando ele não existe.
+/assets/compendio/*
+!/assets/compendio/.gitkeep
+
 # Android Studio will place build artifacts here
 /android/app/debug
 /android/app/profile

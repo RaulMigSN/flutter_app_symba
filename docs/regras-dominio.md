@@ -150,7 +150,10 @@ dívidas. Fica no banco local junto do personagem.
 
 ### Catálogo
 
-Fica em `assets/compendio/*.json`. Os textos são resumos ou referências de
+Fica em `assets/compendio/*.json`, fora do repositório público (está no
+`.gitignore`). Sem esses arquivos, o app usa `assets/compendio_exemplo/`, que
+tem só nomes e números: as raças com o que elas concedem, as habilidades da
+seção 3 e as armas e armaduras básicas. Os textos são resumos ou referências de
 página, para o jogador conferir no livro; o app não copia o texto dos livros.
 
 | Parte | Conteúdo |

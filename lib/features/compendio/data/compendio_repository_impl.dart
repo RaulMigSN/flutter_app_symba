@@ -14,6 +14,10 @@ typedef LeitorDeAsset = Future<String> Function(String caminho);
 
 /// Catálogo oficial vindo de `assets/compendio` + itens e artefatos
 /// personalizados do banco local.
+///
+/// O catálogo completo não fica no repositório público. Sem ele (um clone
+/// novo, por exemplo), o app usa o catálogo de exemplo de
+/// `assets/compendio_exemplo`, só com nomes e números.
 class CompendioRepositoryImpl implements CompendioRepository {
   final LeitorDeAsset lerAsset;
   final AppDatabase db;
@@ -21,9 +25,17 @@ class CompendioRepositoryImpl implements CompendioRepository {
 
   CompendioRepositoryImpl({required this.lerAsset, required this.db, required this.agora});
 
-  static const caminhoHabilidades = 'assets/compendio/habilidades.json';
-  static const caminhoItens = 'assets/compendio/itens.json';
-  static const caminhoArtefatos = 'assets/compendio/artefatos.json';
+  static const pastaDoCatalogo = 'assets/compendio';
+  static const pastaDeExemplo = 'assets/compendio_exemplo';
+
+  /// Lê um arquivo do catálogo completo ou, se ele não existir, do exemplo.
+  Future<String> _ler(String arquivo) async {
+    try {
+      return await lerAsset('$pastaDoCatalogo/$arquivo');
+    } catch (_) {
+      return lerAsset('$pastaDeExemplo/$arquivo');
+    }
+  }
 
   List<Habilidade>? _habilidades;
   List<Item>? _itensOficiais;
@@ -32,7 +44,7 @@ class CompendioRepositoryImpl implements CompendioRepository {
 
   @override
   Future<List<Habilidade>> habilidades() async =>
-      _habilidades ??= CompendioJson.lerHabilidades(await lerAsset(caminhoHabilidades));
+      _habilidades ??= CompendioJson.lerHabilidades(await _ler('habilidades.json'));
 
   @override
   Future<Habilidade?> habilidade(String id) async =>
@@ -40,10 +52,10 @@ class CompendioRepositoryImpl implements CompendioRepository {
 
   @override
   Future<List<Qualidade>> qualidades() async =>
-      _qualidades ??= CompendioJson.lerQualidades(await lerAsset(caminhoItens));
+      _qualidades ??= CompendioJson.lerQualidades(await _ler('itens.json'));
 
   Future<List<Item>> _oficiais() async => _itensOficiais ??=
-      CompendioJson.lerItens(await lerAsset(caminhoItens), qualidades: await qualidades());
+      CompendioJson.lerItens(await _ler('itens.json'), qualidades: await qualidades());
 
   Future<List<Item>> _personalizados() async {
     final porId = {for (final q in await qualidades()) q.id: q};
@@ -65,7 +77,7 @@ class CompendioRepositoryImpl implements CompendioRepository {
   @override
   Future<List<Artefato>> artefatos() async {
     final oficiais = _artefatosOficiais ??= [
-      for (final a in (jsonDecode(await lerAsset(caminhoArtefatos)) as Map<String, dynamic>)['artefatos'] as List)
+      for (final a in (jsonDecode(await _ler('artefatos.json')) as Map<String, dynamic>)['artefatos'] as List)
         CompendioJson.artefatoDeJson(a as Map<String, dynamic>),
     ];
     final rows = await (db.select(db.artefatosPersonalizados)

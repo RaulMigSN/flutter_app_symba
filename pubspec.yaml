@@ -34,7 +34,9 @@ flutter:
   uses-material-design: true
 
   assets:
+    # Catálogo completo: fora do Git (veja o README). Sem ele, vale o exemplo.
     - assets/compendio/
+    - assets/compendio_exemplo/
 
 # Ícone do app: desenho original em tool/icone (dart run flutter_launcher_icons).
 flutter_launcher_icons:
