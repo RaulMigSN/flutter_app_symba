@@ -18,14 +18,16 @@ conta, não tem servidor e não precisa de internet.
 ## Sobre o projeto
 
 Este é um projeto **feito para estudos**. A ideia foi praticar
-desenvolvimento mobile com Flutter num problema real: a ficha de papel da minha
-mesa de Symbaroum, cheia de contas que mudam a cada sessão (Vitalidade,
-corrupção, Experiência, dano das armas).
+desenvolvimento mobile com Flutter num problema real da minha mesa de
+Symbaroum: a ficha de papel.
 
 O intuito:
 
-- **Para a mesa:** cada jogador leva a ficha no celular, com as regras do
-  livro já aplicadas, e o grupo para de refazer contas no meio da sessão.
+- **Para a mesa:** para o jogador que esquece a ficha em casa ou que não gosta
+  de usar muito papel, a ficha fica sempre no celular. O app também facilita a
+  criação de personagens, com um passo a passo que explica cada etapa. Ele não
+  substitui as contas da mesa: várias delas continuam sendo feitas pelo
+  jogador, como na ficha de papel.
 - **Para estudo:** exercitar arquitetura em camadas, regras de negócio
   testáveis sem interface, banco local, gerenciamento de estado e testes
   automatizados.
