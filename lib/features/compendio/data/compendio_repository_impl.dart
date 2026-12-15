@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/id_do_nome.dart';
 import '../../../core/relogio_e_ids.dart';
 import '../domain/entities/artefato.dart';
 import '../domain/entities/habilidade.dart';
@@ -81,39 +82,65 @@ class CompendioRepositoryImpl implements CompendioRepository {
     return '${conteudo.length}-${h.toRadixString(16)}';
   }
 
-  /// Grava as entradas. O catálogo do app não sobrescreve o que o jogador
-  /// importou ou cadastrou; importar e cadastrar sobrescrevem tudo.
-  Future<int> _gravar(ArquivoDoCatalogo arquivo, String origem) async {
-    final protegidos = origem == OrigemDoCatalogo.app
-        ? {
-            for (final r in await (db.select(db.entradasDoCatalogo)
-                  ..where((t) => t.origem.isNotValue(OrigemDoCatalogo.app)))
-                .get())
-              (r.tipo, r.id),
-          }
-        : const <(String, String)>{};
-    var gravadas = 0;
+  /// O que torna duas entradas a mesma, além do id: o nome (ou título)
+  /// dentro do mesmo tipo. Laço de Sangue dádiva e Laço de Sangue ritual
+  /// têm o mesmo nome, mas tipos diferentes, e continuam separados.
+  static String chaveDoNome(TipoDeEntrada tipo, Map<String, dynamic> j) => switch (tipo) {
+        TipoDeEntrada.habilidade || TipoDeEntrada.item => '${j['tipo']}|${idDoNome('${j['nome']}')}',
+        TipoDeEntrada.qualidade => idDoNome('${j['nome']}'),
+        TipoDeEntrada.artefato => idDoNome('${j['titulo']}'),
+      };
+
+  /// Grava as entradas sem duplicar nada: uma entrada com o id de outra, ou
+  /// com o mesmo nome e tipo, atualiza a existente e fica com o id dela;
+  /// repetidas no mesmo arquivo viram uma só (vale a última). O catálogo do
+  /// app não sobrescreve o que o jogador importou ou cadastrou; importar e
+  /// cadastrar sobrescrevem tudo.
+  Future<ResultadoDaImportacao> _gravar(ArquivoDoCatalogo arquivo, String origem) async {
+    var novas = 0, atualizadas = 0, repetidas = 0;
+    final linhas = <EntradasDoCatalogoCompanion>[];
+    for (final tipo in TipoDeEntrada.values) {
+      final lista = arquivo.de(tipo);
+      if (lista.isEmpty) continue;
+      final existentes = await (db.select(db.entradasDoCatalogo)
+            ..where((t) => t.tipo.equals(tipo.name) & t.excluidoEm.isNull()))
+          .get();
+      final ids = {for (final r in existentes) r.id};
+      final protegidos = {
+        if (origem == OrigemDoCatalogo.app)
+          for (final r in existentes)
+            if (r.origem != OrigemDoCatalogo.app) r.id,
+      };
+      final idPeloNome = {
+        for (final r in existentes) chaveDoNome(tipo, jsonDecode(r.json) as Map<String, dynamic>): r.id,
+      };
+      // Pelo id final, na ordem do arquivo; a última repetida vence.
+      final doArquivo = <String, Map<String, dynamic>>{};
+      for (final j in lista) {
+        final chave = chaveDoNome(tipo, j);
+        final id = ids.contains(j['id']) ? j['id'] as String : idPeloNome[chave] ?? j['id'] as String;
+        if (doArquivo.remove(id) != null) repetidas++;
+        doArquivo[id] = {...j, 'id': id};
+        idPeloNome[chave] = id;
+      }
+      for (final MapEntry(key: id, value: j) in doArquivo.entries) {
+        if (protegidos.contains(id)) continue;
+        ids.contains(id) ? atualizadas++ : novas++;
+        linhas.add(EntradasDoCatalogoCompanion.insert(
+          tipo: tipo.name,
+          id: id,
+          json: jsonEncode(j),
+          origem: origem,
+          atualizadoEm: agora(),
+        ));
+      }
+    }
     await db.batch((b) {
-      for (final tipo in TipoDeEntrada.values) {
-        for (final j in arquivo.de(tipo)) {
-          final id = j['id'] as String;
-          if (protegidos.contains((tipo.name, id))) continue;
-          b.insert(
-            db.entradasDoCatalogo,
-            EntradasDoCatalogoCompanion.insert(
-              tipo: tipo.name,
-              id: id,
-              json: jsonEncode(j),
-              origem: origem,
-              atualizadoEm: agora(),
-            ),
-            mode: InsertMode.insertOrReplace,
-          );
-          gravadas++;
-        }
+      for (final l in linhas) {
+        b.insert(db.entradasDoCatalogo, l, mode: InsertMode.insertOrReplace);
       }
     });
-    return gravadas;
+    return ResultadoDaImportacao(novas: novas, atualizadas: atualizadas, repetidas: repetidas);
   }
 
   Future<List<Map<String, dynamic>>> _entradas(TipoDeEntrada tipo) async {
@@ -174,7 +201,7 @@ class CompendioRepositoryImpl implements CompendioRepository {
       );
 
   @override
-  Future<int> importar(String nomeDoArquivo, String conteudo) async {
+  Future<ResultadoDaImportacao> importar(String nomeDoArquivo, String conteudo) async {
     final arquivo = ArquivoDoCatalogo.ler(nomeDoArquivo, conteudo);
     await _garantirCatalogoDoApp();
     return db.transaction(() => _gravar(arquivo, OrigemDoCatalogo.importado));

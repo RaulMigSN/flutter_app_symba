@@ -2,8 +2,24 @@
 
 O app importa o catálogo de um arquivo **JSON** ou **XML**, na tela
 **Catálogo** (ícone de livro na tela inicial). Um arquivo pode trazer só
-habilidades, só itens ou tudo junto. Importar de novo uma entrada com o mesmo
-`id` atualiza essa entrada; as outras continuam.
+habilidades, só itens ou tudo junto.
+
+## Nada é duplicado
+
+Cada habilidade, traço, dádiva, item, qualidade ou artefato existe uma vez só
+no catálogo:
+
+- Uma entrada com o `id` de uma que já existe **atualiza** essa entrada.
+- Uma entrada com outro `id`, mas com o **mesmo nome e o mesmo tipo** de uma
+  que já existe (sem diferença de maiúsculas ou acentos), também atualiza a
+  existente, que **mantém o id dela**. Assim as fichas que já usam a entrada
+  continuam ligadas a ela.
+- Entradas repetidas no **mesmo arquivo** viram uma só: vale a última.
+- Nomes iguais com tipos diferentes são entradas diferentes. Laço de Sangue,
+  por exemplo, existe como dádiva e como ritual.
+
+Depois de importar, o app mostra quantas entradas eram novas, quantas foram
+atualizadas e quantas estavam repetidas no arquivo.
 
 O `id` liga a entrada às fichas: um personagem que aprendeu `atirador` usa a
 entrada de id `atirador`. Use os ids do catálogo do app (o nome em minúsculas,

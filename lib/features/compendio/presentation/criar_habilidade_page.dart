@@ -79,7 +79,9 @@ class _CriarHabilidadePageState extends ConsumerState<CriarHabilidadePage> {
   Widget build(BuildContext context) {
     final existentes = ref.watch(habilidadesDoCatalogoProvider).valueOrNull ?? const [];
     final id = idDoNome(_nome.text);
-    final jaExiste = existentes.where((h) => h.id == id).firstOrNull;
+    // Mesma regra da importação: o mesmo id, ou o mesmo nome e tipo, é a mesma entrada.
+    final jaExiste =
+        existentes.where((h) => h.id == id || (h.tipo == _tipo && idDoNome(h.nome) == id)).firstOrNull;
     InputDecoration deco(String r, {String? ajuda}) => InputDecoration(labelText: r, helperText: ajuda);
     const espaco = SizedBox(height: 12);
 

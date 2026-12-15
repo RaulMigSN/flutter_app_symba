@@ -26,9 +26,16 @@ class CatalogoPage extends ConsumerWidget {
     String mensagem;
     try {
       final conteudo = utf8.decode(await arquivo.readAsBytes());
-      final n = await ref.read(compendioRepositoryProvider).importar(nome, conteudo);
+      final r = await ref.read(compendioRepositoryProvider).importar(nome, conteudo);
       recarregarCatalogo(ref);
-      mensagem = '$n ${n == 1 ? 'entrada importada' : 'entradas importadas'} de $nome.';
+      String conta(int n, String um, String varios) => '$n ${n == 1 ? um : varios}';
+      mensagem = [
+        'De $nome: ${conta(r.novas, 'nova', 'novas')} e ${conta(r.atualizadas, 'atualizada', 'atualizadas')}.',
+        if (r.atualizadas > 0) 'As que já existiam foram atualizadas, sem duplicar.',
+        if (r.repetidas > 0)
+          '${conta(r.repetidas, 'entrada aparecia', 'entradas apareciam')} mais de uma vez no arquivo e '
+              'ficou só a última.',
+      ].join('\n\n');
     } on FormatException catch (e) {
       mensagem = e.message;
     }
@@ -90,7 +97,7 @@ class CatalogoPage extends ConsumerWidget {
             children: [
               BotaoDeLista(
                 titulo: 'Importar arquivo',
-                subtitulo: 'JSON ou XML. Entradas com o mesmo id são atualizadas.',
+                subtitulo: 'JSON ou XML. O que já existe (mesmo id, ou mesmo nome e tipo) é atualizado, sem duplicar.',
                 fim: const Icon(Icons.file_open_outlined),
                 onPressed: () => _importar(context, ref),
               ),

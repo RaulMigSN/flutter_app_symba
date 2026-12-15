@@ -64,8 +64,9 @@ qualidades, elixires, itens e artefatos ficam guardados no próprio celular, na
 tela **Catálogo** (ícone de livro na tela inicial). O catálogo chega ao app de
 três jeitos:
 
-- **Importar um arquivo** JSON ou XML. Importar de novo uma entrada com o
-  mesmo id atualiza essa entrada. O formato está em
+- **Importar um arquivo** JSON ou XML. Nada é duplicado: uma entrada com o
+  mesmo id, ou com o mesmo nome e tipo de uma que já existe, atualiza a
+  existente. O formato está em
   [docs/formato-do-catalogo.md](docs/formato-do-catalogo.md).
 - **Cadastrar à mão** uma habilidade, poder, ritual, traço, dádiva, fardo ou
   item. Itens e artefatos também podem ser criados direto na ficha.

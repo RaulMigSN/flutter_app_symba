@@ -14,6 +14,21 @@ class ResumoDoCatalogo {
   bool get vazio => habilidades + qualidades + itens + artefatos == 0;
 }
 
+/// O que uma importação fez. Cada habilidade, traço, item ou artefato
+/// existe uma vez só: o que já existia (pelo id, ou pelo mesmo nome e tipo)
+/// é atualizado em vez de duplicado.
+class ResultadoDaImportacao {
+  final int novas;
+  final int atualizadas;
+
+  /// Entradas repetidas dentro do próprio arquivo, juntadas numa só.
+  final int repetidas;
+
+  const ResultadoDaImportacao({this.novas = 0, this.atualizadas = 0, this.repetidas = 0});
+
+  int get total => novas + atualizadas;
+}
+
 /// Acesso ao catálogo guardado no aparelho. Ele vem do catálogo embutido no
 /// app (quando o app foi gerado com ele), de arquivos importados pelo
 /// jogador e do cadastro manual.
@@ -31,10 +46,12 @@ abstract interface class CompendioRepository {
 
   Future<ResumoDoCatalogo> resumo();
 
-  /// Importa um arquivo JSON ou XML (pelo [nomeDoArquivo]). Entradas com o
-  /// mesmo id são atualizadas. Devolve quantas entradas entraram; lança
-  /// [FormatException] com a explicação se o arquivo for inválido.
-  Future<int> importar(String nomeDoArquivo, String conteudo);
+  /// Importa um arquivo JSON ou XML (pelo [nomeDoArquivo]). Nada é
+  /// duplicado: uma entrada com o mesmo id, ou com o mesmo nome e tipo de
+  /// uma que já existe, atualiza a existente (que mantém o id, para as fichas
+  /// continuarem ligadas a ela). Lança [FormatException] com a explicação se
+  /// o arquivo for inválido.
+  Future<ResultadoDaImportacao> importar(String nomeDoArquivo, String conteudo);
 
   /// Habilidade, poder, ritual, traço, dádiva ou fardo cadastrado à mão.
   Future<void> salvarHabilidade(Habilidade habilidade);
