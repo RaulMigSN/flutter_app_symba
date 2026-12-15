@@ -126,6 +126,48 @@ void main() {
     expect(comBroquel.danoDe(espada).toString(), '1D8');
   });
 
+  test('Atirador, Arremessar Aço, Empunhadura Dupla e Haste sobem o dado um passo', () {
+    const arco = Arma(id: 'projetil_leve', nome: 'Projétil leve', categoria: CategoriaArma.projetil, dano: Dado(1, 8));
+    const arbalesta =
+        Arma(id: 'projetil_pesado', nome: 'Projétil pesado', categoria: CategoriaArma.projetil, dano: Dado(1, 10, bonus: 1));
+    const funda = Arma(id: 'funda', nome: 'Funda', categoria: CategoriaArma.projetil, dano: Dado(1, 6));
+    const faca = Arma(id: 'faca', nome: 'Faca', categoria: CategoriaArma.arremesso, dano: Dado(1, 6));
+    const acha = Arma(id: 'arma_pesada', nome: 'Arma pesada', categoria: CategoriaArma.pesada, dano: Dado(1, 10));
+    final atirador = com({'atirador': _n});
+    expect(atirador.danoDe(arco).toString(), '1D10');
+    expect(atirador.danoDe(arbalesta).toString(), '1D12+1');
+    expect(atirador.danoDe(funda).toString(), '1D6');
+    expect(atirador.passosDeDano(arco), [('atirador', 1)]);
+    expect(atirador.danoDe(faca).toString(), '1D6');
+    expect(com({'arremessar_aco': _n}).danoDe(faca).toString(), '1D8');
+    expect(com({'forca_da_empunhadura_dupla': _n}).danoDe(acha).toString(), '1D12');
+    expect(com({'maestria_em_armas_de_haste': _n}).danoDe(bordao).toString(), '1D8');
+    expect(novoPersonagem().passosDeDano(arco), isEmpty);
+  });
+
+  test('Lança de Cavalaria com escudo: sem Combatente de Escudo, ainda vale a Haste', () {
+    const lanca = Arma(
+      id: 'lanca',
+      nome: 'Lança de Cavalaria',
+      categoria: CategoriaArma.umaMao,
+      dano: Dado(1, 8),
+      qualidades: [Qualidade(id: Qualidade.longa, nome: 'Longa')],
+    );
+    final p = equipado(com({'maestria_em_armas_de_haste': _n}), [lanca, escudo]);
+    expect(p.danoDe(lanca).toString(), '1D10');
+    expect(p.passosDeDano(lanca), [('maestria_em_armas_de_haste', 1)]);
+  });
+
+  test('Desarmado: Arma Natural sobe um passo por nível e soma com Guerreiro Natural', () {
+    const soco = Arma(id: 'soco', nome: 'Ataque desarmado', categoria: CategoriaArma.desarmado, dano: Dado.d4());
+    expect(com({'arma_natural': _n}).danoDe(soco).toString(), '1D6');
+    expect(com({'arma_natural': NivelHabilidade.mestre}).danoDe(soco).toString(), '1D10');
+    expect(com({'guerreiro_natural': _n}).danoDe(soco).toString(), '1D6');
+    final ambos = com({'arma_natural': _a, 'guerreiro_natural': _n});
+    expect(ambos.danoDe(soco).toString(), '1D10');
+    expect(ambos.passosDeDano(soco), [('arma_natural', 2), ('guerreiro_natural', 1)]);
+  });
+
   test('Luta de Cajado: +2 com cajado; Dança do Manto: +1 com a mão livre', () {
     expect(equipado(com({'luta_de_cajado': _n}), [bordao]).defesa, 13);
     expect(equipado(com({'danca_do_manto': _n}), [espada]).defesa, 12);

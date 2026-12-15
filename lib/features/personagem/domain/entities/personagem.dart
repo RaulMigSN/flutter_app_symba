@@ -305,13 +305,49 @@ class Personagem {
     return Protecao(dados: dados, fixa: fixa, fontes: fontes);
   }
 
-  /// Dano da arma na ficha: Combatente de Escudo, com escudo no outro
-  /// braço, sobe um passo as armas de uma mão (1D10) e Curtas (1D8).
+  /// Dano da arma na ficha, já com os passos de [passosDeDano].
   Dado danoDe(Arma arma) {
-    final sobe = _tem(EfeitosDeHabilidades.combatenteDeEscudo) &&
-        _escudoRobusto &&
-        (arma.categoria == CategoriaArma.umaMao || arma.categoria == CategoriaArma.curta);
-    return sobe ? arma.dano.subirUmPasso() : arma.dano;
+    var d = arma.dano;
+    for (final (_, passos) in passosDeDano(arma)) {
+      for (var i = 0; i < passos; i++) {
+        d = d.subirUmPasso();
+      }
+    }
+    return d;
+  }
+
+  /// Habilidades e traços que sobem o dado de dano da arma, com quantos
+  /// passos cada um sobe. Vazio se nenhum vale.
+  ///
+  /// - Combatente de Escudo, com escudo robusto: uma mão (1D10) e Curtas (1D8).
+  /// - Atirador: arcos (1D10) e bestas (1D12).
+  /// - Arremessar Aço: armas de arremesso (1D8).
+  /// - Força da Empunhadura Dupla: armas pesadas (1D12).
+  /// - Maestria em Armas de Haste: armas longas (lanças 1D10, cajados 1D8).
+  /// - Desarmado: o traço monstruoso Arma Natural sobe um passo por nível
+  ///   (1D6, 1D8, 1D10) e Guerreiro Natural soma mais um (LB p. 119).
+  List<(String, int)> passosDeDano(Arma arma) {
+    String nome(String id) => habilidade(id)!.habilidade.nome;
+    final c = arma.categoria;
+    // Valem uma só; a Lança de Cavalaria (uma mão, qualidade Longa) tem duas candidatas.
+    final umPasso = [
+      if ((c == CategoriaArma.umaMao || c == CategoriaArma.curta) && _escudoRobusto)
+        EfeitosDeHabilidades.combatenteDeEscudo,
+      if (c == CategoriaArma.projetil && !EfeitosDeHabilidades.projeteisSemAtirador.contains(arma.id))
+        EfeitosDeHabilidades.atirador,
+      if (c == CategoriaArma.arremesso && !EfeitosDeHabilidades.arremessosSemArremessarAco.contains(arma.id))
+        EfeitosDeHabilidades.arremessarAco,
+      if (c == CategoriaArma.pesada) EfeitosDeHabilidades.forcaDaEmpunhaduraDupla,
+      if (c == CategoriaArma.longa || arma.temQualidade(Qualidade.longa))
+        EfeitosDeHabilidades.maestriaEmArmasDeHaste,
+    ].where(_tem);
+    if (umPasso.isNotEmpty) return [(nome(umPasso.first), 1)];
+    if (c != CategoriaArma.desarmado) return const [];
+    return [
+      if (nivelDe(EfeitosDeHabilidades.armaNatural) case final n?)
+        (nome(EfeitosDeHabilidades.armaNatural), n.index + 1),
+      if (_tem(EfeitosDeHabilidades.guerreiroNatural)) (nome(EfeitosDeHabilidades.guerreiroNatural), 1),
+    ];
   }
 
   /// Robusto: dano extra em um ataque corpo a corpo por turno.

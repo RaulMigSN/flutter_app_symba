@@ -18,6 +18,7 @@ class Qualidade {
   /// Ids das qualidades que o domínio interpreta (Livro Básico).
   static const flexivel = 'flexivel';
   static const desajeitada = 'desajeitada';
+  static const longa = 'longa';
 
   const Qualidade({
     required this.id,

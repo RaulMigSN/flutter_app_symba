@@ -27,9 +27,13 @@ class ArmasArmadurasPage extends ConsumerWidget {
     Widget linha(ItemDoInventario i) => BotaoDeLista(
       titulo: i.item.nome,
       subtitulo: switch (i.item) {
-        Arma a when p.danoDe(a) != a.dano => resumoDoItem(
-          a,
-        ).replaceFirst('Dano ${a.dano}', 'Dano ${p.danoDe(a)} (Combatente de Escudo)'),
+        // Lembra o jogador de onde vem o dado maior.
+        Arma a when p.passosDeDano(a).isNotEmpty => resumoDoItem(a).replaceFirst(
+          'Dano ${a.dano}',
+          'Dano ${p.danoDe(a)} (${[
+            for (final (h, n) in p.passosDeDano(a)) '$h +$n ${n == 1 ? 'passo' : 'passos'}',
+          ].join(', ')})',
+        ),
         final item => resumoDoItem(item),
       },
       fim: IconButton(

@@ -194,9 +194,19 @@ Laço de Sangue é dádiva e também ritual; por isso o ritual tem o id
 | Dança do Manto | Novato | +1 de Defesa com uma mão livre (o manto). | GAJ p. 64 |
 | Armadurado | Novato a Mestre | Proteção natural 2/3/4; não veste armadura. | LB p. 198 |
 | Instinto de Sobrevivência | Adepto | +1D4 permanente na Proteção. | LB p. 108 |
+| Atirador | Novato | Arcos e bestas um passo acima (1D10 e 1D12). Não vale para funda nem tubo de fogo. | LB p. 116 |
+| Arremessar Aço | Novato | Armas de arremesso um passo acima (1D8). Não vale para granada alquímica. | LB p. 114 |
+| Força da Empunhadura Dupla | Novato | Armas pesadas um passo acima (1D12). | LB p. 119 |
+| Maestria em Armas de Haste | Novato | Armas longas, e as de qualidade Longa, um passo acima (lanças 1D10, cajados 1D8). | LB p. 121 |
+| Guerreiro Natural | Novato | Ataque desarmado um passo acima (1D6). Soma com Arma Natural. | LB p. 119 |
+| Arma Natural (traço monstruoso) | I a III | Ataque desarmado um passo acima por nível (1D6/1D8/1D10). Chega ao personagem pela raça, por Sangue Negro ou por Laço de Sangue. | LB p. 198 |
 
 A tela de Atributos mostra de onde vem cada parte: o atributo usado na
 Defesa, o bônus das habilidades e as fontes da Proteção.
+
+Dos passos no dado de dano vale só um por arma, com uma exceção: no ataque
+desarmado, Arma Natural e Guerreiro Natural se somam. Na aba Armas, o dano de
+cada arma aparece já aumentado, com o nome da habilidade que o aumentou.
 
 ### Não aplicados, e por quê
 
@@ -205,6 +215,7 @@ Defesa, o bônus das habilidades e as fontes da Proteção.
 | Bônus em teste ou segunda chance | Dádivas acumuláveis (Apostador, Cartógrafo...), Inabalável, Façanha de Força Adepto, Sanguinário | O app não faz testes. O bônus está no texto da dádiva ou habilidade. |
 | Efeitos de rolagem | Durável e Enfermo (Testes de Morte), Regeneração, Recuperação, Médico | Dependem de rolagem na mesa. |
 | Ativos e reações em combate | Ataque Furtivo, Finta, Amoque, Ataque Gêmeo, Tiro Rápido, a maioria dos poderes | Acontecem num turno específico; não mudam a ficha. Ataque Gêmeo também não mexe na Defesa no LB. |
+| Dado de dano que depende do ataque | Ataque Gêmeo Mestre, Espada Abençoada, Mangualeiro Adepto (dano secundário) | Dependem da combinação de armas ou do tipo de acerto. O texto da habilidade lembra o passo a mais. |
 | Condicionais à situação | Amoque (Defesa como se Rápido fosse 5 enquanto dura), Sexto Sentido no escuro, Equestre | Valem só por um tempo; anotar na aba de Anotações se preciso. |
 | Ataque e iniciativa | Sexto Sentido Novato (Vigilante para atacar), Tático (Iniciativa), Guerreiro Natural, Arma Natural | Atributo de ataque e iniciativa só servem para testes. |
 | Poderes de artefato | Corrupção de uso | O jogador registra a corrupção quando usa. |
