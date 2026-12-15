@@ -73,23 +73,24 @@ class CatalogoPage extends ConsumerWidget {
                   'O catálogo está vazio. Importe um arquivo ou cadastre as habilidades e os itens '
                   'que o personagem usa.',
                 )
-              else ...[
-                for (final (rotulo, n) in [
-                  ('Habilidades, poderes, traços, dádivas e fardos', resumo.habilidades),
-                  ('Itens', resumo.itens),
-                  ('Qualidades de itens', resumo.qualidades),
-                  ('Artefatos', resumo.artefatos),
-                ])
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 3),
-                    child: Row(
-                      children: [
-                        Expanded(child: Text(rotulo)),
-                        Text('$n', style: const TextStyle(fontWeight: FontWeight.bold)),
-                      ],
+              else
+                ...comDivisores([
+                  for (final (rotulo, n) in [
+                    ('Habilidades, poderes, traços, dádivas e fardos', resumo.habilidades),
+                    ('Itens', resumo.itens),
+                    ('Qualidades de itens', resumo.qualidades),
+                    ('Artefatos', resumo.artefatos),
+                  ])
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Row(
+                        children: [
+                          Expanded(child: Text(rotulo)),
+                          Text('$n', style: const TextStyle(fontWeight: FontWeight.bold)),
+                        ],
+                      ),
                     ),
-                  ),
-              ],
+                ]),
             ],
           ),
           PainelDeSecao(

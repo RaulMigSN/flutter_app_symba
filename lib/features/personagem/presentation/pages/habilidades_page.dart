@@ -235,16 +235,18 @@ class HabilidadesPage extends ConsumerWidget {
         shrinkWrap: true,
         children: [
           const ListTile(title: Text('Histórico de Experiência')),
-          for (final l in lancamentos)
-            ListTile(
-              dense: true,
-              title: Text(l.descricao),
-              subtitle: Text('${l.data.day}/${l.data.month}/${l.data.year}'),
-              trailing: Text(
-                l.valor > 0 ? '+${l.valor}' : '${l.valor}',
-                style: const TextStyle(fontWeight: FontWeight.bold),
+          ...comDivisores([
+            for (final l in lancamentos)
+              ListTile(
+                dense: true,
+                title: Text(l.descricao),
+                subtitle: Text('${l.data.day}/${l.data.month}/${l.data.year}'),
+                trailing: Text(
+                  l.valor > 0 ? '+${l.valor}' : '${l.valor}',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
               ),
-            ),
+          ], recuo: 16),
         ],
       ),
     );

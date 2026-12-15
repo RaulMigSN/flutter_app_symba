@@ -88,15 +88,17 @@ class PerfilPage extends ConsumerWidget {
                 },
               ),
               children: [
-                for (final e in p.estigmas)
-                  ListTile(
-                    title: Text(e),
-                    trailing: IconButton(
-                      tooltip: 'Remover estigma',
-                      icon: const Icon(Icons.close),
-                      onPressed: () => mostrarResultado(context, acoes.removerEstigma(e)),
+                ...comDivisores([
+                  for (final e in p.estigmas)
+                    ListTile(
+                      title: Text(e),
+                      trailing: IconButton(
+                        tooltip: 'Remover estigma',
+                        icon: const Icon(Icons.close),
+                        onPressed: () => mostrarResultado(context, acoes.removerEstigma(e)),
+                      ),
                     ),
-                  ),
+                ]),
               ],
             ),
             const SizedBox(height: 32),

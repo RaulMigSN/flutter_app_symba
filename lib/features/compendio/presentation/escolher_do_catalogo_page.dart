@@ -87,7 +87,9 @@ class _EscolherDoCatalogoPageState<T> extends State<EscolherDoCatalogoPage<T>> {
                           padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
                           child: Text(g.key, style: Theme.of(context).textTheme.titleSmall),
                         ),
-                        for (final o in g.value)
+                        for (final (i, o) in g.value.indexed) ...[
+                          // Divisor entre as opções, para separar nomes e detalhes.
+                          if (i > 0) const Divider(height: 1, indent: 16, endIndent: 16),
                           Builder(builder: (context) {
                             final motivo = widget.indisponivel?.call(o);
                             return ListTile(
@@ -99,6 +101,7 @@ class _EscolherDoCatalogoPageState<T> extends State<EscolherDoCatalogoPage<T>> {
                               onTap: () => Navigator.pop(context, o),
                             );
                           }),
+                        ],
                       ],
                     ],
                   ),

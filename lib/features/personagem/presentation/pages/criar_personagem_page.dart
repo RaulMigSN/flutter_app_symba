@@ -322,13 +322,15 @@ class _CriarPersonagemPageState extends ConsumerState<CriarPersonagemPage> {
           }),
           child: Column(
             children: [
-              for (final r in Raca.values)
-                RadioListTile<Raca>(
-                  value: r,
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(r.rotulo),
-                  subtitle: Text(_sobreARaca[r]!),
-                ),
+              ...comDivisores([
+                for (final r in Raca.values)
+                  RadioListTile<Raca>(
+                    value: r,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(r.rotulo),
+                    subtitle: Text(_sobreARaca[r]!),
+                  ),
+              ]),
             ],
           ),
         ),
@@ -348,7 +350,7 @@ class _CriarPersonagemPageState extends ConsumerState<CriarPersonagemPage> {
           groupValue: _arquetipo,
           onChanged: (a) => setState(() => _arquetipo = a),
           child: Column(
-            children: [
+            children: comDivisores([
               const RadioListTile<Arquetipo?>(
                 value: null,
                 contentPadding: EdgeInsets.zero,
@@ -362,7 +364,7 @@ class _CriarPersonagemPageState extends ConsumerState<CriarPersonagemPage> {
                   title: Text(a.rotulo),
                   subtitle: Text(_sobreOArquetipo[a]!),
                 ),
-            ],
+            ]),
           ),
         ),
       ];
@@ -386,42 +388,44 @@ class _CriarPersonagemPageState extends ConsumerState<CriarPersonagemPage> {
         ],
       ),
       const SizedBox(height: 4),
-      for (final nome in _valores.keys)
-        Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(nome, style: const TextStyle(fontSize: 16)),
-                  Text(_paraQueServe[nome]!, style: Theme.of(context).textTheme.bodySmall),
-                ],
+      ...comDivisores([
+        for (final nome in _valores.keys)
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(nome, style: const TextStyle(fontSize: 16)),
+                    Text(_paraQueServe[nome]!, style: Theme.of(context).textTheme.bodySmall),
+                  ],
+                ),
               ),
-            ),
-            IconButton(
-              tooltip: 'Diminuir $nome',
-              icon: const Icon(Icons.remove_circle_outline),
-              onPressed: _valores[nome]! > Atributos.minimoNaCriacao
-                  ? () => setState(() => _valores[nome] = _valores[nome]! - 1)
-                  : null,
-            ),
-            SizedBox(
-              width: 32,
-              child: ValorAnimado(
-                '${_valores[nome]}',
-                alinhamento: TextAlign.center,
-                estilo: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              IconButton(
+                tooltip: 'Diminuir $nome',
+                icon: const Icon(Icons.remove_circle_outline),
+                onPressed: _valores[nome]! > Atributos.minimoNaCriacao
+                    ? () => setState(() => _valores[nome] = _valores[nome]! - 1)
+                    : null,
               ),
-            ),
-            IconButton(
-              tooltip: 'Aumentar $nome',
-              icon: const Icon(Icons.add_circle_outline),
-              onPressed: _valores[nome]! < Atributos.maximoNaCriacao
-                  ? () => setState(() => _valores[nome] = _valores[nome]! + 1)
-                  : null,
-            ),
-          ],
-        ),
+              SizedBox(
+                width: 32,
+                child: ValorAnimado(
+                  '${_valores[nome]}',
+                  alinhamento: TextAlign.center,
+                  estilo: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Aumentar $nome',
+                icon: const Icon(Icons.add_circle_outline),
+                onPressed: _valores[nome]! < Atributos.maximoNaCriacao
+                    ? () => setState(() => _valores[nome] = _valores[nome]! + 1)
+                    : null,
+              ),
+            ],
+          ),
+      ]),
       const SizedBox(height: 12),
       CaixaChanfrada(
         child: Wrap(

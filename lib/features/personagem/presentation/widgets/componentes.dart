@@ -4,6 +4,16 @@ import '../../../../core/movimento.dart';
 import '../../../../core/resultado.dart';
 import 'ficha_visual.dart';
 
+/// Os itens de uma lista com um divisor fino entre cada um, para as linhas
+/// não ficarem separadas só por espaço em branco.
+List<Widget> comDivisores(Iterable<Widget> itens, {double recuo = 0}) => [
+      for (final (i, w) in itens.indexed) ...[
+        if (i > 0) Divider(height: 1, indent: recuo, endIndent: recuo),
+        w,
+      ],
+    ];
+
+
 /// Campo pequeno com rótulo e valor (Máxima 10). Use dentro de um Row.
 class MinorAttributeField extends StatelessWidget {
   final String label;

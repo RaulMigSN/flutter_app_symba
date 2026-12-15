@@ -76,7 +76,7 @@ class _EditarDadosPageState extends ConsumerState<EditarDadosPage> {
     if (ok && mounted) Navigator.pop(context);
   }
 
-  Widget _campo(String chave, String rotulo, {int linhas = 1, TextInputType? teclado}) => Padding(
+  Widget _campo(String chave, String rotulo, {int linhas = 1, TextInputType? teclado, String? unidade}) => Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: TextField(
           controller: _c[chave],
@@ -84,7 +84,9 @@ class _EditarDadosPageState extends ConsumerState<EditarDadosPage> {
           maxLines: linhas == 1 ? 1 : null,
           keyboardType: teclado,
           textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(labelText: rotulo),
+          // A unidade fica dentro do campo: com três campos lado a lado, o
+          // rótulo com a unidade não cabia e aparecia cortado.
+          decoration: InputDecoration(labelText: rotulo, suffixText: unidade),
         ),
       );
 
@@ -118,9 +120,9 @@ class _EditarDadosPageState extends ConsumerState<EditarDadosPage> {
             children: [
               Expanded(child: _campo('idade', 'Idade', teclado: TextInputType.number)),
               const SizedBox(width: 8),
-              Expanded(child: _campo('altura', 'Altura (m)', teclado: numero)),
+              Expanded(child: _campo('altura', 'Altura', teclado: numero, unidade: 'm')),
               const SizedBox(width: 8),
-              Expanded(child: _campo('peso', 'Peso (kg)', teclado: numero)),
+              Expanded(child: _campo('peso', 'Peso', teclado: numero, unidade: 'kg')),
             ],
           ),
           _campo('citacao', 'Citação', linhas: 2),

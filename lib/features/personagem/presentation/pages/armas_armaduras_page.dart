@@ -30,9 +30,7 @@ class ArmasArmadurasPage extends ConsumerWidget {
         // Lembra o jogador de onde vem o dado maior.
         Arma a when p.passosDeDano(a).isNotEmpty => resumoDoItem(a).replaceFirst(
           'Dano ${a.dano}',
-          'Dano ${p.danoDe(a)} (${[
-            for (final (h, n) in p.passosDeDano(a)) '$h +$n ${n == 1 ? 'passo' : 'passos'}',
-          ].join(', ')})',
+          'Dano ${p.danoDe(a)} (${[for (final (h, n) in p.passosDeDano(a)) '$h +$n ${n == 1 ? 'passo' : 'passos'}'].join(', ')})',
         ),
         final item => resumoDoItem(item),
       },
@@ -123,7 +121,9 @@ class ArmasArmadurasPage extends ConsumerWidget {
           children: [
             const ListTile(title: Text('Qualidades dos seus itens')),
             if (vistas.isEmpty) const ListTile(title: Text('Nenhum item com qualidades.')),
-            for (final q in vistas.values) ListTile(title: Text(q.nome), subtitle: Text(q.descricao)),
+            ...comDivisores([
+              for (final q in vistas.values) ListTile(title: Text(q.nome), subtitle: Text(q.descricao)),
+            ], recuo: 16),
           ],
         ),
       ),

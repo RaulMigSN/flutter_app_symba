@@ -23,13 +23,15 @@ Future<T?> escolherOpcao<T>(BuildContext context, String titulo, List<Opcao<T>> 
                 title: Text(titulo, style: Theme.of(context).textTheme.titleMedium),
                 subtitle: ajuda == null ? null : Text(ajuda),
               ),
-              for (final o in opcoes)
+              for (final (i, o) in opcoes.indexed) ...[
+                if (i > 0) const Divider(height: 1, indent: 16, endIndent: 16),
                 ListTile(
                   leading: o.icone == null ? null : Icon(o.icone),
                   title: Text(o.titulo),
                   subtitle: o.detalhe == null ? null : Text(o.detalhe!),
                   onTap: () => Navigator.pop(context, o.valor),
                 ),
+              ],
             ],
           ),
         ),
