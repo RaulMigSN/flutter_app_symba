@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- O mesmo catálogo de exemplo de catalogo-da-mesa.json, em XML. -->
+<catalogo>
+  <habilidades>
+    <habilidade id="olho_de_rastreador" nome="Olho de Rastreador" tipo="habilidade">
+      <descricao_geral>Exemplo inventado: segue pegadas e sinais na floresta.</descricao_geral>
+      <nivel nivel="novato" acao="passiva">+1 em Vigilante para seguir rastros.</nivel>
+      <nivel nivel="adepto" acao="livre">Sabe quantas criaturas passaram e há quanto tempo.</nivel>
+      <nivel nivel="mestre" acao="ativa">Prevê para onde a presa vai e chega antes dela.</nivel>
+    </habilidade>
+    <habilidade id="chama_palida" nome="Chama Pálida" tipo="poder_mistico" tradicoes="bruxaria, teurgia">
+      <descricao_geral>Exemplo inventado: uma chama fria que ilumina sem queimar.</descricao_geral>
+      <nivel nivel="novato" acao="ativa">Uma luz fria do tamanho de uma tocha, por uma cena.</nivel>
+    </habilidade>
+    <habilidade id="amigo_dos_corvos" nome="Amigo dos Corvos" tipo="dadiva">
+      <descricao_geral>Exemplo inventado: os corvos da região trazem notícias ao personagem.</descricao_geral>
+    </habilidade>
+    <habilidade id="divida_com_o_bando" nome="Dívida com o Bando" tipo="fardo">
+      <descricao_geral>Exemplo inventado: um bando de salteadores cobra uma dívida antiga.</descricao_geral>
+    </habilidade>
+  </habilidades>
+
+  <qualidade id="serrilhada" nome="Serrilhada">
+    <descricao>Exemplo inventado: lâmina dentada, difícil de afiar.</descricao>
+  </qualidade>
+
+  <itens>
+    <item id="machadinha_de_osso" tipo="arma" nome="Machadinha de Osso" categoria="uma_mao"
+          dano="1D8" qualidades="serrilhada" preco_ortegas="300">
+      <descricao>Exemplo inventado.</descricao>
+    </item>
+    <item id="gibao_de_javali" tipo="armadura" nome="Gibão de Couro de Javali" peso="leve"
+          protecao="1D4" obstrutiva="-2" preco_ortegas="200"/>
+    <item id="cha_de_casca_amarga" tipo="elixir" nome="Chá de Casca Amarga" preco_ortegas="50">
+      <efeito>Exemplo inventado: tira o cansaço de uma noite mal dormida.</efeito>
+    </item>
+    <item id="lampiao_de_ambar" tipo="comum" nome="Lampião de Âmbar" preco_ortegas="120"/>
+  </itens>
+
+  <artefato id="amuleto_da_lua_velha" titulo="Amuleto da Lua Velha" menor="true">
+    <descricao>Exemplo inventado: um disco de prata gasto, frio ao toque.</descricao>
+    <poder nome="Luar" acao="livre" corrupcao="1D4" requisito="Saber ao menos um poder místico">Ilumina em volta como uma vela, por uma cena.</poder>
+  </artefato>
+</catalogo>

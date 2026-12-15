@@ -1,8 +1,37 @@
 # Ficha Symbaroum
 
-**Ficha Symbaroum** é um app para o jogador de **Symbaroum** guardar as fichas
-dos seus personagens no próprio celular. Tudo fica no aparelho: não tem conta,
-não tem servidor e não precisa de internet.
+**Ficha Symbaroum** é um app Android para o jogador de **Symbaroum** guardar as
+fichas dos seus personagens no próprio celular. Tudo fica no aparelho: não tem
+conta, não tem servidor e não precisa de internet.
+
+- [Sobre o projeto](#sobre-o-projeto)
+- [Funcionalidades](#funcionalidades)
+- [Como usar na sua mesa](#como-usar-na-sua-mesa)
+  - [1. Gerar o APK](#1-gerar-o-apk)
+  - [2. Instalar no celular](#2-instalar-no-celular)
+  - [3. Montar o catálogo da sua mesa](#3-montar-o-catálogo-da-sua-mesa)
+- [Arquitetura](#arquitetura)
+- [Desenvolvimento](#desenvolvimento)
+- [Privacidade](#privacidade) · [Contribuindo](#contribuindo) ·
+  [Segurança](#segurança) · [Licença](#licença) · [Aviso](#aviso)
+
+## Sobre o projeto
+
+Este é um projeto **feito para estudos**. A ideia foi praticar
+desenvolvimento mobile com Flutter num problema real: a ficha de papel da minha
+mesa de Symbaroum, cheia de contas que mudam a cada sessão (Vitalidade,
+corrupção, Experiência, dano das armas).
+
+O intuito:
+
+- **Para a mesa:** cada jogador leva a ficha no celular, com as regras do
+  livro já aplicadas, e o grupo para de refazer contas no meio da sessão.
+- **Para estudo:** exercitar arquitetura em camadas, regras de negócio
+  testáveis sem interface, banco local, gerenciamento de estado e testes
+  automatizados.
+- **Para outras mesas:** o código é aberto. Qualquer grupo pode gerar o
+  próprio APK e montar o catálogo de habilidades e itens que usa (veja
+  [Como usar na sua mesa](#como-usar-na-sua-mesa)).
 
 O app é a ficha, não a mesa. Ele **não rola dados e não faz testes**: as
 rolagens continuam com o grupo, e o jogador anota no app o que aconteceu (dano,
@@ -30,61 +59,314 @@ cura, corrupção, Experiência). O mestre conta a história e não precisa do a
 | Artefatos | Artefatos com seus poderes e a forma de vínculo. |
 | Notas | Anotações livres: nomes, pistas, promessas. |
 
-### Vida e corrupção
-- Dano, cura e ajuste, cada um com motivo, guardados num histórico com data.
-- Chegar a 0 de Vitalidade desmaia o personagem. Ele também pode ser marcado
-  como desmaiado ou morto, e um personagem morto não recebe dano nem cura.
-- Corrupção temporária e permanente, com o estigma ao atingir o limiar e o
-  aviso de abominação.
-
 ### Regras aplicadas
 O app calcula o que fica escrito na ficha e impede o que o livro não permite:
 
 - Experiência: o custo para aprender e evoluir, num livro-caixa de ganhos e
   gastos.
-- Raças: os traços, dádivas e fardos que cada raça recebe, e os traços que
-  ela pode comprar.
+- Vida e corrupção: dano, cura e ajuste com histórico; desmaio ao chegar a 0;
+  corrupção temporária e permanente, com estigma e aviso de abominação.
+- Raças: os traços, dádivas e fardos que cada raça recebe, e os traços
+  opcionais que ela pode comprar.
 - **Dádivas e Fardos** (Guia Avançado): dádivas custam 5 de Experiência e
-  fardos dão +5.
-  - Combinações contraditórias não podem ser escolhidas juntas.
-  - Passar do número recomendado pelo livro gera um aviso, sem bloquear.
-- Habilidades que mudam a ficha: os valores de Atributo Excepcional (um por
-  atributo), Robusto, Armadurado, Homem-de-Armas, Combatente de Escudo e
-  outras já entram calculados.
-- Habilidades exclusivas de um arquétipo ou ocupação só podem ser aprendidas
-  por quem tem esse arquétipo ou ocupação.
-- Poderes e rituais fora da tradição do personagem dão corrupção permanente.
+  fardos dão +5; combinações contraditórias são bloqueadas.
+- Habilidades que mudam a ficha, como Atributo Excepcional, Robusto,
+  Armadurado, Homem de Armas e as que sobem o dado de dano um passo.
+- Habilidades exclusivas de um arquétipo ou ocupação, e corrupção para poderes
+  fora da tradição do personagem.
 
 A lista completa, com a página de cada regra e o que ficou de fora (e por
 quê), está em [docs/regras-dominio.md](docs/regras-dominio.md).
 
 ### Catálogo
 Habilidades, poderes, rituais, dádivas, fardos, traços, armas, armaduras,
-qualidades, elixires, itens e artefatos ficam guardados no próprio celular, na
-tela **Catálogo** (ícone de livro na tela inicial). O catálogo chega ao app de
-três jeitos:
+qualidades, elixires, itens e artefatos ficam guardados no celular, na tela
+**Catálogo** (ícone de livro na tela inicial). Dali o jogador importa um
+arquivo JSON ou XML, ou cadastra entradas à mão. Nada é duplicado: uma
+entrada com o mesmo id, ou com o mesmo nome e tipo, atualiza a que já existe.
 
-- **Importar um arquivo** JSON ou XML. Nada é duplicado: uma entrada com o
-  mesmo id, ou com o mesmo nome e tipo de uma que já existe, atualiza a
-  existente. O formato está em
-  [docs/formato-do-catalogo.md](docs/formato-do-catalogo.md).
-- **Cadastrar à mão** uma habilidade, poder, ritual, traço, dádiva, fardo,
-  item ou artefato. Itens e artefatos também podem ser criados direto na
-  ficha; por ali, já entram no personagem.
-- **Embutido no app**, quando ele é gerado com o catálogo completo. Na
-  primeira vez que o app abre, o catálogo é copiado para o banco do celular e
-  fica lá, mesmo que uma versão futura do app venha sem ele. O que o jogador
-  importou ou cadastrou não é apagado.
+## Como usar na sua mesa
 
-O catálogo completo do Livro Básico e do Guia Avançado do Jogador **não fica
-neste repositório**. Quem tem os arquivos coloca `habilidades.json`,
-`itens.json` e `artefatos.json` em `assets/compendio/`, pasta que o Git
-ignora, para gerar o app com ele embutido. Sem eles, o app começa com o
-catálogo vazio.
+O repositório traz o app completo, mas **não traz o conteúdo dos livros**. O
+catálogo do Livro Básico e do Guia Avançado não fica aqui, porque o texto e os
+números pertencem às editoras. Por isso o app gerado a partir deste repositório
+começa com o catálogo vazio, e cada mesa monta o seu.
 
-O catálogo traz o nome, os números de jogo, um resumo curto e a página do livro
-onde está a regra. **Não reproduz o texto dos livros**: para as regras completas
-é preciso ter os livros.
+O caminho é: gerar o APK, instalar nos celulares do grupo e montar um arquivo
+de catálogo com o que a mesa usa.
+
+### 1. Gerar o APK
+
+**Requisitos**
+
+- [Flutter](https://docs.flutter.dev/get-started/install) 3.38 ou mais novo.
+- Android SDK e JDK 17 (o jeito mais simples é instalar o
+  [Android Studio](https://developer.android.com/studio), que traz os dois).
+- Rode `flutter doctor` e resolva o que ele apontar na parte do Android.
+
+**Gerar**
+
+```sh
+git clone https://github.com/RaulMigSN/flutter_app_symba.git
+cd flutter_app_symba
+flutter pub get
+flutter build apk --release
+```
+
+O APK fica em `build/app/outputs/flutter-apk/app-release.apk`. É esse arquivo
+que vai para os celulares.
+
+**Assinatura (recomendado)**
+
+Todo APK é assinado com uma chave. Sem configurar nada, o build usa a chave de
+depuração do seu computador e avisa no terminal. Funciona para testar, mas,
+para distribuir ao grupo, crie uma chave própria: o Android só aceita
+atualizar o app por cima se a nova versão tiver **a mesma chave** da anterior.
+
+1. Crie a chave numa pasta fora do repositório
+   (`~/.chaves/ficha-symbaroum/`, por padrão):
+
+   ```sh
+   mkdir -p ~/.chaves/ficha-symbaroum
+   keytool -genkey -v -keystore ~/.chaves/ficha-symbaroum/ficha-symbaroum.jks \
+     -keyalg RSA -keysize 2048 -validity 10000 -alias ficha-symbaroum
+   ```
+
+2. Crie nessa mesma pasta o arquivo `key.properties`:
+
+   ```properties
+   storePassword=SUA_SENHA
+   keyPassword=SUA_SENHA
+   keyAlias=ficha-symbaroum
+   storeFile=ficha-symbaroum.jks
+   ```
+
+3. Gere o APK de novo. Para guardar a chave em outro lugar, aponte a variável
+   de ambiente `FICHA_SYMBAROUM_KEY_PROPERTIES` para o `key.properties`.
+
+Guarde uma cópia da chave e da senha. Se perder a chave, quem já tem o app
+precisa desinstalar (e perder as fichas) para instalar uma versão nova.
+
+**Catálogo embutido (opcional)**
+
+Se você já tem os arquivos do catálogo da sua mesa, coloque-os em
+`assets/compendio/` com estes nomes antes de gerar o APK:
+
+| Arquivo | Listas |
+|---|---|
+| `habilidades.json` | `habilidades` |
+| `itens.json` | `qualidades` e `itens` |
+| `artefatos.json` | `artefatos` |
+
+Assim o catálogo já vem dentro do app e é copiado para o celular na primeira
+vez que ele abre. A pasta está no `.gitignore`, então esses arquivos nunca vão
+para o GitHub. Nenhum deles é obrigatório: o que faltar fica de fora.
+
+### 2. Instalar no celular
+
+1. Mande o APK para o celular (cabo USB, WhatsApp, Drive, e-mail).
+2. Abra o arquivo no celular. Na primeira vez, o Android pede para permitir
+   a instalação de apps daquela origem (o navegador, o gerenciador de
+   arquivos ou o app de mensagens). Permita e volte para instalar.
+3. Com o celular ligado ao computador por USB e a depuração USB ativada, dá
+   para instalar direto: `flutter install` ou
+   `adb install build/app/outputs/flutter-apk/app-release.apk`.
+
+**Atualizar:** instale o APK novo por cima do antigo. As fichas e o catálogo
+continuam no celular, desde que a chave de assinatura seja a mesma.
+**Desinstalar apaga as fichas.**
+
+### 3. Montar o catálogo da sua mesa
+
+O catálogo pode ser montado de três jeitos, e eles se somam:
+
+- **Cadastrar à mão no app:** tela inicial → ícone de livro (**Catálogo**) →
+  **Cadastrar habilidade**, **Cadastrar item** ou **Cadastrar artefato**. Bom
+  para poucas entradas.
+- **Importar um arquivo JSON ou XML:** tela **Catálogo** → **Importar
+  arquivo**. Bom para o grupo todo: uma pessoa monta o arquivo e manda para os
+  outros.
+- **Embutir no APK**, como no passo 1.
+
+#### Comece pelos exemplos
+
+Há um catálogo de exemplo nos dois formatos, com uma entrada de cada tipo
+(habilidade, poder místico, dádiva, fardo, qualidade, arma, armadura, elixir,
+item comum e artefato):
+
+- [docs/exemplos/catalogo-da-mesa.json](docs/exemplos/catalogo-da-mesa.json)
+- [docs/exemplos/catalogo-da-mesa.xml](docs/exemplos/catalogo-da-mesa.xml)
+
+**Todo o conteúdo dos exemplos é inventado.** Nenhum nome, número ou texto
+vem dos livros. Copie um deles, apague as entradas e escreva as da sua mesa.
+
+Use qualquer editor de texto (Bloco de Notas, VS Code) e salve em **UTF-8**,
+para os acentos saírem certos. O nome do arquivo precisa terminar em `.json`
+ou `.xml`.
+
+#### Em JSON
+
+Um objeto com qualquer uma das listas `habilidades`, `qualidades`, `itens` e
+`artefatos`. Um arquivo só com `itens` também vale.
+
+```json
+{
+  "habilidades": [
+    {
+      "id": "olho_de_rastreador",
+      "nome": "Olho de Rastreador",
+      "tipo": "habilidade",
+      "descricao_geral": "Segue pegadas e sinais na floresta.",
+      "descricoes": [
+        { "nivel": "novato", "acao": "passiva", "texto": "+1 em Vigilante para seguir rastros." },
+        { "nivel": "adepto", "acao": "livre", "texto": "Sabe quantas criaturas passaram." }
+      ]
+    },
+    { "id": "amigo_dos_corvos", "nome": "Amigo dos Corvos", "tipo": "dadiva" }
+  ],
+  "itens": [
+    { "id": "machadinha_de_osso", "tipo": "arma", "nome": "Machadinha de Osso",
+      "categoria": "uma_mao", "dano": "1D8", "preco_ortegas": 300 },
+    { "id": "gibao_de_javali", "tipo": "armadura", "nome": "Gibão de Couro de Javali",
+      "peso": "leve", "protecao": "1D4", "obstrutiva": -2 }
+  ],
+  "artefatos": [
+    {
+      "id": "amuleto_da_lua_velha",
+      "titulo": "Amuleto da Lua Velha",
+      "menor": true,
+      "poderes": [
+        { "nome": "Luar", "acao": "livre", "corrupcao": "1D4", "descricao": "Ilumina como uma vela." }
+      ]
+    }
+  ]
+}
+```
+
+#### Em XML
+
+Tudo dentro de `<catalogo>`, uma tag por entrada. Os campos são os mesmos do
+JSON e podem ser atributos ou tags de texto. Os níveis de uma habilidade vão
+em `<nivel>` e os poderes de um artefato em `<poder>`.
+
+```xml
+<catalogo>
+  <habilidade id="olho_de_rastreador" nome="Olho de Rastreador" tipo="habilidade">
+    <descricao_geral>Segue pegadas e sinais na floresta.</descricao_geral>
+    <nivel nivel="novato" acao="passiva">+1 em Vigilante para seguir rastros.</nivel>
+    <nivel nivel="adepto" acao="livre">Sabe quantas criaturas passaram.</nivel>
+  </habilidade>
+  <habilidade id="amigo_dos_corvos" nome="Amigo dos Corvos" tipo="dadiva"/>
+
+  <item id="machadinha_de_osso" tipo="arma" nome="Machadinha de Osso"
+        categoria="uma_mao" dano="1D8" preco_ortegas="300"/>
+  <item id="gibao_de_javali" tipo="armadura" nome="Gibão de Couro de Javali"
+        peso="leve" protecao="1D4" obstrutiva="-2"/>
+
+  <artefato id="amuleto_da_lua_velha" titulo="Amuleto da Lua Velha" menor="true">
+    <poder nome="Luar" acao="livre" corrupcao="1D4">Ilumina como uma vela.</poder>
+  </artefato>
+</catalogo>
+```
+
+#### Valores que o app entende
+
+| Campo | Valores |
+|---|---|
+| `id` | O nome em minúsculas, sem acento, com `_` no lugar dos espaços: "Olho de Rastreador" vira `olho_de_rastreador`. |
+| `tipo` da habilidade | `habilidade`, `poder_mistico`, `ritual`, `traco`, `traco_monstruoso`, `dadiva`, `fardo`, `arquetipica` |
+| `nivel` | `novato`, `adepto`, `mestre` |
+| `acao` | `ativa`, `livre`, `passiva`, `reacao`, `especial` |
+| `tradicoes` | `bruxaria`, `feiticaria`, `magismo`, `teurgia`, `simbolismo`, `magia_do_cajado`, `canto_do_troll` |
+| `tipo` do item | `arma`, `armadura`, `elixir`, `comum` |
+| `categoria` da arma | `desarmado`, `curta`, `uma_mao`, `longa`, `pesada`, `arremesso`, `projetil`, `escudo` |
+| `peso` da armadura | `leve`, `media`, `pesada` |
+| Dados | `1D4`, `1D8`, `1D6+1` |
+| Preço | `preco_ortegas`, em ortegas: 1 táler = 10 xelins = 100 ortegas |
+
+Todos os campos, os obrigatórios e os opcionais, estão em
+[docs/formato-do-catalogo.md](docs/formato-do-catalogo.md).
+
+#### Dicas
+
+- **Use os nomes do livro para as regras automáticas.** A ficha reconhece
+  algumas habilidades pelo nome (por exemplo, as que sobem o dado de dano) e
+  aplica o efeito sozinha. Uma habilidade com outro nome entra na ficha, mas
+  sem efeito automático.
+- **Escreva com suas palavras.** Descreva o efeito resumido e cite a página
+  (`fonte` e `pagina`); não copie o texto dos livros.
+- **Importar de novo não duplica.** Uma entrada com o mesmo id, ou com o
+  mesmo nome e tipo, atualiza a que já existe. Dá para corrigir o arquivo e
+  importar quantas vezes quiser, e as fichas continuam ligadas às entradas.
+- **Se der erro, nada é importado.** O app diz qual entrada e qual campo
+  corrigir.
+- **Para o grupo:** uma pessoa monta o arquivo e manda pelo grupo da mesa.
+  Cada jogador salva o arquivo no celular e importa em **Catálogo → Importar
+  arquivo**.
+
+## Arquitetura
+
+O app é organizado por funcionalidade (`features/`), e cada funcionalidade é
+dividida em camadas, no estilo da Clean Architecture:
+
+```
+lib/
+  core/                 tema, animações, banco, injeção de dependências, utilitários
+  features/
+    compendio/          catálogo: habilidades, itens, artefatos, importação
+      domain/           entidades e contratos dos repositórios
+      data/             leitura de JSON e XML, repositório no banco
+      presentation/     telas do catálogo e formulários de cadastro
+    personagem/
+      domain/           entidades e regras do jogo, sem Flutter
+      data/             persistência das fichas (Drift)
+      presentation/     telas da ficha, controladores e componentes
+assets/compendio/       catálogo embutido, quando houver (fora do Git)
+docs/                   regras aplicadas, formato do catálogo e exemplos
+test/                   testes de regras, banco, importação e telas
+```
+
+- **`domain`** tem as regras do jogo em Dart puro: criar personagem, gastar
+  Experiência, sofrer dano, equipar armas, calcular Defesa. Não depende de
+  Flutter nem do banco, e por isso é testado sem abrir o app.
+- **`data`** implementa os repositórios: as fichas e o catálogo ficam num banco
+  SQLite local, via [Drift](https://drift.simonbinder.eu/). O catálogo embutido
+  é copiado para o banco na primeira execução e só de novo quando o arquivo
+  muda; o que o jogador importou ou cadastrou nunca é sobrescrito.
+- **`presentation`** tem as telas, ligadas ao domínio por provedores do
+  [Riverpod](https://riverpod.dev/).
+
+Outras escolhas:
+
+- **Só local:** sem servidor, sem login e sem permissão de internet.
+- **Domínio em português**, com os termos dos livros, para o código ler como
+  as regras.
+- **Regras com fonte:** cada regra implementada cita livro e página em
+  [docs/regras-dominio.md](docs/regras-dominio.md).
+
+Tecnologias: Flutter, Dart, Riverpod, Drift (SQLite), `xml`, `file_picker`,
+`image_picker` e `shared_preferences`.
+
+## Desenvolvimento
+
+```sh
+flutter pub get
+flutter run            # roda num celular ou emulador conectado
+flutter analyze        # análise estática
+flutter test           # testes
+```
+
+Os testes usam um catálogo mínimo escrito para eles, em `test/fixtures/`, e
+também importam os exemplos de `docs/exemplos/`. Sem o catálogo completo em
+`assets/compendio/`, os testes que conferem o conteúdo dos livros aparecem
+como pulados.
+
+O código gerado do banco (`*.g.dart`) já está no repositório. Se mudar as
+tabelas, gere de novo:
+
+```sh
+dart run build_runner build --delete-conflicting-outputs
+```
 
 ## Privacidade
 
@@ -93,54 +375,6 @@ onde está a regra. **Não reproduz o texto dos livros**: para as regras complet
 - Câmera e galeria só são usadas quando o jogador toca no retrato para
   escolher uma imagem.
 - Desinstalar o app apaga as fichas.
-
-## Como rodar
-
-Requisitos: [Flutter](https://docs.flutter.dev/get-started/install) 3.38 ou
-mais novo.
-
-```sh
-flutter pub get
-flutter run
-```
-
-Para rodar os testes:
-
-```sh
-flutter test
-```
-
-Os testes usam um catálogo mínimo escrito para eles, em `test/fixtures/`. Sem
-o catálogo completo em `assets/compendio/`, os testes que conferem o conteúdo
-dos livros aparecem como pulados.
-
-O código gerado do banco (`*.g.dart`) já está no repositório. Se você mudar as
-tabelas, gere de novo:
-
-```sh
-dart run build_runner build --delete-conflicting-outputs
-```
-
-## Organização do código
-
-```
-lib/
-  core/                 tema, padrão de animações, banco, utilitários
-  features/
-    compendio/          catálogo (habilidades, itens, artefatos)
-    personagem/
-      domain/           entidades e regras do jogo, sem Flutter
-      data/             banco local (Drift)
-      presentation/     telas e componentes
-assets/compendio/       catálogo completo em JSON, quando houver (fora do Git)
-assets/icone/           ícone do app (desenhado em tool/icone)
-docs/                   regras aplicadas e análises
-test/                   testes de regras, banco e telas
-```
-
-As regras do jogo ficam em `domain/`, separadas das telas, e são testadas sem
-abrir o app. O código e os nomes do domínio estão em português, como nos
-livros.
 
 ## Contribuindo
 
@@ -170,8 +404,8 @@ regras pertencem aos seus donos (veja o aviso abaixo).
 
 ## Aviso
 
-Projeto de fã, sem fins lucrativos e **não oficial**. Symbaroum é uma marca da
-Free League Publishing. Este app não é afiliado nem endossado pela Free League
-nem pelas editoras do jogo. Os nomes de regras e itens são usados só para
-referência; compre os livros para jogar. O ícone do app é um desenho original
-e não usa o logotipo do jogo.
+Projeto de fã, feito para estudos, sem fins lucrativos e **não oficial**.
+Symbaroum é uma marca da Free League Publishing. Este app não é afiliado nem
+endossado pela Free League nem pelas editoras do jogo. Os nomes de regras e
+itens são usados só para referência; compre os livros para jogar. O ícone do
+app é um desenho original e não usa o logotipo do jogo.

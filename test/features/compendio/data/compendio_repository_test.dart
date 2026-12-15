@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter_app_symba/core/database/app_database.dart';
@@ -108,6 +109,18 @@ void main() {
     }));
     expect((denovo.novas, denovo.atualizadas), (0, 1));
     expect(await r.habilidades(), hasLength(1));
+  });
+
+  test('os exemplos de docs/exemplos importam, em JSON e em XML, com o mesmo conteúdo', () async {
+    final r = repo(lerSemCatalogo);
+    final json = await r.importar('catalogo-da-mesa.json', File('docs/exemplos/catalogo-da-mesa.json').readAsStringSync());
+    expect((json.novas, json.atualizadas), (10, 0));
+    final resumo = await r.resumo();
+    expect((resumo.habilidades, resumo.qualidades, resumo.itens, resumo.artefatos), (4, 1, 4, 1));
+    // O XML traz as mesmas entradas: só atualiza.
+    final xml = await r.importar('catalogo-da-mesa.xml', File('docs/exemplos/catalogo-da-mesa.xml').readAsStringSync());
+    expect((xml.novas, xml.atualizadas), (0, 10));
+    expect((await r.artefatos()).single.poderes.single.nome, 'Luar');
   });
 
   test('cadastro manual com o nome de uma entrada existente atualiza essa entrada', () async {

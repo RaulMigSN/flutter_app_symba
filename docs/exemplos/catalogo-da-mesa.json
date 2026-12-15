@@ -1,0 +1,95 @@
+{
+  "habilidades": [
+    {
+      "id": "olho_de_rastreador",
+      "nome": "Olho de Rastreador",
+      "tipo": "habilidade",
+      "descricao_geral": "Exemplo inventado: segue pegadas e sinais na floresta.",
+      "descricoes": [
+        { "nivel": "novato", "acao": "passiva", "texto": "+1 em Vigilante para seguir rastros." },
+        { "nivel": "adepto", "acao": "livre", "texto": "Sabe quantas criaturas passaram e há quanto tempo." },
+        { "nivel": "mestre", "acao": "ativa", "texto": "Prevê para onde a presa vai e chega antes dela." }
+      ]
+    },
+    {
+      "id": "chama_palida",
+      "nome": "Chama Pálida",
+      "tipo": "poder_mistico",
+      "tradicoes": ["bruxaria", "teurgia"],
+      "descricao_geral": "Exemplo inventado: uma chama fria que ilumina sem queimar.",
+      "descricoes": [
+        { "nivel": "novato", "acao": "ativa", "texto": "Uma luz fria do tamanho de uma tocha, por uma cena." }
+      ]
+    },
+    {
+      "id": "amigo_dos_corvos",
+      "nome": "Amigo dos Corvos",
+      "tipo": "dadiva",
+      "descricao_geral": "Exemplo inventado: os corvos da região trazem notícias ao personagem."
+    },
+    {
+      "id": "divida_com_o_bando",
+      "nome": "Dívida com o Bando",
+      "tipo": "fardo",
+      "descricao_geral": "Exemplo inventado: um bando de salteadores cobra uma dívida antiga."
+    }
+  ],
+  "qualidades": [
+    {
+      "id": "serrilhada",
+      "nome": "Serrilhada",
+      "descricao": "Exemplo inventado: lâmina dentada, difícil de afiar."
+    }
+  ],
+  "itens": [
+    {
+      "id": "machadinha_de_osso",
+      "tipo": "arma",
+      "nome": "Machadinha de Osso",
+      "categoria": "uma_mao",
+      "dano": "1D8",
+      "qualidades": ["serrilhada"],
+      "preco_ortegas": 300,
+      "descricao": "Exemplo inventado."
+    },
+    {
+      "id": "gibao_de_javali",
+      "tipo": "armadura",
+      "nome": "Gibão de Couro de Javali",
+      "peso": "leve",
+      "protecao": "1D4",
+      "obstrutiva": -2,
+      "preco_ortegas": 200
+    },
+    {
+      "id": "cha_de_casca_amarga",
+      "tipo": "elixir",
+      "nome": "Chá de Casca Amarga",
+      "efeito": "Exemplo inventado: tira o cansaço de uma noite mal dormida.",
+      "preco_ortegas": 50
+    },
+    {
+      "id": "lampiao_de_ambar",
+      "tipo": "comum",
+      "nome": "Lampião de Âmbar",
+      "preco_ortegas": 120
+    }
+  ],
+  "artefatos": [
+    {
+      "id": "amuleto_da_lua_velha",
+      "titulo": "Amuleto da Lua Velha",
+      "menor": true,
+      "descricao": "Exemplo inventado: um disco de prata gasto, frio ao toque.",
+      "poderes": [
+        {
+          "nome": "Luar",
+          "acao": "livre",
+          "corrupcao": "1D4",
+          "requisito": "Saber ao menos um poder místico",
+          "descricao": "Ilumina em volta como uma vela, por uma cena."
+        }
+      ]
+    }
+  ]
+}

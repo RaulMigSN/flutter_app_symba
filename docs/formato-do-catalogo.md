@@ -21,46 +21,57 @@ no catálogo:
 Depois de importar, o app mostra quantas entradas eram novas, quantas foram
 atualizadas e quantas estavam repetidas no arquivo.
 
-O `id` liga a entrada às fichas: um personagem que aprendeu `atirador` usa a
-entrada de id `atirador`. Use os ids do catálogo do app (o nome em minúsculas,
+O `id` liga a entrada às fichas: um personagem que aprendeu
+`olho_de_rastreador` usa a entrada de id `olho_de_rastreador`. Use os ids do catálogo do app (o nome em minúsculas,
 sem acento, com `_` no lugar dos espaços). Se o id vier diferente, os efeitos
 automáticos da ficha, como o dano de Atirador, ainda valem quando o nome é o
 do livro: "Atirador" com id `atirador_novato` conta como Atirador.
 
 Escreva as descrições com suas palavras. Não copie o texto dos livros.
 
+## Arquivos de exemplo
+
+Há um catálogo de exemplo completo nos dois formatos, com uma entrada de cada
+tipo (habilidade, poder místico, dádiva, fardo, qualidade, arma, armadura,
+elixir, item comum e artefato):
+
+- [exemplos/catalogo-da-mesa.json](exemplos/catalogo-da-mesa.json)
+- [exemplos/catalogo-da-mesa.xml](exemplos/catalogo-da-mesa.xml)
+
+**Todo o conteúdo dos exemplos é inventado**: nomes, números e textos não vêm
+dos livros. Copie um deles, troque pelas entradas da sua mesa e importe no app.
+
 ## JSON
 
 Um objeto com qualquer uma das listas `habilidades`, `qualidades`, `itens` e
-`artefatos`.
+`artefatos`. Um arquivo só com `itens`, por exemplo, também vale.
 
 ```json
 {
   "habilidades": [
     {
-      "id": "atirador",
-      "nome": "Atirador",
+      "id": "olho_de_rastreador",
+      "nome": "Olho de Rastreador",
       "tipo": "habilidade",
-      "fonte": "LB",
-      "pagina": 116,
-      "descricao_geral": "Especialista em arco e besta.",
+      "descricao_geral": "Segue pegadas e sinais na floresta.",
       "descricoes": [
-        { "nivel": "novato", "acao": "passiva", "texto": "O dado de dano sobe um passo." }
+        { "nivel": "novato", "acao": "passiva", "texto": "+1 em Vigilante para seguir rastros." }
       ]
     }
   ],
   "qualidades": [
-    { "id": "equilibrada", "nome": "Equilibrada", "bonus_defesa": 1 }
+    { "id": "serrilhada", "nome": "Serrilhada", "descricao": "Lâmina dentada." }
   ],
   "itens": [
-    { "id": "arco", "tipo": "arma", "nome": "Arco", "categoria": "projetil", "dano": "1D8", "preco_ortegas": 500 }
+    { "id": "machadinha_de_osso", "tipo": "arma", "nome": "Machadinha de Osso",
+      "categoria": "uma_mao", "dano": "1D8", "qualidades": ["serrilhada"], "preco_ortegas": 300 }
   ],
   "artefatos": [
     {
-      "id": "amuleto_de_exemplo",
-      "titulo": "Amuleto de exemplo",
+      "id": "amuleto_da_lua_velha",
+      "titulo": "Amuleto da Lua Velha",
       "menor": true,
-      "poderes": [{ "nome": "Brilho", "acao": "livre", "corrupcao": "1D4", "descricao": "Ilumina." }]
+      "poderes": [{ "nome": "Luar", "acao": "livre", "corrupcao": "1D4", "descricao": "Ilumina como uma vela." }]
     }
   ]
 }
@@ -77,14 +88,15 @@ por espaço ou vírgula.
 
 ```xml
 <catalogo>
-  <habilidade id="atirador" nome="Atirador" tipo="habilidade" fonte="LB" pagina="116">
-    <descricao_geral>Especialista em arco e besta.</descricao_geral>
-    <nivel nivel="novato" acao="passiva">O dado de dano sobe um passo.</nivel>
+  <habilidade id="olho_de_rastreador" nome="Olho de Rastreador" tipo="habilidade">
+    <descricao_geral>Segue pegadas e sinais na floresta.</descricao_geral>
+    <nivel nivel="novato" acao="passiva">+1 em Vigilante para seguir rastros.</nivel>
   </habilidade>
-  <qualidade id="equilibrada" nome="Equilibrada" bonus_defesa="1"/>
-  <item id="arco" tipo="arma" nome="Arco" categoria="projetil" dano="1D8" preco_ortegas="500"/>
-  <artefato id="amuleto_de_exemplo" titulo="Amuleto de exemplo" menor="true">
-    <poder nome="Brilho" acao="livre" corrupcao="1D4">Ilumina.</poder>
+  <qualidade id="serrilhada" nome="Serrilhada" descricao="Lâmina dentada."/>
+  <item id="machadinha_de_osso" tipo="arma" nome="Machadinha de Osso" categoria="uma_mao"
+        dano="1D8" qualidades="serrilhada" preco_ortegas="300"/>
+  <artefato id="amuleto_da_lua_velha" titulo="Amuleto da Lua Velha" menor="true">
+    <poder nome="Luar" acao="livre" corrupcao="1D4">Ilumina como uma vela.</poder>
   </artefato>
 </catalogo>
 ```
