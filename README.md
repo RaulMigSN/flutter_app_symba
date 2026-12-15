@@ -32,7 +32,7 @@ O intuito:
   testáveis sem interface, banco local, gerenciamento de estado e testes
   automatizados.
 - **Para outras mesas:** o código é aberto. Qualquer grupo pode gerar o
-  próprio APK e montar o catálogo de habilidades e itens que usa (veja
+  próprio APK e montar o catálogo de raças, habilidades e itens que usa (veja
   [Como usar na sua mesa](#como-usar-na-sua-mesa)).
 
 O app é a ficha, não a mesa. Ele **não rola dados e não faz testes**: as
@@ -47,7 +47,11 @@ cura, corrupção, Experiência). O mestre conta a história e não precisa do a
   e dinheiro.
 - **Criação em cinco passos**: conceito, raça, arquétipo, atributos e revisão.
   Cada passo explica a regra do livro e só deixa avançar quando ela está
-  cumprida.
+  cumprida. As raças vêm do catálogo; se não houver nenhuma, o passo da raça
+  oferece cadastrar uma ali mesmo.
+- No passo da raça, o jogador vê o que ela dá de graça, escolhe a dádiva
+  quando a raça dá uma à escolha e decide quais traços ou habilidades da raça
+  quer comprar com a Experiência inicial.
 - Retrato pela câmera ou pela galeria.
 
 ### A ficha, em sete abas
@@ -100,8 +104,9 @@ como caseiras.
 
 O repositório traz o app completo, mas **não traz o conteúdo dos livros**. O
 catálogo do Livro Básico e do Guia Avançado não fica aqui, porque o texto e os
-números pertencem às editoras. Por isso o app gerado a partir deste repositório
-começa com o catálogo vazio, e cada mesa monta o seu.
+números pertencem às editoras. Isso vale também para as raças: o código não
+traz nenhuma, nem o que cada uma recebe. Por isso o app gerado a partir deste
+repositório começa com o catálogo vazio, sem raças, e cada mesa monta o seu.
 
 O caminho é: gerar o APK, instalar nos celulares do grupo e montar um arquivo
 de catálogo com o que a mesa usa.
@@ -345,7 +350,7 @@ dividida em camadas, no estilo da Clean Architecture:
 lib/
   core/                 tema, animações, banco, injeção de dependências, utilitários
   features/
-    compendio/          catálogo: habilidades, itens, artefatos, importação
+    compendio/          catálogo: raças, habilidades, itens, artefatos, importação
       domain/           entidades e contratos dos repositórios
       data/             leitura de JSON e XML, repositório no banco
       presentation/     telas do catálogo e formulários de cadastro
@@ -356,6 +361,7 @@ lib/
 assets/compendio/       catálogo embutido, quando houver (fora do Git)
 docs/                   regras aplicadas, formato do catálogo e exemplos
 test/                   testes de regras, banco, importação e telas
+test/local/             conferências do catálogo completo (fora do Git)
 ```
 
 - **`domain`** tem as regras do jogo em Dart puro: criar personagem, gastar
@@ -388,10 +394,14 @@ flutter analyze        # análise estática
 flutter test           # testes
 ```
 
-Os testes usam um catálogo mínimo escrito para eles, em `test/fixtures/`, e
-também importam os exemplos de `docs/exemplos/`. Sem o catálogo completo em
-`assets/compendio/`, os testes que conferem o conteúdo dos livros aparecem
-como pulados.
+Os testes usam um catálogo mínimo e inventado, em `test/fixtures/`, com
+raças inventadas, e também importam os exemplos de `docs/exemplos/`. Nenhum
+teste do repositório traz nomes, números ou páginas dos livros.
+
+Os testes que conferem o seu catálogo completo (quantidades, dano e preço dos
+itens, o que cada raça recebe) ficam em `test/local/`, que está no
+`.gitignore`, como o catálogo. `flutter test` roda esses também quando a pasta
+existe na sua máquina.
 
 O código gerado do banco (`*.g.dart`) já está no repositório. Se mudar as
 tabelas, gere de novo:
@@ -424,7 +434,8 @@ Encontrou uma falha? Use o
 do GitHub em vez de uma issue pública.
 
 O repositório não guarda segredos: chaves de assinatura, arquivos `.env`,
-bancos de dados, PDFs e o catálogo completo estão no `.gitignore`.
+bancos de dados, PDFs, o catálogo completo (inclusive as raças) e os testes
+de `test/local/` estão no `.gitignore`.
 
 ## Licença
 
